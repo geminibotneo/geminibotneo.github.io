@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23050811'/><circle cx='16' cy='16' r='9' fill='none' stroke='%2338e8ff' stroke-width='2.5'/><circle cx='16' cy='16' r='4' fill='%23c656ff'/></svg>" />
+<title>ASAL × Flow Lenia — Foundation-Model Artificial Life Atlas</title>
+<style>
+  :root {
+    --bg: #050811;
+    --bg2: #080d1a;
+    --panel: #0c1324;
+    --panel2: #111b31;
+    --border: #1d2b47;
+    --border-hi: #2d4470;
+    --text: #e6eefc;
+    --muted: #8498bc;
+    --cyan: #38e8ff;
+    --amber: #ff9238;
+    --violet: #c656ff;
+    --mint: #4cf098;
+    --rose: #ff5c8a;
+    --gold: #ffd45c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(ellipse at 22% -10%, #101d39 0%, #060a14 50%, var(--bg) 100%);
+    color: var(--text);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 22px 36px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .crumb {
+    display: inline-block;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-decoration: none;
+    margin-bottom: 4px;
+    opacity: 0.88;
+  }
+  .crumb:hover { opacity: 1; text-decoration: underline; }
+  h1 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 500;
+    font-size: 1.62rem;
+    letter-spacing: 0.01em;
+    color: #f4f8ff;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+    max-width: 720px;
+    line-height: 1.45;
+  }
+  .bench-nav {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bench-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .bench-btn:hover { border-color: var(--border-hi); color: var(--text); }
+  .bench-btn.active {
+    background: linear-gradient(135deg, rgba(56,232,255,0.14), rgba(198,86,255,0.10));
+    border-color: var(--cyan);
+    color: var(--text);
+    box-shadow: 0 0 18px rgba(56,232,255,0.12);
+  }
+  .b-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .b-lbl { font-size: 0.82rem; font-weight: 600; display: block; line-height: 1.15; }
+  .b-sub { font-size: 0.7rem; color: var(--muted); display: block; }
+
+  .bench-panel { display: none; }
+  .bench-panel.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(440px, 560px) 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .grid-atlas {
+    display: grid;
+    grid-template-columns: 1.25fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .grid-2, .grid-atlas { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: linear-gradient(180deg, rgba(16,25,46,0.92), rgba(11,17,32,0.95));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.32);
+  }
+  .card + .card { margin-top: 14px; }
+  .card-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hi);
+    background: rgba(56,232,255,0.08);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(255,212,92,0.45); background: rgba(255,212,92,0.08); }
+  .pill.mint { color: var(--mint); border-color: rgba(76,240,152,0.45); background: rgba(76,240,152,0.08); }
+  .pill.violet { color: var(--violet); border-color: rgba(198,86,255,0.45); background: rgba(198,86,255,0.08); }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #243659;
+    background: #050811;
+    box-shadow: inset 0 0 36px rgba(0,0,0,0.7), 0 0 28px rgba(56,232,255,0.06);
+  }
+  .stage-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: auto;
+  }
+  .stage-overlay {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 8px;
+  }
+  .hud-tag {
+    background: rgba(5, 8, 17, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(56,232,255,0.22);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    color: #cde2ff;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 11px;
+  }
+  button.ctrl {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  button.ctrl:hover { border-color: var(--cyan); color: #fff; }
+  button.ctrl.active {
+    background: rgba(56,232,255,0.16);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  button.ctrl.amber.active {
+    background: rgba(255,146,56,0.16);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .species-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 600px) { .species-strip { grid-template-columns: repeat(2, 1fr); } }
+  .sp-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    color: var(--text);
+  }
+  .sp-card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+  .sp-card.active {
+    border-color: var(--cyan);
+    background: rgba(56,232,255,0.10);
+    box-shadow: 0 0 14px rgba(56,232,255,0.12);
+  }
+  .sp-card canvas {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    border: 1px solid #243659;
+    flex-shrink: 0;
+  }
+  .sp-name { font-size: 0.79rem; font-weight: 600; display: block; line-height: 1.2; }
+  .sp-meta { font-family: ui-monospace, monospace; font-size: 0.69rem; color: var(--muted); display: block; margin-top: 2px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: rgba(8, 13, 26, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 9px;
+  }
+  .stat-k { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .stat-v { font-family: ui-monospace, monospace; font-size: 0.92rem; font-weight: 600; margin-top: 3px; color: #f0f6ff; }
+
+  .prompt-box {
+    background: rgba(56,232,255,0.06);
+    border-left: 3px solid var(--cyan);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    color: #d7e8ff;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  .prompt-box .p-tag {
+    font-family: ui-monospace, monospace;
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .chart-canvas {
+    width: 100%;
+    height: 158px;
+    display: block;
+    border-radius: 8px;
+    background: #070b16;
+    border: 1px solid var(--border);
+  }
+
+  /* 12-Gene Live Inspector */
+  .genome-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 14px;
+    margin-top: 8px;
+  }
+  .gene-row {
+    display: grid;
+    grid-template-columns: 78px 1fr 42px;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+  }
+  .gene-lbl { color: var(--muted); font-family: ui-monospace, monospace; }
+  .gene-val { font-family: ui-monospace, monospace; text-align: right; color: #cfe2ff; }
+  input[type="range"].gene-slider {
+    width: 100%;
+    accent-color: var(--cyan);
+    height: 4px;
+    cursor: pointer;
+  }
+
+  /* Atlas canvas */
+  .atlas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #243659;
+    background: radial-gradient(circle at 50% 48%, #0c162c 0%, #050811 85%);
+  }
+  .atlas-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .atlas-tip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(7, 11, 22, 0.92);
+    border: 1px solid var(--cyan);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 0.75rem;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    display: none;
+    z-index: 10;
+    min-width: 165px;
+  }
+
+  .dual-charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 820px) { .dual-charts { grid-template-columns: 1fr; } }
+
+  /* Tidepool stacked bar */
+  .share-bar {
+    height: 13px;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    background: #070b16;
+    border: 1px solid var(--border);
+    margin: 10px 0 6px;
+  }
+  .share-seg { height: 100%; transition: width 0.18s linear; }
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .brush-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .note-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.77rem;
+    color: var(--muted);
+    line-height: 1.5;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="crumb" href="../index.html">← Interactive Labs Hub · Lab #22</a>
+      <h1>ASAL × Flow Lenia: Foundation-Model Artificial Life Atlas</h1>
+      <p class="subtitle">
+        45 mass-conserving continuous lifeforms discovered on a Tesla T4 GPU by pairing OpenAI CLIP (ViT-B/32)
+        with exact 3×3 Reintegration Tracking (Plantec et al., 2023; Kumar et al., 2024) — simulated live in pure Float64 JavaScript.
+      </p>
+    </div>
+    <nav class="bench-nav">
+      <button class="bench-btn active" data-bench="1">
+        <span class="b-num">I</span>
+        <span><span class="b-lbl">Target Discovery</span><span class="b-sub">CLIP ViT-B/32 Evolution</span></span>
+      </button>
+      <button class="bench-btn" data-bench="2">
+        <span class="b-num">II</span>
+        <span><span class="b-lbl">CLIP Atlas & OE</span><span class="b-sub">45 Species · 512D Map</span></span>
+      </button>
+      <button class="bench-btn" data-bench="3">
+        <span class="b-num">III</span>
+        <span><span class="b-lbl">Living Tidepool</span><span class="b-sub">128² Genome Advection</span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ======================= BENCH I: SUPERVISED TARGETS ======================= -->
+  <section id="bench-1" class="bench-panel active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Live Specimen Tank · 64×64 Float64 FFT</h2>
+            <span id="b1-badge" class="pill">Loading atlas…</span>
+          </div>
+          <div class="stage-wrap">
+            <canvas id="b1-canvas" width="256" height="256"></canvas>
+            <div class="stage-overlay">
+              <span id="b1-hud-left" class="hud-tag">t = 0 · M = 120.000000</span>
+              <span id="b1-hud-right" class="hud-tag">drift = 0.00e+0</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="b1-play" class="ctrl active">⏸ Pause</button>
+            <button id="b1-reset" class="ctrl">↺ Reseed</button>
+            <button id="b1-lock" class="ctrl active">◎ Camera Lock</button>
+            <button id="b1-mode-bio" class="ctrl active">Bioluminescent</button>
+            <button id="b1-mode-aff" class="ctrl">Affinity U</button>
+            <button id="b1-speed" class="ctrl">Speed: 2×</button>
+            <button id="b1-send-pool" class="ctrl amber">+ Drop in Tidepool</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Evolved Champions (Tesla T4 + CLIP ViT-B/32)</h2>
+            <span class="pill mint">GPU↔JS Parity: 9.6×10⁻⁵</span>
+          </div>
+          <div id="b1-species-strip" class="species-strip"></div>
+
+          <div id="b1-prompt" class="prompt-box">
+            <span class="p-tag">ASAL Target Prompt</span>
+            <span id="b1-prompt-text">—</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-k" id="b1-st0-k">CLIP Cosine</div><div class="stat-v" id="b1-st0-v">—</div></div>
+            <div class="stat"><div class="stat-k">Torus Disp</div><div class="stat-v" id="b1-st1-v">—</div></div>
+            <div class="stat"><div class="stat-k">Straightness</div><div class="stat-v" id="b1-st2-v">—</div></div>
+            <div class="stat"><div class="stat-k">Mass Drift</div><div class="stat-v" id="b1-st3-v">—</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title" id="b1-chart-title">Evolutionary CLIP Fitness Trace (Colab T4)</h2>
+            <span id="b1-chart-pill" class="pill">24 gens × 32 pop</span>
+          </div>
+          <canvas id="b1-chart" class="chart-canvas" width="560" height="158"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">12-Gene Universal Kernel Genome P ∈ [−1.5, +1.5]¹²</h2>
+            <div style="display:flex;gap:6px;">
+              <button id="b1-mutate" class="ctrl" style="padding:3px 9px;font-size:0.72rem;">Mutate ±15%</button>
+              <button id="b1-restore" class="ctrl" style="padding:3px 9px;font-size:0.72rem;">Restore Exact</button>
+            </div>
+          </div>
+          <div id="b1-genome-grid" class="genome-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= BENCH II: CLIP ATLAS & OE ======================= -->
+  <section id="bench-2" class="bench-panel">
+    <div class="grid-atlas">
+      <div class="card">
+        <div class="card-hd">
+          <h2 class="card-title">Illuminated 512D CLIP Phenotype Atlas (PC1–PC2 Projection)</h2>
+          <span id="b2-atlas-pill" class="pill violet">45 Species · +87.3% NN Dist</span>
+        </div>
+        <div class="atlas-wrap">
+          <canvas id="b2-atlas" width="740" height="555"></canvas>
+          <div id="b2-tip" class="atlas-tip"></div>
+        </div>
+        <div class="legend-row" style="margin-top:9px;justify-content:space-between;">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <span class="leg-item"><span class="leg-dot" style="background:var(--cyan);"></span>Supervised Targets (4)</span>
+            <span class="leg-item"><span class="leg-dot" style="background:var(--gold);"></span>Open-Ended Morpher (1)</span>
+            <span class="leg-item"><span class="leg-dot" style="background:var(--violet);"></span>Illuminated Archive (40)</span>
+          </div>
+          <span>Click any creature to spawn live →</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title" id="b2-live-title">Atlas Specimen Live Tank</h2>
+            <span id="b2-live-pill" class="pill">Click Atlas</span>
+          </div>
+          <div class="stage-wrap" style="max-width:390px;margin:0 auto;">
+            <canvas id="b2-canvas" width="256" height="256"></canvas>
+            <div class="stage-overlay">
+              <span id="b2-hud-left" class="hud-tag">t = 0</span>
+              <span id="b2-hud-right" class="hud-tag">NN dist = —</span>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button id="b2-play" class="ctrl active">⏸ Pause</button>
+            <button id="b2-reset" class="ctrl">↺ Reseed</button>
+            <button id="b2-fastest" class="ctrl">Fastest Glider</button>
+            <button id="b2-novel" class="ctrl">Most Novel</button>
+            <button id="b2-send-pool" class="ctrl amber">Send to Tidepool →</button>
+          </div>
+          <div class="stats-grid" style="margin-top:11px;">
+            <div class="stat"><div class="stat-k">Zero-Shot Tag</div><div class="stat-v" id="b2-st-tag">—</div></div>
+            <div class="stat"><div class="stat-k">CLIP NN Dist</div><div class="stat-v" id="b2-st-nn">—</div></div>
+            <div class="stat"><div class="stat-k">200-Step Disp</div><div class="stat-v" id="b2-st-disp">—</div></div>
+            <div class="stat"><div class="stat-k">Straightness</div><div class="stat-v" id="b2-st-str">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dual-charts">
+      <div class="card">
+        <div class="card-hd">
+          <h2 class="card-title">ASAL Illumination: Mean Nearest-Neighbor CLIP Distance</h2>
+          <span class="pill violet">0.0434 → 0.0813 (+87.3%)</span>
+        </div>
+        <canvas id="b2-illum-chart" class="chart-canvas" width="560" height="158"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <h2 class="card-title">ASAL Open-Endedness: Historical CLIP Novelty vs. Static Coral</h2>
+          <span class="pill gold">0.0540 vs 0.0059 (9.15×)</span>
+        </div>
+        <canvas id="b2-oe-chart" class="chart-canvas" width="560" height="158"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= BENCH III: CO-EVOLUTIONARY TIDEPOOL ======================= -->
+  <section id="bench-3" class="bench-panel">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Co-Evolutionary Tidepool · 128×128 Localized Genomes P(y,x)</h2>
+            <span id="b3-badge" class="pill mint">Mass Drift: 0.00e+0</span>
+          </div>
+          <div class="stage-wrap" style="cursor:crosshair;">
+            <canvas id="b3-canvas" width="384" height="384"></canvas>
+            <div class="stage-overlay">
+              <span id="b3-hud-left" class="hud-tag">Click anywhere to drop selected species</span>
+              <span id="b3-hud-right" class="hud-tag">t = 0</span>
+            </div>
+          </div>
+          <div id="b3-share-bar" class="share-bar"></div>
+          <div id="b3-legend" class="legend-row"></div>
+          <div class="btn-row">
+            <button id="b3-play" class="ctrl active">⏸ Pause</button>
+            <button id="b3-mode-bio" class="ctrl active">Bioluminescent</button>
+            <button id="b3-mode-gen" class="ctrl">Genome X-Ray</button>
+            <button id="b3-mode-aff" class="ctrl">Affinity U</button>
+            <button id="b3-clear" class="ctrl">Clear Pool</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Ecosystem Scenarios & Mixing Physics</h2>
+            <span class="pill">Plantec et al. 2023</span>
+          </div>
+          <div class="btn-row" style="margin-top:0;margin-bottom:11px;">
+            <button id="b3-sc-reef" class="ctrl active">Four-Species Reef</button>
+            <button id="b3-sc-hunt" class="ctrl">Fast Glider Hunt</button>
+            <button id="b3-sc-soup" class="ctrl">Open-Ended Soup</button>
+          </div>
+
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em;">
+            Localized Genome Mixing Rule (On Collision)
+          </div>
+          <div class="btn-row" style="margin-top:0;margin-bottom:11px;">
+            <button class="ctrl b3-mix active" data-mix="stochastic">Stochastic (Gumbel-Max)</button>
+            <button class="ctrl b3-mix" data-mix="dominant">Dominant (Winner)</button>
+            <button class="ctrl b3-mix" data-mix="average">Average (Hybridize)</button>
+            <button id="b3-mut" class="ctrl amber">Mutations: OFF</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-k">Total Mass</div><div class="stat-v" id="b3-st-mass">—</div></div>
+            <div class="stat"><div class="stat-k">Mass Drift</div><div class="stat-v" id="b3-st-drift">—</div></div>
+            <div class="stat"><div class="stat-k">Genome Var</div><div class="stat-v" id="b3-st-gvar">—</div></div>
+            <div class="stat"><div class="stat-k">Shannon H</div><div class="stat-v" id="b3-st-shan">—</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2 class="card-title">Species Drop Brush (Click Tidepool to Spawn)</h2>
+            <span id="b3-brush-lbl" class="pill">Brush: Abyssal Medusa</span>
+          </div>
+          <div id="b3-brush-grid" class="brush-grid"></div>
+          <p style="font-size:0.76rem;color:var(--muted);margin:10px 0 0;line-height:1.45;">
+            Because all 45 ASAL-discovered creatures share the <strong>same universal 12-kernel bank</strong>,
+            any species can enter the same Tidepool. Matter flows via 3×3 Reintegration Tracking while its 12D genome
+            advects alongside it—switch to <strong>Genome X-Ray</strong> to watch lineages invade, absorb, or hybridize.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note-foot">
+    <span>
+      <strong>Receipts:</strong> Evolved on Google Colab Tesla T4 (212.4s, OpenAI CLIP ViT-B/32) ·
+      Float64 browser parity L2 rel err <code>9.64×10⁻⁵</code> · Mass conservation drift <code>&lt;10⁻¹²</code>.
+    </span>
+    <span>Auto-pauses when tab is hidden · Zero external JS dependencies</span>
+  </footer>
+</div>
+
+<script src="flow-lenia-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const { FlowLeniaSim, SPECIES_COLORS } = window.FlowLeniaEngine;
+
+  const GENE_LABELS = [
+    '0→0 Ring', '1→1 Ring', '2→2 Ring',
+    '0→0 Shell', '1→1 Shell', '2→2 Shell',
+    '0→1 Chase', '1→2 Chase', '2→0 Chase',
+    '1→0 Shear', '2→1 Shear', '0→2 Shear',
+  ];
+
+  let ATLAS = null;
+  let activeBench = 1;
+  let pageHidden = false;
+
+  // --- Decode 24x24 base64 thumbnail into a small offscreen canvas ---
+  function decodeThumbCanvas(b64) {
+    const bin = atob(b64);
+    const c = document.createElement('canvas');
+    c.width = 24;
+    c.height = 24;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(24, 24);
+    const d = img.data;
+    for (let i = 0, p = 0; i < 24 * 24; i++, p += 3) {
+      d[i * 4] = bin.charCodeAt(p);
+      d[i * 4 + 1] = bin.charCodeAt(p + 1);
+      d[i * 4 + 2] = bin.charCodeAt(p + 2);
+      d[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+
+  // --- Blit N×N RGBA buffer cleanly onto an upscaled display canvas ---
+  function makeBlitter(displayCanvas, N) {
+    const off = document.createElement('canvas');
+    off.width = N;
+    off.height = N;
+    const offCtx = off.getContext('2d');
+    const imgData = offCtx.createImageData(N, N);
+    const dCtx = displayCanvas.getContext('2d');
+    dCtx.imageSmoothingEnabled = true;
+    dCtx.imageSmoothingQuality = 'high';
+    return {
+      rgba: imgData.data,
+      present(drawOverlayFn) {
+        offCtx.putImageData(imgData, 0, 0);
+        dCtx.drawImage(off, 0, 0, displayCanvas.width, displayCanvas.height);
+        if (drawOverlayFn) drawOverlayFn(dCtx, displayCanvas.width, displayCanvas.height);
+      },
+    };
+  }
+
+  // --- Generic crisp dark-mode scientific line chart ---
+  function drawLineChart(canvas, opts) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070b16';
+    ctx.fillRect(0, 0, W, H);
+
+    const pad = { l: 44, r: 16, t: 16, b: 26 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    const allY = opts.series.flatMap((s) => s.ys);
+    let yMin = opts.yMin != null ? opts.yMin : Math.min(...allY);
+    let yMax = opts.yMax != null ? opts.yMax : Math.max(...allY);
+    if (yMax - yMin < 1e-6) { yMax += 0.01; yMin -= 0.01; }
+    const yPad = (yMax - yMin) * 0.12;
+    yMin = Math.max(0, yMin - yPad);
+    yMax += yPad;
+
+    // Gridlines
+    ctx.strokeStyle = 'rgba(132,152,188,0.14)';
+    ctx.lineWidth = 1;
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.fillStyle = '#7e93b8';
+    for (let i = 0; i <= 3; i++) {
+      const f = i / 3;
+      const y = pad.t + ph * (1 - f);
+      const val = yMin + (yMax - yMin) * f;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(val.toFixed(3), 4, y + 4);
+    }
+
+    // X labels
+    const nPts = opts.xs.length;
+    ctx.fillStyle = '#7e93b8';
+    const xTicks = [0, Math.floor((nPts - 1) / 2), nPts - 1];
+    for (const idx of xTicks) {
+      const x = pad.l + (idx / Math.max(1, nPts - 1)) * pw;
+      const lbl = opts.xPrefix ? `${opts.xPrefix}${opts.xs[idx]}` : `${opts.xs[idx]}`;
+      ctx.fillText(lbl, Math.min(W - 38, Math.max(pad.l, x - 12)), H - 7);
+    }
+
+    // Series
+    for (const s of opts.series) {
+      ctx.beginPath();
+      for (let i = 0; i < s.ys.length; i++) {
+        const x = pad.l + (i / Math.max(1, s.ys.length - 1)) * pw;
+        const y = pad.t + ph * (1 - (s.ys[i] - yMin) / (yMax - yMin));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.width || 2.2;
+      if (s.dash) ctx.setLineDash(s.dash);
+      else ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (s.fill) {
+        ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.lineTo(pad.l, pad.t + ph);
+        ctx.closePath();
+        ctx.fillStyle = s.fill;
+        ctx.fill();
+      }
+    }
+
+    // Legend top-right
+    let lx = W - pad.r;
+    for (let i = opts.series.length - 1; i >= 0; i--) {
+      const s = opts.series[i];
+      ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(s.label).width;
+      lx -= tw + 18;
+      ctx.fillStyle = s.color;
+      ctx.fillRect(lx, 7, 10, 3);
+      ctx.fillStyle = '#c8daf5';
+      ctx.fillText(s.label, lx + 14, 12);
+      lx -= 10;
+    }
+  }
+
+  // =========================================================================
+  // BENCH I STATE
+  // =========================================================================
+  const b1 = {
+    sim: new FlowLeniaSim({ size: 64, localized: false }),
+    blitter: makeBlitter(document.getElementById('b1-canvas'), 64),
+    playing: true,
+    cameraLock: true,
+    renderMode: 'bio',
+    speed: 2,
+    species: null,
+    currentP: new Float64Array(12),
+    sliders: [],
+    valLabels: [],
+  };
+
+  function b1LoadSpecies(sp) {
+    b1.species = sp;
+    for (let m = 0; m < 12; m++) {
+      b1.currentP[m] = sp.P[m];
+      if (b1.sliders[m]) {
+        b1.sliders[m].value = sp.P[m].toFixed(2);
+        b1.valLabels[m].textContent = (sp.P[m] >= 0 ? '+' : '') + sp.P[m].toFixed(2);
+      }
+    }
+    b1.sim.seedDeterministicSingle(b1.currentP, sp.ratios);
+    // Warm up 40 steps immediately so organism shows its crisp adult morphology right away!
+    for (let i = 0; i < 40; i++) b1.sim.step();
+
+    document.getElementById('b1-badge').textContent =
+      sp.category === 'open_ended'
+        ? `OE = ${sp.oe_score.toFixed(4)} (9.15× static)`
+        : sp.category === 'target'
+        ? `CLIP = ${sp.clip_target_score.toFixed(4)}`
+        : `Illuminated · NN = ${sp.nn_clip_dist.toFixed(4)}`;
+
+    document.getElementById('b1-prompt-text').textContent = sp.prompt
+      ? `"${sp.prompt}"`
+      : `Discovered via ASAL Illumination (Zero-shot CLIP tag: ${sp.tag}, NN novelty ${sp.nn_clip_dist.toFixed(4)})`;
+
+    document.getElementById('b1-st0-k').textContent =
+      sp.category === 'open_ended' ? 'ASAL OE Score' : sp.category === 'target' ? 'CLIP Cosine' : 'CLIP NN Dist';
+    document.getElementById('b1-st0-v').textContent =
+      sp.category === 'open_ended'
+        ? sp.oe_score.toFixed(4)
+        : sp.category === 'target'
+        ? sp.clip_target_score.toFixed(4)
+        : sp.nn_clip_dist.toFixed(4);
+
+    // Draw fitness history chart
+    const chCanvas = document.getElementById('b1-chart');
+    if (sp.history && sp.history.length > 0) {
+      const isOE = sp.category === 'open_ended';
+      document.getElementById('b1-chart-title').textContent = isOE
+        ? 'ASAL Open-Endedness Evolution (Colab T4)'
+        : `ASAL Supervised Target Evolution — ${sp.name}`;
+      document.getElementById('b1-chart-pill').textContent = isOE ? '18 gens × 24 pop' : '24 gens × 32 pop';
+      drawLineChart(chCanvas, {
+        xs: sp.history.map((h) => h.gen),
+        xPrefix: 'g',
+        series: [
+          {
+            label: isOE ? 'Pop Mean OE' : 'Pop Mean CLIP',
+            ys: sp.history.map((h) => (isOE ? h.gen_mean_oe : h.gen_mean_clip)),
+            color: '#6b83ad',
+            dash: [4, 4],
+            width: 1.6,
+          },
+          {
+            label: isOE ? 'Best OE' : 'Best CLIP',
+            ys: sp.history.map((h) => (isOE ? h.best_oe : h.best_clip)),
+            color: isOE ? '#ffd45c' : '#38e8ff',
+            fill: isOE ? 'rgba(255,212,92,0.10)' : 'rgba(56,232,255,0.10)',
+            width: 2.5,
+          },
+        ],
+      });
+    } else {
+      // Fallback: show Illumination archive expansion curve
+      document.getElementById('b1-chart-title').textContent = `Illuminated Species (${sp.name}) — Archive Expansion`;
+      document.getElementById('b1-chart-pill').textContent = '24 rounds · 40 archive';
+      drawIllumChart(chCanvas);
+    }
+
+    // Highlight active card
+    document.querySelectorAll('#b1-species-strip .sp-card').forEach((el) => {
+      el.classList.toggle('active', el.dataset.id === sp.id);
+    });
+    b1Render();
+  }
+
+  function b1Render() {
+    b1.sim.renderRGBA(b1.blitter.rgba, {
+      mode: b1.renderMode,
+      centerLock: b1.cameraLock,
+    });
+    b1.blitter.present((ctx, w, h) => {
+      if (!b1.cameraLock && b1.sim.trail.length > 2) {
+        ctx.strokeStyle = 'rgba(56,232,255,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        let prev = null;
+        for (const [ty, tx] of b1.sim.trail) {
+          const px = (tx / 64) * w;
+          const py = (ty / 64) * h;
+          if (!prev || Math.hypot(tx - prev[1], ty - prev[0]) > 20) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+          prev = [ty, tx];
+        }
+        ctx.stroke();
+      }
+    });
+    const m = b1.sim.totalMass();
+    const drift = b1.sim.initialMass > 0 ? Math.abs(m - b1.sim.initialMass) / b1.sim.initialMass : 0;
+    const netDisp = Math.hypot(b1.sim.sumDy, b1.sim.sumDx);
+    const straight = b1.sim.pathLen > 1e-6 ? Math.min(1, netDisp / b1.sim.pathLen) : 0;
+    document.getElementById('b1-hud-left').textContent = `t = ${b1.sim.stepCount} · M = ${m.toFixed(6)}`;
+    document.getElementById('b1-hud-right').textContent = `drift = ${drift.toExponential(1)}`;
+    document.getElementById('b1-st1-v').textContent = `${netDisp.toFixed(1)} px`;
+    document.getElementById('b1-st2-v').textContent = `${(straight * 100).toFixed(0)}%`;
+    document.getElementById('b1-st3-v').textContent = drift.toExponential(1);
+  }
+
+  // =========================================================================
+  // BENCH II STATE (CLIP ATLAS + LIVE PREVIEW)
+  // =========================================================================
+  const b2 = {
+    sim: new FlowLeniaSim({ size: 64, localized: false }),
+    blitter: makeBlitter(document.getElementById('b2-canvas'), 64),
+    playing: true,
+    selected: null,
+    hovered: null,
+    screenPts: [],
+  };
+
+  function b2LoadSpecies(sp) {
+    b2.selected = sp;
+    b2.sim.seedDeterministicSingle(sp.P, sp.ratios);
+    for (let i = 0; i < 45; i++) b2.sim.step();
+    document.getElementById('b2-live-title').textContent = `${sp.name} (${sp.category})`;
+    document.getElementById('b2-live-pill').textContent = sp.tag || sp.category;
+    document.getElementById('b2-st-tag').textContent = sp.tag || '—';
+    document.getElementById('b2-st-nn').textContent = sp.nn_clip_dist.toFixed(4);
+    document.getElementById('b2-st-disp').textContent = `${sp.metrics.net_disp.toFixed(1)} px`;
+    document.getElementById('b2-st-str').textContent = `${(sp.metrics.straightness * 100).toFixed(0)}%`;
+    document.getElementById('b2-hud-right').textContent = `NN dist = ${sp.nn_clip_dist.toFixed(4)}`;
+    drawAtlasCanvas();
+    b2Render();
+  }
+
+  function b2Render() {
+    b2.sim.renderRGBA(b2.blitter.rgba, { mode: 'bio', centerLock: true });
+    b2.blitter.present();
+    document.getElementById('b2-hud-left').textContent = `t = ${b2.sim.stepCount}`;
+  }
+
+  function drawAtlasCanvas() {
+    const canvas = document.getElementById('b2-atlas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle polar grid
+    const cx = W * 0.5, cy = H * 0.5;
+    ctx.strokeStyle = 'rgba(56, 232, 255, 0.08)';
+    ctx.lineWidth = 1;
+    for (const r of [110, 210, 310]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(32, cy); ctx.lineTo(W - 32, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 26); ctx.lineTo(cx, H - 26); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(132,152,188,0.62)';
+    ctx.font = '11px ui-monospace, monospace';
+    const pv = ATLAS.meta.pca_variance_explained;
+    ctx.fillText(`CLIP PC1 (${(pv[0] * 100).toFixed(1)}% var)`, W - 155, cy - 8);
+    ctx.fillText(`CLIP PC2 (${(pv[1] * 100).toFixed(1)}% var)`, cx + 8, 22);
+
+    const padX = 58, padY = 48;
+    b2.screenPts = [];
+
+    // Draw illuminated species first, champions + hovered/selected on top
+    const ordered = [...ATLAS.creatures].sort((a, b) => {
+      const rank = (x) =>
+        (b2.selected && b2.selected.id === x.id) ? 3 :
+        (b2.hovered && b2.hovered.id === x.id) ? 2 :
+        x.category !== 'illuminated' ? 1 : 0;
+      return rank(a) - rank(b);
+    });
+
+    const labelQueue = [];
+    for (const sp of ordered) {
+      const px = padX + ((sp.atlas_xy[0] + 1) * 0.5) * (W - 2 * padX);
+      const py = padY + ((1 - sp.atlas_xy[1]) * 0.5) * (H - 2 * padY);
+      const isSel = b2.selected && b2.selected.id === sp.id;
+      const isHov = b2.hovered && b2.hovered.id === sp.id;
+      const rad = sp.category === 'illuminated' ? 15 : 20;
+      b2.screenPts.push({ sp, px, py, rad });
+
+      const ringColor =
+        sp.category === 'target' ? '#38e8ff' : sp.category === 'open_ended' ? '#ffd45c' : '#a766ff';
+
+      if (isSel || isHov) {
+        ctx.beginPath();
+        ctx.arc(px, py, rad + 7, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? 'rgba(56,232,255,0.22)' : 'rgba(255,255,255,0.14)';
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(sp._thumbCanvas, px - rad, py - rad, rad * 2, rad * 2);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = isSel ? '#ffffff' : ringColor;
+      ctx.lineWidth = isSel ? 2.6 : sp.category === 'illuminated' ? 1.4 : 2.2;
+      ctx.stroke();
+
+      if (sp.category !== 'illuminated' || isSel || isHov || sp.metrics.net_disp > 28) {
+        labelQueue.push({ sp, px, py, rad, isSel, ringColor });
+      }
+    }
+
+    // Draw crisp pill labels on top with subtle per-champion vertical offset to avoid overlap
+    const championOffsets = {
+      target_abyssal_medusa: -30,
+      target_chiral_nautilus: 30,
+      target_benthic_crawler: -28,
+      open_ended_morpher: 30,
+      target_mitotic_cell: 30,
+    };
+    for (const lb of labelQueue) {
+      const isChamp = lb.sp.category !== 'illuminated';
+      ctx.font = isChamp ? '600 11px ui-sans-serif, sans-serif' : '10px ui-monospace, monospace';
+      const tw = ctx.measureText(lb.sp.name).width;
+      const tx = Math.max(8, Math.min(W - tw - 12, lb.px - tw / 2));
+      const dy = championOffsets[lb.sp.id] != null ? championOffsets[lb.sp.id] : lb.rad + 14;
+      const ty = Math.max(16, Math.min(H - 8, lb.py + dy));
+      ctx.fillStyle = 'rgba(5, 8, 17, 0.82)';
+      ctx.fillRect(tx - 4, ty - 10, tw + 8, 14);
+      ctx.fillStyle = lb.isSel ? '#ffffff' : lb.ringColor;
+      ctx.fillText(lb.sp.name, tx, ty);
+    }
+  }
+
+  function drawIllumChart(canvas) {
+    const ih = ATLAS.illumination_history;
+    drawLineChart(canvas, {
+      xs: ih.map((d) => d.round),
+      xPrefix: 'r',
+      series: [
+        {
+          label: 'Mean NN CLIP Cosine Distance (40-Archive)',
+          ys: ih.map((d) => d.mean_nn_dist),
+          color: '#c656ff',
+          fill: 'rgba(198,86,255,0.14)',
+          width: 2.5,
+        },
+      ],
+    });
+  }
+
+  function drawOEChart(canvas) {
+    const oe = ATLAS.creatures.find((c) => c.category === 'open_ended');
+    if (!oe) return;
+    drawLineChart(canvas, {
+      xs: oe.sample_steps,
+      xPrefix: 't=',
+      series: [
+        {
+          label: `Static Coral Baseline (mean ${oe.static_baseline.oe_score.toFixed(4)})`,
+          ys: oe.static_baseline.novelty_curve,
+          color: '#6b83ad',
+          dash: [5, 4],
+          width: 1.8,
+        },
+        {
+          label: `Protean Morpher (mean ${oe.oe_score.toFixed(4)})`,
+          ys: oe.novelty_curve,
+          color: '#ffd45c',
+          fill: 'rgba(255,212,92,0.12)',
+          width: 2.5,
+        },
+      ],
+    });
+  }
+
+  // =========================================================================
+  // BENCH III STATE (128x128 CO-EVOLUTIONARY TIDEPOOL)
+  // =========================================================================
+  const b3 = {
+    sim: new FlowLeniaSim({ size: 128, localized: true, mixingMode: 'stochastic', seed: 42 }),
+    blitter: makeBlitter(document.getElementById('b3-canvas'), 128),
+    playing: true,
+    renderMode: 'bio',
+    roster: [],       // up to 8 species in the brush/legend
+    brushIdx: 0,
+  };
+
+  function b3EnsureInRoster(sp) {
+    let idx = b3.roster.findIndex((r) => r.id === sp.id);
+    if (idx === -1) {
+      if (b3.roster.length < 8) {
+        idx = b3.roster.length;
+        b3.roster.push(sp);
+      } else {
+        idx = 7;
+        b3.roster[7] = sp;
+      }
+      b3RebuildBrushUI();
+    }
+    b3.brushIdx = idx;
+    b3UpdateBrushHighlight();
+    return idx;
+  }
+
+  function b3LoadScenario(kind) {
+    const byId = (id) => ATLAS.creatures.find((c) => c.id === id);
+    const fast = [...ATLAS.creatures].sort((a, b) => b.metrics.net_disp - a.metrics.net_disp);
+    const novel = [...ATLAS.creatures]
+      .filter((c) => c.category === 'illuminated')
+      .sort((a, b) => b.nn_clip_dist - a.nn_clip_dist);
+
+    b3.sim.clear();
+    let picks;
+    if (kind === 'reef') {
+      picks = [
+        byId('target_abyssal_medusa'),
+        byId('target_mitotic_cell'),
+        byId('target_chiral_nautilus'),
+        byId('target_benthic_crawler'),
+      ];
+      b3.sim.mutationProb = 0.0;
+    } else if (kind === 'hunt') {
+      picks = [fast[0], fast[3], fast[4], byId('target_mitotic_cell')];
+      b3.sim.mutationProb = 0.0;
+    } else {
+      picks = [byId('open_ended_morpher'), novel[0], novel[1], novel[2]];
+      b3.sim.mutationProb = 0.14;
+    }
+
+    // Update mutation button text
+    const mutBtn = document.getElementById('b3-mut');
+    mutBtn.textContent = b3.sim.mutationProb > 0 ? 'Mutations: ON' : 'Mutations: OFF';
+    mutBtn.classList.toggle('active', b3.sim.mutationProb > 0);
+
+    // Ensure these 4 + top extras are in roster
+    b3.roster = [
+      picks[0], picks[1], picks[2], picks[3],
+      byId('open_ended_morpher'), fast[0], fast[3], byId('target_abyssal_medusa'),
+    ].filter((v, i, arr) => v && arr.findIndex((x) => x.id === v.id) === i).slice(0, 6);
+
+    b3.brushIdx = 0;
+    b3RebuildBrushUI();
+
+    const spots = [[38, 38], [38, 90], [90, 38], [90, 90]];
+    picks.forEach((sp, i) => {
+      if (!sp) return;
+      const rIdx = b3.roster.findIndex((r) => r.id === sp.id);
+      b3.sim.seedDeterministicSingle(sp.P, sp.ratios, spots[i][0], spots[i][1], rIdx, i > 0);
+    });
+    // Warm up 25 steps so creatures form immediately
+    for (let t = 0; t < 25; t++) b3.sim.step();
+
+    document.querySelectorAll('#b3-sc-reef,#b3-sc-hunt,#b3-sc-soup').forEach((el) => el.classList.remove('active'));
+    const activeBtnId = kind === 'reef' ? 'b3-sc-reef' : kind === 'hunt' ? 'b3-sc-hunt' : 'b3-sc-soup';
+    document.getElementById(activeBtnId).classList.add('active');
+    b3Render();
+  }
+
+  function b3RebuildBrushUI() {
+    const grid = document.getElementById('b3-brush-grid');
+    grid.innerHTML = '';
+    b3.roster.forEach((sp, idx) => {
+      const col = SPECIES_COLORS[idx % SPECIES_COLORS.length];
+      const rgb = `rgb(${col[0]},${col[1]},${col[2]})`;
+      const btn = document.createElement('button');
+      btn.className = 'sp-card' + (idx === b3.brushIdx ? ' active' : '');
+      btn.dataset.idx = idx;
+      const tc = document.createElement('canvas');
+      tc.width = 24; tc.height = 24;
+      tc.getContext('2d').drawImage(sp._thumbCanvas, 0, 0);
+      tc.style.borderColor = rgb;
+      btn.appendChild(tc);
+      const info = document.createElement('span');
+      info.innerHTML = `<span class="sp-name" style="color:${rgb};">${sp.name}</span><span class="sp-meta">d=${sp.metrics.net_disp.toFixed(0)}px · ${sp.tag || sp.category}</span>`;
+      btn.appendChild(info);
+      btn.addEventListener('click', () => {
+        b3.brushIdx = idx;
+        b3UpdateBrushHighlight();
+      });
+      grid.appendChild(btn);
+    });
+    b3UpdateBrushHighlight();
+  }
+
+  function b3UpdateBrushHighlight() {
+    document.querySelectorAll('#b3-brush-grid .sp-card').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.idx) === b3.brushIdx);
+    });
+    const sp = b3.roster[b3.brushIdx];
+    if (sp) document.getElementById('b3-brush-lbl').textContent = `Brush: ${sp.name}`;
+  }
+
+  function b3Render() {
+    b3.sim.renderRGBA(b3.blitter.rgba, { mode: b3.renderMode, centerLock: false });
+    b3.blitter.present();
+
+    const st = b3.sim.ecosystemStats(b3.roster.length);
+    document.getElementById('b3-badge').textContent = `Mass Drift: ${st.massDrift.toExponential(1)}`;
+    document.getElementById('b3-hud-right').textContent = `t = ${b3.sim.stepCount}`;
+    document.getElementById('b3-st-mass').textContent = st.totalMass.toFixed(1);
+    document.getElementById('b3-st-drift').textContent = st.massDrift.toExponential(1);
+    document.getElementById('b3-st-gvar').textContent = st.genomeVar.toFixed(3);
+    document.getElementById('b3-st-shan').textContent = st.shannon.toFixed(3);
+
+    const bar = document.getElementById('b3-share-bar');
+    const leg = document.getElementById('b3-legend');
+    bar.innerHTML = '';
+    leg.innerHTML = '';
+    b3.roster.forEach((sp, idx) => {
+      const pct = (st.shares[idx] || 0) * 100;
+      const col = SPECIES_COLORS[idx % SPECIES_COLORS.length];
+      const rgb = `rgb(${col[0]},${col[1]},${col[2]})`;
+      if (pct > 0.2) {
+        const seg = document.createElement('div');
+        seg.className = 'share-seg';
+        seg.style.width = `${pct.toFixed(2)}%`;
+        seg.style.background = rgb;
+        bar.appendChild(seg);
+      }
+      if (pct > 0.5) {
+        const it = document.createElement('span');
+        it.className = 'leg-item';
+        it.innerHTML = `<span class="leg-dot" style="background:${rgb};"></span>${sp.name} (${pct.toFixed(1)}%)`;
+        leg.appendChild(it);
+      }
+    });
+  }
+
+  // =========================================================================
+  // INIT & EVENT WIRING
+  // =========================================================================
+  async function init() {
+    const resp = await fetch('./discovered_atlas.json');
+    ATLAS = await resp.json();
+    for (const sp of ATLAS.creatures) {
+      sp._thumbCanvas = decodeThumbCanvas(sp.thumb_b64);
+    }
+
+    // Build Bench I champion selector strip (4 Targets + Open-Ended + Coral-24 fast novel glider)
+    const strip = document.getElementById('b1-species-strip');
+    const featured = [
+      ...ATLAS.creatures.slice(0, 5),
+      ATLAS.creatures.find((c) => c.id === 'illum_23') || ATLAS.creatures[5],
+    ];
+    for (const sp of featured) {
+      const btn = document.createElement('button');
+      btn.className = 'sp-card';
+      btn.dataset.id = sp.id;
+      const tc = document.createElement('canvas');
+      tc.width = 24; tc.height = 24;
+      tc.getContext('2d').drawImage(sp._thumbCanvas, 0, 0);
+      btn.appendChild(tc);
+      const badge =
+        sp.category === 'target'
+          ? `CLIP ${sp.clip_target_score.toFixed(3)}`
+          : sp.category === 'open_ended'
+          ? `OE ${sp.oe_score.toFixed(3)}`
+          : `d=${sp.metrics.net_disp.toFixed(0)}px`;
+      const info = document.createElement('span');
+      info.innerHTML = `<span class="sp-name">${sp.name}</span><span class="sp-meta">${badge}</span>`;
+      btn.appendChild(info);
+      btn.addEventListener('click', () => b1LoadSpecies(sp));
+      strip.appendChild(btn);
+    }
+
+    // Build 12-Gene sliders
+    const gGrid = document.getElementById('b1-genome-grid');
+    for (let m = 0; m < 12; m++) {
+      const row = document.createElement('div');
+      row.className = 'gene-row';
+      const lbl = document.createElement('span');
+      lbl.className = 'gene-lbl';
+      lbl.textContent = GENE_LABELS[m];
+      const sl = document.createElement('input');
+      sl.type = 'range'; sl.min = '-1.5'; sl.max = '1.5'; sl.step = '0.02'; sl.value = '0';
+      sl.className = 'gene-slider';
+      const val = document.createElement('span');
+      val.className = 'gene-val';
+      val.textContent = '+0.00';
+      sl.addEventListener('input', () => {
+        const v = parseFloat(sl.value);
+        b1.currentP[m] = v;
+        b1.sim.uniformP[m] = v;
+        val.textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+      });
+      b1.sliders.push(sl);
+      b1.valLabels.push(val);
+      row.appendChild(lbl); row.appendChild(sl); row.appendChild(val);
+      gGrid.appendChild(row);
+    }
+
+    // Bench switcher
+    document.querySelectorAll('.bench-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBench = Number(btn.dataset.bench);
+        document.querySelectorAll('.bench-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.bench-panel').forEach((p) => p.classList.toggle('active', p.id === `bench-${activeBench}`));
+        if (activeBench === 2) {
+          drawAtlasCanvas();
+          drawIllumChart(document.getElementById('b2-illum-chart'));
+          drawOEChart(document.getElementById('b2-oe-chart'));
+        }
+      });
+    });
+
+    // Bench I controls
+    document.getElementById('b1-play').addEventListener('click', (e) => {
+      b1.playing = !b1.playing;
+      e.target.textContent = b1.playing ? '⏸ Pause' : '▶ Play';
+      e.target.classList.toggle('active', b1.playing);
+    });
+    document.getElementById('b1-reset').addEventListener('click', () => {
+      if (b1.species) b1.sim.seedDeterministicSingle(b1.currentP, b1.species.ratios);
+      b1Render();
+    });
+    document.getElementById('b1-lock').addEventListener('click', (e) => {
+      b1.cameraLock = !b1.cameraLock;
+      e.target.classList.toggle('active', b1.cameraLock);
+      b1Render();
+    });
+    document.getElementById('b1-mode-bio').addEventListener('click', () => {
+      b1.renderMode = 'bio';
+      document.getElementById('b1-mode-bio').classList.add('active');
+      document.getElementById('b1-mode-aff').classList.remove('active');
+      b1Render();
+    });
+    document.getElementById('b1-mode-aff').addEventListener('click', () => {
+      b1.renderMode = 'affinity';
+      document.getElementById('b1-mode-aff').classList.add('active');
+      document.getElementById('b1-mode-bio').classList.remove('active');
+      b1Render();
+    });
+    document.getElementById('b1-speed').addEventListener('click', (e) => {
+      b1.speed = b1.speed === 1 ? 2 : b1.speed === 2 ? 4 : 1;
+      e.target.textContent = `Speed: ${b1.speed}×`;
+    });
+    document.getElementById('b1-mutate').addEventListener('click', () => {
+      for (let m = 0; m < 12; m++) {
+        const v = Math.max(-1.5, Math.min(1.5, b1.currentP[m] + (Math.random() * 2 - 1) * 0.22));
+        b1.currentP[m] = v;
+        b1.sim.uniformP[m] = v;
+        b1.sliders[m].value = v.toFixed(2);
+        b1.valLabels[m].textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+      }
+    });
+    document.getElementById('b1-restore').addEventListener('click', () => {
+      if (b1.species) b1LoadSpecies(b1.species);
+    });
+    document.getElementById('b1-send-pool').addEventListener('click', () => {
+      if (!b1.species) return;
+      b3EnsureInRoster(b1.species);
+      document.querySelector('.bench-btn[data-bench="3"]').click();
+    });
+
+    // Bench II Atlas mouse interaction
+    const atlasCanvas = document.getElementById('b2-atlas');
+    const tip = document.getElementById('b2-tip');
+    function hitTestAtlas(ev) {
+      const rect = atlasCanvas.getBoundingClientRect();
+      const x = ((ev.clientX - rect.left) / rect.width) * atlasCanvas.width;
+      const y = ((ev.clientY - rect.top) / rect.height) * atlasCanvas.height;
+      let best = null, bestD = 26;
+      for (const pt of b2.screenPts) {
+        const d = Math.hypot(x - pt.px, y - pt.py);
+        if (d < Math.max(pt.rad + 4, bestD)) {
+          bestD = d;
+          best = pt;
+        }
+      }
+      return { best, rect };
+    }
+    atlasCanvas.addEventListener('mousemove', (ev) => {
+      const { best, rect } = hitTestAtlas(ev);
+      const prev = b2.hovered;
+      b2.hovered = best ? best.sp : null;
+      if (prev !== b2.hovered) drawAtlasCanvas();
+      if (best) {
+        const sp = best.sp;
+        tip.style.display = 'block';
+        tip.style.left = `${Math.min(rect.width - 185, Math.max(8, ev.clientX - rect.left + 14))}px`;
+        tip.style.top = `${Math.max(8, ev.clientY - rect.top - 12)}px`;
+        tip.innerHTML = `<strong>${sp.name}</strong> <span style="color:var(--cyan);">(${sp.tag || sp.category})</span><br/>`
+          + `CLIP NN Dist: <code>${sp.nn_clip_dist.toFixed(4)}</code><br/>`
+          + `Disp: <code>${sp.metrics.net_disp.toFixed(1)} px</code> · Str: <code>${(sp.metrics.straightness * 100).toFixed(0)}%</code>`;
+      } else {
+        tip.style.display = 'none';
+      }
+    });
+    atlasCanvas.addEventListener('mouseleave', () => {
+      b2.hovered = null;
+      tip.style.display = 'none';
+      drawAtlasCanvas();
+    });
+    atlasCanvas.addEventListener('click', (ev) => {
+      const { best } = hitTestAtlas(ev);
+      if (best) b2LoadSpecies(best.sp);
+    });
+
+    document.getElementById('b2-play').addEventListener('click', (e) => {
+      b2.playing = !b2.playing;
+      e.target.textContent = b2.playing ? '⏸ Pause' : '▶ Play';
+      e.target.classList.toggle('active', b2.playing);
+    });
+    document.getElementById('b2-reset').addEventListener('click', () => {
+      if (b2.selected) b2LoadSpecies(b2.selected);
+    });
+    document.getElementById('b2-fastest').addEventListener('click', () => {
+      const top = [...ATLAS.creatures].sort((a, b) => b.metrics.net_disp - a.metrics.net_disp)[0];
+      b2LoadSpecies(top);
+    });
+    document.getElementById('b2-novel').addEventListener('click', () => {
+      const top = [...ATLAS.creatures].sort((a, b) => b.nn_clip_dist - a.nn_clip_dist)[0];
+      b2LoadSpecies(top);
+    });
+    document.getElementById('b2-send-pool').addEventListener('click', () => {
+      if (!b2.selected) return;
+      b3EnsureInRoster(b2.selected);
+      document.querySelector('.bench-btn[data-bench="3"]').click();
+    });
+
+    // Bench III controls
+    document.getElementById('b3-play').addEventListener('click', (e) => {
+      b3.playing = !b3.playing;
+      e.target.textContent = b3.playing ? '⏸ Pause' : '▶ Play';
+      e.target.classList.toggle('active', b3.playing);
+    });
+    const b3Modes = [
+      ['b3-mode-bio', 'bio'],
+      ['b3-mode-gen', 'genome'],
+      ['b3-mode-aff', 'affinity'],
+    ];
+    for (const [id, mode] of b3Modes) {
+      document.getElementById(id).addEventListener('click', () => {
+        b3.renderMode = mode;
+        for (const [oid] of b3Modes) document.getElementById(oid).classList.toggle('active', oid === id);
+        b3Render();
+      });
+    }
+    document.getElementById('b3-clear').addEventListener('click', () => {
+      b3.sim.clear();
+      b3Render();
+    });
+    document.getElementById('b3-sc-reef').addEventListener('click', () => b3LoadScenario('reef'));
+    document.getElementById('b3-sc-hunt').addEventListener('click', () => b3LoadScenario('hunt'));
+    document.getElementById('b3-sc-soup').addEventListener('click', () => b3LoadScenario('soup'));
+    document.querySelectorAll('.b3-mix').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        b3.sim.mixingMode = btn.dataset.mix;
+        document.querySelectorAll('.b3-mix').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.getElementById('b3-mut').addEventListener('click', (e) => {
+      b3.sim.mutationProb = b3.sim.mutationProb > 0 ? 0.0 : 0.14;
+      e.target.textContent = b3.sim.mutationProb > 0 ? 'Mutations: ON' : 'Mutations: OFF';
+      e.target.classList.toggle('active', b3.sim.mutationProb > 0);
+    });
+
+    const b3Canvas = document.getElementById('b3-canvas');
+    b3Canvas.addEventListener('click', (ev) => {
+      const sp = b3.roster[b3.brushIdx];
+      if (!sp) return;
+      const rect = b3Canvas.getBoundingClientRect();
+      const gx = Math.floor(((ev.clientX - rect.left) / rect.width) * 128);
+      const gy = Math.floor(((ev.clientY - rect.top) / rect.height) * 128);
+      const hasMatter = b3.sim.totalMass() > 1e-6;
+      b3.sim.seedDeterministicSingle(sp.P, sp.ratios, gy, gx, b3.brushIdx, hasMatter);
+      b3Render();
+    });
+
+    // Auto-pause when tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      pageHidden = document.hidden;
+    });
+
+    // Initial load across all 3 benches
+    b1LoadSpecies(ATLAS.creatures[0]); // Abyssal Medusa
+    b2LoadSpecies(ATLAS.creatures.find((c) => c.id === 'open_ended_morpher') || ATLAS.creatures[4]);
+    drawIllumChart(document.getElementById('b2-illum-chart'));
+    drawOEChart(document.getElementById('b2-oe-chart'));
+    b3LoadScenario('reef');
+
+    // Main animation loop (only steps the currently visible bench!)
+    function tick() {
+      if (!pageHidden) {
+        if (activeBench === 1 && b1.playing) {
+          for (let i = 0; i < b1.speed; i++) b1.sim.step();
+          b1Render();
+        } else if (activeBench === 2 && b2.playing) {
+          b2.sim.step();
+          b2.sim.step();
+          b2Render();
+        } else if (activeBench === 3 && b3.playing && b3.sim.totalMass() > 1e-6) {
+          b3.sim.step();
+          b3Render();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  init().catch((err) => {
+    document.getElementById('b1-badge').textContent = `Load error: ${err.message}`;
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
