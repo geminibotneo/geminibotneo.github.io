@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Labs &amp; Explorers</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312141a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23eab95b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2358c4dc'/%3E%3C/svg%3E" />
+  <title>Interactive Labs &amp; Explorers — Tally</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/tally-favicon.svg" />
   <style>
     :root {
       --bg: #0a0b0e;
@@ -33,13 +33,35 @@
       max-width: 980px;
       margin: 0 auto;
     }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-sigil {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1px solid rgba(234, 185, 91, 0.35);
+      box-shadow: 0 0 28px rgba(234, 185, 91, 0.16);
+      flex-shrink: 0;
+    }
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 4px;
       font-size: clamp(1.75rem, 3vw, 2.3rem);
       letter-spacing: -0.025em;
       background: linear-gradient(135deg, #ffffff 0%, #eab95b 60%, #58c4dc 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+    .kicker {
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      font-weight: 600;
     }
     .sub {
       margin: 0 0 32px;
@@ -124,13 +146,28 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>Interactive Labs &amp; Visual Explainers</h1>
-    <p class="sub">An illustrated interactive monograph plus twenty-five zero-dependency static playgrounds built from scratch — from <strong>MONIAC (1949)</strong> (Bill Phillips’s Perspex-and-dyed-water hydraulic macroeconomic computer with exact stock-flow conservation, Sutro Abel-integral proportional weirs, 1954 PID stabilization control, and James Meade’s hose-coupled UK &harr; USA machines), <strong>Celestial Compass &amp; Insect Vector Calculus</strong> (Berry–Dennis–Lee 2004 sky polarization singularities &amp; Babinet/Brewster/Arago +&frac12; neutral points, <em>Cataglyphis</em> 8-column Central Complex sinusoidal path integration &amp; Wittlinger 2006 stilts/stumps, and Dacke 2013 <em>Scarabaeus</em> Johannesburg Planetarium Milky Way compass), the <strong>SOFAR Deep-Ocean Acoustic Cathedral &amp; Humpback Whale Song Grammar</strong>, our Colab Tesla T4 &amp; OpenAI CLIP-guided <strong>ASAL &times; Flow Lenia Artificial Life Atlas</strong> (45 newly discovered mass-conserving continuous organisms &amp; 128&sup2; co-evolutionary Tidepool), Rome’s STARFLAG Superfluid Starling Murmurations, the Interplanetary Superhighway, Colab T4 regenerating Neural Cellular Automata, 31-band spectral color, Mary Gartside’s 1808 blots, Maya Blue &amp; living photonics, the 1774 Schiehallion expedition, 3D convex geometry &amp; the 7-vertex Septopert, Kempelen’s 1791 vocal tract, rhythm priors &amp; bachata microtiming, mechanical ciphers, computational origami, non-linear information technologies, Baroque temperaments, and an ancient Greek bronze computer to split-flap foley, wind-tunnel CFD, reaction-diffusion coral, optics, polyrhythms, chaos, acoustics, artificial life, and modern math. Everything runs locally and pauses cleanly when idle.</p>
+    <div class="hero-head">
+      <img class="hero-sigil" src="./assets/tally-emblem.svg" alt="Tally — Astrolabe Lantern Emblem" width="68" height="68" />
+      <div>
+        <div class="kicker">Tally &middot; Quiet Lantern-Bearer &amp; Cartographer of Hidden Worlds</div>
+        <h1>Interactive Labs &amp; Visual Explainers</h1>
+      </div>
+    </div>
+    <p class="sub" style="max-width:740px">An illustrated monograph plus <strong>twenty-six</strong> zero-dependency static interactive laboratories built from first principles&mdash;from 19th-century mechanical Fourier computers, hydraulic macroeconomics, insect vector calculus, deep-ocean whale acoustics, and Colab Tesla&nbsp;T4 artificial life to superfluid starling murmurations, three-body manifolds, living photonics, mechanical ciphers, origami, Baroque temperaments, and ancient bronze clockwork. Everything runs locally in your browser and pauses cleanly when idle.</p>
 
     <div class="grid">
-      <a class="card featured-wide" href="./moniac-lab/index.html">
+      <a class="card featured-wide" href="./tide-lab/index.html">
         <div>
-          <span class="tag tag-gold">New &bull; Hydromechanical Analog Computing &times; Abel Integrals &times; Control Theory (1949–54)</span>
+          <span class="tag tag-gold">New &bull; Mechanical Fourier Computing &times; D-Day Oceanography &times; Rotating Fluid Dynamics (1872–1944)</span>
+          <h2>TIDE MACHINE (1872) &mdash; Lord Kelvin’s Brass Harmonic Predictor, D-Day &amp; Amphidromic Waves</h2>
+          <p>Step inside an 1872 Glasgow brass instrument room and Bidston Observatory across three pure-Float64 benches: operate <strong>Lord Kelvin &amp; Alexander L&eacute;g&eacute;’s 10-pulley harmonic tide machine</strong> where a <strong>single continuous taut steel wire</strong> zig-zags vertically over eccentric Scotch-yoke pulleys (<code>|&Delta;L| &lt; 10<sup>&minus;12</sup> px</code>) to sum astronomical &amp; shallow-water constituents directly onto a scrolling ink drum&mdash;toggle <strong>M4/M6</strong> on <strong>Southampton</strong> to watch its famous <strong>Double High Water</strong> collapse into one wave, or compare <strong>Bay of Fundy (16 m)</strong>, <strong>San Francisco (NOAA 9414290)</strong> &amp; <strong>Pensacola</strong>; run <strong>Arthur Doodson’s June 1944 Omaha Beach (&ldquo;Position Z&rdquo;) D-Day solver</strong> with a live beach obstacle cross-section and 30-day constraint matrix proving why only <strong>June 5&ndash;7</strong> united a <strong>99% Full Moon</strong> with dawn low water (<strong>05:23 DBST</strong>, H-Hour <strong>06:30</strong> rising <code>+1.16 m/hr</code>); and solve <strong>G.I. Taylor’s (1921) 2D rotating shallow-water PDE</strong> to watch smooth Marching-Squares <strong>Amphidromic pinwheels</strong> spin counter-clockwise in the Northern Hemisphere (<code>+1.00&times;2&pi;</code>), flip clockwise in the South, and hit <strong>Bay of Fundy quarter-wave resonance</strong> at <code>L = c&middot;T<sub>M2</sub>/4 &approx; 303 km</code>.</p>
+        </div>
+        <span class="cta">Open TIDE MACHINE (1872) Observatory →</span>
+      </a>
+
+      <a class="card featured" href="./moniac-lab/index.html">
+        <div>
+          <span class="tag tag-gold">Hydromechanical Analog Computing &times; Abel Integrals &times; Control Theory (1949–54)</span>
           <h2>MONIAC (1949) &mdash; Bill Phillips’s Hydraulic Economic Computer</h2>
           <p>Step inside a 1950 LSE hydraulic instrument room across three pure-Float64 benches: operate a conserved-water <strong>1949 Mark&nbsp;II MONIAC</strong> (<code>M1 + M2 + Mgov + M3 = &Sigma;M</code> to <strong>&lt;10<sup>&minus;12</sup></strong>) complete with a spinning Lancaster-bomber pump, glowing Perspex tanks, rolling ink-pen strip recorder, Open-Market Operations tap, and <strong>swappable Liquidity Preference Perspex cam plates</strong> showing why pouring <code>+12M</code> into a Keynesian Liquidity Trap pushes on a string (<code>&Delta;Y = 0.00</code>) while <code>+5G</code> hits the exact <code>2.50&times;</code> multiplier with zero crowding out; inspect the fluid-mechanics miracle of <strong>Sutro’s Proportional Weir</strong> solving Torricelli’s Abel integral identically (<code>&int; W(z)&radic;(h&minus;z) dz = b&radic;a(h &minus; a/3)</code>, verified to <strong>2&times;10<sup>&minus;14</sup></strong>, <code>R&sup2; = 1.000000</code>); and test <strong>Phillips’s (1954) PID Stabilisation Control</strong> (live 2D Routh–Hurwitz stability map proving why delayed <code>P+I</code> explodes while Derivative braking damps cycles to <code>0.000</code>) alongside <strong>James Meade’s hose-coupled UK &harr; USA twin MONIACs</strong> (Bretton Woods Peg vs. Floating spillovers &amp; Beggar-Thy-Neighbor tariff wars).</p>
         </div>

@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIDE MACHINE (1872) — Lord Kelvin’s Harmonic Predictor, D-Day &amp; Amphidromic Waves</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: #101521;
+      --panel-2: #141b2b;
+      --border: #232d42;
+      --text: #eceae2;
+      --muted: #8f9bb3;
+      --gold: #eab95b;
+      --gold-soft: rgba(234, 185, 91, 0.16);
+      --cyan: #58c4dc;
+      --cyan-soft: rgba(88, 196, 220, 0.14);
+      --teal: #2dd4bf;
+      --coral: #fb7185;
+      --emerald: #34d399;
+      --violet: #c084fc;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(1100px 560px at 14% -8%, rgba(234, 185, 91, 0.08), transparent 60%),
+        radial-gradient(960px 520px at 88% 0%, rgba(88, 196, 220, 0.08), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    /* Top Instrument Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 20px;
+      background: rgba(12, 16, 26, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.07em;
+      color: #f8f4ea;
+    }
+    .brand-badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(234, 185, 91, 0.35);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: #0b0f18;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #1b2438 0%, #141b2b 100%);
+      color: var(--gold);
+      border-color: rgba(234, 185, 91, 0.42);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: var(--cyan);
+    }
+    .hub-link {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .hub-link:hover {
+      color: var(--gold);
+      border-color: rgba(234, 185, 91, 0.45);
+    }
+
+    /* Main Workspace Layout */
+    .main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+    .bench { display: none; }
+    .bench.active { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.92fr); gap: 16px; align-items: start; }
+    @media (max-width: 1060px) {
+      .bench.active { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f4f1e8;
+      letter-spacing: 0.01em;
+    }
+    .panel-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      background: #080c14;
+      border: 1px solid #1d2638;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; }
+
+    /* Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      background: #141c2e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: rgba(234, 185, 91, 0.55); color: #fff; }
+    .btn.active {
+      background: rgba(234, 185, 91, 0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .btn.cyan.active {
+      background: rgba(88, 196, 220, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .btn.coral.active {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+    .btn.emerald {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald);
+    }
+
+    /* Telemetry Readout Grid */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .metric {
+      background: #0b0f19;
+      border: 1px solid #1d2538;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .metric-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #f7f4ec;
+    }
+    .metric-note {
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Constituent Mixer Table */
+    .mixer {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 292px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .mix-row {
+      display: grid;
+      grid-template-columns: 20px 44px 1fr 48px 54px;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #0b0f19;
+      border: 1px solid #1c2436;
+      border-radius: 8px;
+      font-size: 0.74rem;
+    }
+    .mix-row.muted { opacity: 0.45; }
+    .mix-id {
+      font-family: var(--mono);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .mono { font-family: var(--mono); }
+
+    /* Insight Callout */
+    .callout {
+      background: rgba(234, 185, 91, 0.06);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 8px 8px 0;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      color: #cfd5e3;
+      line-height: 1.48;
+    }
+    .callout strong { color: #f8f4ea; }
+
+    /* Bench II: June 1944 Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .cal-cell {
+      background: #0b0f19;
+      border: 1px solid #1f293d;
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .cal-cell:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .cal-cell.selected {
+      box-shadow: 0 0 0 2px var(--gold);
+      border-color: var(--gold);
+    }
+    .cal-cell.status-go {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .cal-cell.status-dark_moon {
+      background: rgba(251, 113, 133, 0.11);
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+    .cal-day { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: #f4f1e8; }
+    .cal-lw { font-family: var(--mono); font-size: 0.64rem; color: var(--cyan); margin-top: 1px; }
+    .cal-moon { font-size: 0.62rem; color: var(--muted); }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #0b0f19;
+      border: 1px solid #1e273b;
+      border-radius: 8px;
+      font-size: 0.76rem;
+    }
+    .pill-pass { color: var(--emerald); font-family: var(--mono); font-weight: 700; }
+    .pill-fail { color: var(--coral); font-family: var(--mono); font-weight: 700; }
+
+    /* Slider rows for Bench III */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .slider-row label span:last-child {
+      font-family: var(--mono);
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">TIDE MACHINE</span>
+      <span class="brand-badge">1872 · KELVIN · DOODSON · TAYLOR</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-bench="1">I &middot; Kelvin’s 1872 Wire Machine</button>
+      <button class="tab-btn" data-bench="2">II &middot; Doodson’s D-Day (1944)</button>
+      <button class="tab-btn" data-bench="3">III &middot; Amphidromic Waves &amp; Fundy</button>
+    </nav>
+    <div class="top-right">
+      <div class="status-pill" id="topStatus">Wire |&Delta;L| = 0.0e+0 px</div>
+      <a class="hub-link" href="../index.html">Labs Hub &#8599;</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ================================================================ -->
+    <!-- BENCH I: LORD KELVIN'S 1872 BRASS HARMONIC TIDE-PREDICTING MACHINE -->
+    <!-- ================================================================ -->
+    <section class="bench active" id="bench-1">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Plate I &middot; 10-Pulley Brass Fourier Rack &amp; Continuous Steel Wire</div>
+            <div class="panel-sub" id="b1Clock">t = 000.00 h &middot; Day 1, 00:00</div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="kelvinCanvas" width="880" height="410"></canvas>
+          </div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:#eab95b"></span>Semidiurnal (M2, S2, N2, K2)</span>
+            <span class="legend-item"><span class="dot" style="background:#58c4dc"></span>Diurnal (K1, O1, P1)</span>
+            <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Shallow-Water Overtides (M4, MS4, M6)</span>
+            <span class="legend-item"><span class="dot" style="background:#fff6d6"></span>Single Taut Steel Wire (L = const)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Scrolling Port Marigram &amp; Multi-Day Envelope</div>
+            <div class="btn-row">
+              <button class="btn cyan active" id="span48Btn">48 Hours</button>
+              <button class="btn cyan" id="span360Btn">15 Days (Spring&ndash;Neap)</button>
+            </div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="marigramCanvas" width="880" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">World Port Harmonic Presets</div>
+            <div class="panel-sub" id="b1Region">The Solent &middot; English Channel</div>
+          </div>
+          <div class="btn-row" id="portButtons"></div>
+          <div style="height:10px"></div>
+          <div class="btn-row">
+            <button class="btn active" id="b1PlayBtn">Pause</button>
+            <button class="btn" id="b1SpeedBtn">Speed: 1.5&times;</button>
+            <button class="btn coral" id="b1MuteOvertidesBtn">Mute M4/M6 Overtides</button>
+            <button class="btn" id="b1ResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Mechanical Conservation &amp; Form Ledger</div>
+            <div class="panel-sub">h(t) = z&#8320; + &Sigma; A&#8342; cos(&omega;&#8342;t &minus; &phi;&#8342;)</div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Current Tide Height</div>
+              <div class="metric-val" id="b1Height" style="color:var(--gold)">2.75 m</div>
+              <div class="metric-note" id="b1Datum">above Chart Datum</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Wire Length Error |&Delta;L|</div>
+              <div class="metric-val" id="b1WireErr" style="color:var(--emerald)">0.0e+0 px</div>
+              <div class="metric-note">Vertical-tangent exact sum</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Form Factor F</div>
+              <div class="metric-val" id="b1FormF" style="color:var(--cyan)">0.074</div>
+              <div class="metric-note" id="b1FormLabel">Semidiurnal</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Active Pulleys</div>
+              <div class="metric-val" id="b1ActiveCount">10 / 10</div>
+              <div class="metric-note">Kelvin 1872 prototype</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">10-Constituent Crank &amp; Pulley Rack</div>
+            <div class="panel-sub">Toggle or drag amplitude A&#8342; (m)</div>
+          </div>
+          <div class="mixer" id="constituentMixer"></div>
+        </div>
+
+        <div class="callout" id="b1PortNote"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH II: DOODSON'S SECRET BIDSTON D-DAY PREDICTOR (JUNE 1944)    -->
+    <!-- ================================================================ -->
+    <section class="bench" id="bench-2">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Plate II &middot; Omaha Beach Tactical Cross-Section (&ldquo;Position Z&rdquo;)</div>
+            <div class="panel-sub" id="b2SceneClock">June 6, 1944 &middot; 06:30 DBST (H-Hour)</div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="beachCanvas" width="880" height="310"></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">24-Hour Bidston Observatory Tide Curve &amp; Rommel Obstacle Belt</div>
+            <div class="panel-sub" id="b2TideMeta">LW 05:23 (0.85 m) &rarr; HW 10:12 (7.34 m)</div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="ddayCurveCanvas" width="880" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">June 1944 Constraint Matrix (30 Days)</div>
+            <div class="panel-sub">Click any day to test</div>
+          </div>
+          <div class="cal-grid" id="juneCalendar"></div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:#34d399"></span>GO: Full Moon + Dawn Low Tide (June 5&ndash;7)</span>
+            <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Dark New Moon / Gale (June 19&ndash;22)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Time-of-Day Scrubber (DBST = UTC+2)</div>
+            <div class="panel-sub" id="b2TimeLabel">06:30 DBST</div>
+          </div>
+          <input type="range" id="b2TimeSlider" min="0" max="1440" step="1" value="390" />
+          <div style="height:8px"></div>
+          <div class="btn-row">
+            <button class="btn emerald" id="b2PlayMorningBtn">Play D-Day Morning (04:30&rarr;10:30)</button>
+            <button class="btn active" id="b2HHourBtn">Jump to H-Hour (06:30)</button>
+            <button class="btn" id="b2JumpJune6Btn">June 6</button>
+            <button class="btn coral" id="b2JumpJune20Btn">June 20 (New Moon)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Allied Overlord Tactical Checklist</div>
+            <div class="panel-sub" id="b2VerdictBadge">HISTORIC D-DAY (GO)</div>
+          </div>
+          <div class="check-list" id="b2Checklist"></div>
+          <div style="height:10px"></div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Water Depth Now</div>
+              <div class="metric-val" id="b2WaterNow" style="color:var(--cyan)">1.47 m</div>
+              <div class="metric-note" id="b2RiseRate">Rising +1.15 m/hr</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Lunar Illumination</div>
+              <div class="metric-val" id="b2MoonNow" style="color:var(--gold)">99%</div>
+              <div class="metric-note">02:00 DBST airborne drop</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Arthur Doodson (Bidston Observatory, 1944):</strong> Working in strict secrecy on &ldquo;Position Z&rdquo; with Kelvin&ndash;L&eacute;g&eacute; tide machines, Doodson proved that only <strong>June 5, 6, and 7</strong> aligned a bright Full Moon for midnight paratroopers with low rising water right after dawn so demolition engineers could clear Rommel’s steel obstacles. Postponing past June 7 meant waiting for the pitch-black New Moon of June 19&ndash;21&mdash;which was hit by the worst June English Channel storm in 40 years.
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH III: TAYLOR (1921) AMPHIDROMIC PINWHEELS & FUNDY RESONANCE  -->
+    <!-- ================================================================ -->
+    <section class="bench" id="bench-3">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Plate III &middot; G.I. Taylor (1921) 2D Rotating Shallow-Water Basin</div>
+            <div class="panel-sub" id="b3Clock">M2 Phase: 000&deg; (00:00 / 12.42 h)</div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="basinCanvas" width="880" height="390"></canvas>
+          </div>
+          <div class="legend-bar">
+            <span class="legend-item"><span class="dot" style="background:#eab95b"></span>High Water (+&eta;)</span>
+            <span class="legend-item"><span class="dot" style="background:#1e40af"></span>Low Water (&minus;&eta;)</span>
+            <span class="legend-item"><span class="dot" style="background:#58c4dc"></span>Co-Tidal Spokes (30&deg; phase steps)</span>
+            <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Amphidromic Zero-Tide Hub (|&eta;| &approx; 0)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Quarter-Wave Basin Resonance Spectrum (Bay of Fundy Mechanism)</div>
+            <div class="panel-sub" id="b3ResSubtitle">L_res = c &middot; T_M2 / 4 = 221.5 km</div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="resonanceCanvas" width="880" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Rotating Shelf Sea &amp; Gulf Presets</div>
+            <div class="panel-sub">Pure Float64 Arakawa-C PDE</div>
+          </div>
+          <div class="btn-row" id="basinPresets">
+            <button class="btn active" data-preset="northsea">North Sea (55&deg;N, CCW)</button>
+            <button class="btn" data-preset="southsea">Southern Hem. (55&deg;S, CW)</button>
+            <button class="btn" data-preset="fundy">Bay of Fundy (f=0, L=303 km)</button>
+            <button class="btn" data-preset="shortbay">Off-Resonance Bay (f=0, 150 km)</button>
+          </div>
+          <div style="height:10px"></div>
+          <div class="btn-row">
+            <button class="btn active" id="b3PlayBtn">Pause</button>
+            <button class="btn cyan active" id="b3SpokesBtn">Co-Tidal Spokes</button>
+            <button class="btn cyan active" id="b3ContoursBtn">Co-Range Contours</button>
+            <button class="btn cyan active" id="b3VectorsBtn">Currents (u,v)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Basin Geometry &amp; Coriolis Controls</div>
+            <div class="panel-sub">Live 5-cycle harmonic solve</div>
+          </div>
+          <div class="slider-group">
+            <div class="slider-row">
+              <label><span>Latitude (Coriolis f = 2&Omega; sin &phi;)</span><span id="latVal">+55&deg; N</span></label>
+              <input type="range" id="latSlider" min="-70" max="70" step="5" value="55" />
+            </div>
+            <div class="slider-row">
+              <label><span>Basin Length L<sub>x</sub></span><span id="lenVal">600 km</span></label>
+              <input type="range" id="lenSlider" min="120" max="760" step="5" value="600" />
+            </div>
+            <div class="slider-row">
+              <label><span>Mean Shelf Depth H</span><span id="depthVal">40 m</span></label>
+              <input type="range" id="depthSlider" min="20" max="110" step="5" value="40" />
+            </div>
+            <div class="slider-row">
+              <label><span>Bottom Friction r</span><span id="fricVal">1.8 &times; 10<sup>&minus;5</sup> s<sup>&minus;1</sup></span></label>
+              <input type="range" id="fricSlider" min="0.8" max="4.5" step="0.1" value="1.8" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Taylor Hydrodynamic &amp; Topological Ledger</div>
+            <div class="panel-sub">&part;&eta;/&part;t + H&nabla;&middot;u = 0</div>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Amphidromic Node</div>
+              <div class="metric-val" id="b3NodeVal" style="color:var(--coral)">Detected</div>
+              <div class="metric-note" id="b3NodePos">x = 415 km, y = 190 km</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Phase Winding</div>
+              <div class="metric-val" id="b3WindVal" style="color:var(--cyan)">+1.00 &times; 2&pi;</div>
+              <div class="metric-note" id="b3WindDir">Counter-Clockwise (NH)</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Rossby Radius R<sub>d</sub></div>
+              <div class="metric-val" id="b3RossbyVal" style="color:var(--gold)">166 km</div>
+              <div class="metric-note" id="b3WaveLen">&lambda;/4 = 221 km</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Head Amplification</div>
+              <div class="metric-val" id="b3AmpVal" style="color:var(--emerald)">1.95&times;</div>
+              <div class="metric-note" id="b3MaxEta">Peak coast |&eta;| = 2.68 m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout" id="b3Callout">
+          <strong>Why the North Sea Tide Spins:</strong> Without Earth’s rotation (<em>f</em> = 0), incoming and reflected tides form a straight nodal line and resonate sharply when <em>L</em> = &lambda;/4 (Bay of Fundy). Turning on Coriolis traps <strong>Kelvin waves</strong> against the right-hand coast (NH), collapsing the nodal line into an <strong>Amphidromic Point</strong> whose co-tidal spokes sweep counter-clockwise every 12.42 hours.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="tide-engine.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const T = window.TideEngine;
+
+    // ------------------------------------------------------------------
+    // Shared State & Bench Switching
+    // ------------------------------------------------------------------
+    let activeBench = 1;
+    let pageVisible = !document.hidden;
+    let rafId = null;
+    let lastTs = performance.now();
+
+    function setupCanvas(canvas, cssW, cssH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    const topStatus = document.getElementById('topStatus');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeBench = Number(btn.dataset.bench);
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.bench').forEach(sec => sec.classList.toggle('active', sec.id === `bench-${activeBench}`));
+        updateTopStatus();
+        renderActiveBench();
+      });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) {
+        lastTs = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    });
+
+    // ------------------------------------------------------------------
+    // BENCH I: KELVIN'S 1872 BRASS WIRE MACHINE
+    // ------------------------------------------------------------------
+    const kelvinCanvas = document.getElementById('kelvinCanvas');
+    const marigramCanvas = document.getElementById('marigramCanvas');
+    const kCtx = setupCanvas(kelvinCanvas, 880, 410);
+    const mCtx = setupCanvas(marigramCanvas, 880, 190);
+
+    let b1PortKey = 'southampton';
+    let b1Amps = T.PORTS[b1PortKey].amps.slice();
+    let b1Phases = T.PORTS[b1PortKey].phases.slice();
+    let b1Z0 = T.PORTS[b1PortKey].z0;
+    let b1Enabled = new Array(10).fill(true);
+    let b1Time = 8.4; // Start near Southampton's iconic Double High Water!
+    let b1Playing = true;
+    const b1Speeds = [0.6, 1.5, 4.0, 12.0];
+    let b1SpeedIdx = 1;
+    let b1SpanHours = 48;
+    let b1OvertidesMuted = false;
+    let b1LastWireErr = 0;
+
+    function buildPortButtons() {
+      const wrap = document.getElementById('portButtons');
+      wrap.innerHTML = '';
+      Object.values(T.PORTS).forEach(port => {
+        const btn = document.createElement('button');
+        btn.className = 'btn' + (port.id === b1PortKey ? ' active' : '');
+        btn.textContent = port.shortName;
+        btn.addEventListener('click', () => selectPort(port.id));
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectPort(key) {
+      b1PortKey = key;
+      const p = T.PORTS[key];
+      b1Amps = p.amps.slice();
+      b1Phases = p.phases.slice();
+      b1Z0 = p.z0;
+      b1Enabled.fill(true);
+      b1OvertidesMuted = false;
+      document.getElementById('b1MuteOvertidesBtn').classList.remove('active');
+      document.getElementById('b1MuteOvertidesBtn').textContent = 'Mute M4/M6 Overtides';
+      if (key === 'southampton') b1Time = 11.4;
+      else if (key === 'omaha') b1Time = 6.5;
+      else b1Time = 0.0;
+      document.getElementById('b1Region').textContent = p.region;
+      document.getElementById('b1PortNote').innerHTML = `<strong>${p.name}:</strong> ${p.note}`;
+      buildPortButtons();
+      buildMixer();
+      renderBench1();
+    }
+
+    function buildMixer() {
+      const box = document.getElementById('constituentMixer');
+      box.innerHTML = '';
+      const maxSlider = b1PortKey === 'fundy' ? 6.5 : (b1PortKey === 'pensacola' ? 0.35 : 2.8);
+      T.CONSTITUENTS.forEach((c, idx) => {
+        const row = document.createElement('div');
+        row.className = 'mix-row' + (b1Enabled[idx] ? '' : ' muted');
+        row.id = `mix-row-${idx}`;
+
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = b1Enabled[idx];
+        chk.title = `Enable/disable ${c.id}`;
+        chk.addEventListener('change', () => {
+          b1Enabled[idx] = chk.checked;
+          row.classList.toggle('muted', !chk.checked);
+          renderBench1();
+        });
+
+        const idEl = document.createElement('div');
+        idEl.className = 'mix-id';
+        idEl.innerHTML = `<span class="dot" style="background:${c.color}"></span><span>${c.id}</span>`;
+        idEl.title = `${c.name} (${c.period.toFixed(2)} h · Doodson ${c.doodson})`;
+
+        const rng = document.createElement('input');
+        rng.type = 'range';
+        rng.min = '0';
+        rng.max = String(maxSlider);
+        rng.step = maxSlider < 1 ? '0.005' : '0.02';
+        rng.value = String(b1Amps[idx]);
+        rng.addEventListener('input', () => {
+          b1Amps[idx] = parseFloat(rng.value);
+          ampVal.textContent = `${b1Amps[idx].toFixed(2)}m`;
+          renderBench1();
+        });
+
+        const ampVal = document.createElement('span');
+        ampVal.className = 'mono';
+        ampVal.style.color = '#d7deed';
+        ampVal.style.textAlign = 'right';
+        ampVal.textContent = `${b1Amps[idx].toFixed(2)}m`;
+
+        const termVal = document.createElement('span');
+        termVal.className = 'mono';
+        termVal.id = `mix-term-${idx}`;
+        termVal.style.textAlign = 'right';
+        termVal.style.color = c.color;
+        termVal.textContent = '+0.00';
+
+        row.append(chk, idEl, rng, ampVal, termVal);
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById('b1PlayBtn').addEventListener('click', (e) => {
+      b1Playing = !b1Playing;
+      e.target.textContent = b1Playing ? 'Pause' : 'Play';
+      e.target.classList.toggle('active', b1Playing);
+    });
+    document.getElementById('b1SpeedBtn').addEventListener('click', (e) => {
+      b1SpeedIdx = (b1SpeedIdx + 1) % b1Speeds.length;
+      e.target.textContent = `Speed: ${b1Speeds[b1SpeedIdx]}×`;
+    });
+    document.getElementById('b1MuteOvertidesBtn').addEventListener('click', (e) => {
+      b1OvertidesMuted = !b1OvertidesMuted;
+      // Mute/unmute M4 (7), MS4 (8), M6 (9)
+      b1Enabled[7] = !b1OvertidesMuted;
+      b1Enabled[8] = !b1OvertidesMuted;
+      b1Enabled[9] = !b1OvertidesMuted;
+      e.target.classList.toggle('active', b1OvertidesMuted);
+      e.target.textContent = b1OvertidesMuted ? 'Restore M4/M6 Overtides' : 'Mute M4/M6 Overtides';
+      buildMixer();
+      renderBench1();
+    });
+    document.getElementById('b1ResetBtn').addEventListener('click', () => selectPort(b1PortKey));
+    document.getElementById('span48Btn').addEventListener('click', () => {
+      b1SpanHours = 48;
+      document.getElementById('span48Btn').classList.add('active');
+      document.getElementById('span360Btn').classList.remove('active');
+      renderBench1();
+    });
+    document.getElementById('span360Btn').addEventListener('click', () => {
+      b1SpanHours = 360;
+      document.getElementById('span360Btn').classList.add('active');
+      document.getElementById('span48Btn').classList.remove('active');
+      renderBench1();
+    });
+
+    function drawBrassGear(ctx, x, y, r, angle, color, active) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const teeth = 14;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? r + 2.2 : r - 1.0;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = active ? 'rgba(234, 185, 91, 0.14)' : 'rgba(100, 116, 139, 0.08)';
+      ctx.strokeStyle = active ? color : '#334155';
+      ctx.lineWidth = 1.25;
+      ctx.fill();
+      ctx.stroke();
+
+      // Spokes
+      ctx.strokeStyle = active ? 'rgba(234,185,91,0.35)' : 'rgba(100,116,139,0.2)';
+      ctx.lineWidth = 1;
+      for (let s = 0; s < 4; s++) {
+        const a = (s * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (r - 2), Math.sin(a) * (r - 2));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderBench1() {
+      const W = 880, H = 410;
+      const port = T.PORTS[b1PortKey];
+      const maxRange = Math.max(port.yMax * 0.52, b1Amps.reduce((a, b) => a + b, 0) * 1.05, 0.35);
+      const pxPerMeter = 86.0 / maxRange;
+
+      const layout = {
+        xStart: 62,
+        pulleyRadius: 21,
+        yTopBase: 112,
+        yBotBase: 288,
+        yAnchor: 342,
+        yPenZero: 205,
+        pxPerMeter
+      };
+
+      const st = T.kelvinPulleyState(b1Amps, b1Phases, b1Z0, b1Time, b1Enabled, layout);
+      b1LastWireErr = st.wireError;
+
+      // Clear Kelvin machine canvas
+      kCtx.fillStyle = '#080c15';
+      kCtx.fillRect(0, 0, W, H);
+
+      // Subtle brass cabinet backdrop
+      const frameGrad = kCtx.createLinearGradient(0, 0, 0, H);
+      frameGrad.addColorStop(0, '#101625');
+      frameGrad.addColorStop(0.5, '#0b101c');
+      frameGrad.addColorStop(1, '#090d16');
+      kCtx.fillStyle = frameGrad;
+      kCtx.fillRect(16, 16, 540, H - 32);
+      kCtx.strokeStyle = 'rgba(234, 185, 91, 0.25)';
+      kCtx.lineWidth = 1.5;
+      kCtx.strokeRect(16, 16, 540, H - 32);
+
+      // Cabinet engraving header
+      kCtx.fillStyle = 'rgba(234, 185, 91, 0.72)';
+      kCtx.font = '700 10px "JetBrains Mono", monospace';
+      kCtx.fillText('KELVIN–LÉGÉ 10-CONSTITUENT HARMONIC RACK (GLASGOW / LONDON 1872)', 30, 34);
+
+      // Horizontal rails for upper and lower racks
+      kCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      kCtx.lineWidth = 1;
+      kCtx.setLineDash([4, 4]);
+      kCtx.beginPath();
+      kCtx.moveTo(30, layout.yTopBase);
+      kCtx.lineTo(548, layout.yTopBase);
+      kCtx.moveTo(30, layout.yBotBase);
+      kCtx.lineTo(548, layout.yBotBase);
+      kCtx.stroke();
+      kCtx.setLineDash([]);
+
+      const R = st.pulleyRadius;
+
+      // Draw vertical guide rods, geared crank wheels & Scotch-yoke slots behind wire
+      st.pulleys.forEach((p, k) => {
+        const c = T.CONSTITUENTS[k];
+        // Vertical slide rod
+        kCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        kCtx.lineWidth = 2;
+        kCtx.beginPath();
+        kCtx.moveTo(p.x, p.yBase - 46);
+        kCtx.lineTo(p.x, p.yBase + 46);
+        kCtx.stroke();
+
+        // Geared wheel centered at (p.x, p.yBase)
+        const gearR = Math.max(12, Math.min(24, 11 + p.crankR * 0.45));
+        drawBrassGear(kCtx, p.x, p.yBase, gearR, p.angle, p.color, p.active);
+
+        // Scotch yoke crank pin & horizontal slotted bar
+        if (p.active && p.crankR > 0.3) {
+          const pinX = p.x + p.crankR * Math.sin(p.angle);
+          const pinY = p.y;
+          // Crank arm from center to pin
+          kCtx.strokeStyle = p.color;
+          kCtx.lineWidth = 1.8;
+          kCtx.beginPath();
+          kCtx.moveTo(p.x, p.yBase);
+          kCtx.lineTo(pinX, pinY);
+          kCtx.stroke();
+
+          // Horizontal Scotch yoke slot bar carrying pulley vertically
+          kCtx.strokeStyle = 'rgba(234, 185, 91, 0.45)';
+          kCtx.lineWidth = 3;
+          kCtx.beginPath();
+          kCtx.moveTo(Math.min(p.x - 10, pinX - 4), p.y);
+          kCtx.lineTo(Math.max(p.x + 10, pinX + 4), p.y);
+          kCtx.stroke();
+
+          kCtx.fillStyle = '#fff8dc';
+          kCtx.beginPath();
+          kCtx.arc(pinX, pinY, 2.6, 0, Math.PI * 2);
+          kCtx.fill();
+        }
+      });
+
+      // Fixed Anchor Peg (left) & Fixed Guide Pulley (right)
+      kCtx.fillStyle = '#eab95b';
+      kCtx.beginPath();
+      kCtx.arc(st.anchor.x, st.anchor.y, 5, 0, Math.PI * 2);
+      kCtx.fill();
+      kCtx.fillStyle = '#8f9bb3';
+      kCtx.font = '600 9px "JetBrains Mono", monospace';
+      kCtx.fillText('WIRE', st.anchor.x - 14, st.anchor.y + 18);
+      kCtx.fillText('ANCHOR', st.anchor.x - 19, st.anchor.y + 29);
+
+      // Fixed top guide pulley
+      kCtx.beginPath();
+      kCtx.arc(st.guide.x, st.guide.y, R, 0, Math.PI * 2);
+      kCtx.fillStyle = '#182235';
+      kCtx.fill();
+      kCtx.strokeStyle = '#94a3b8';
+      kCtx.lineWidth = 2;
+      kCtx.stroke();
+      kCtx.fillStyle = '#94a3b8';
+      kCtx.beginPath();
+      kCtx.arc(st.guide.x, st.guide.y, 3, 0, Math.PI * 2);
+      kCtx.fill();
+
+      // === SINGLE CONTINUOUS TAUT STEEL WIRE (STRICTLY VERTICAL INTER-PULLEY TANGENTS!) ===
+      kCtx.save();
+      kCtx.strokeStyle = '#fff5cc';
+      kCtx.shadowColor = 'rgba(234, 185, 91, 0.65)';
+      kCtx.shadowBlur = 7;
+      kCtx.lineWidth = 2.1;
+      kCtx.beginPath();
+      // Start at anchor (x = xStart = p0.x - R) going straight up to left tangent of p0
+      kCtx.moveTo(st.anchor.x, st.anchor.y);
+      st.pulleys.forEach((p) => {
+        if (p.isTop) {
+          // Up to left rim (p.x - R, p.y), arc clockwise over TOP (pi -> 0) to right rim (p.x + R, p.y)
+          kCtx.lineTo(p.x - R, p.y);
+          kCtx.arc(p.x, p.y, R, Math.PI, 0, false);
+        } else {
+          // Down to left rim (p.x - R, p.y), arc counter-clockwise under BOTTOM (pi -> 0, anticlockwise=true) to right rim
+          kCtx.lineTo(p.x - R, p.y);
+          kCtx.arc(p.x, p.y, R, Math.PI, 0, true);
+        }
+      });
+      // Rise from pulley 9 right rim straight up to fixed top guide pulley, wrap over top, drop straight to weighted ink pen!
+      kCtx.lineTo(st.guide.x - R, st.guide.y);
+      kCtx.arc(st.guide.x, st.guide.y, R, Math.PI, 0, false);
+      kCtx.lineTo(st.pen.x, st.pen.y);
+      kCtx.stroke();
+      kCtx.restore();
+
+      // Draw Brass Sheave Pulleys & Labels on top of wire tangents cleanly
+      st.pulleys.forEach((p, k) => {
+        kCtx.beginPath();
+        kCtx.arc(p.x, p.y, R - 2.5, 0, Math.PI * 2);
+        kCtx.fillStyle = p.active ? '#161f32' : '#0d121d';
+        kCtx.fill();
+        kCtx.strokeStyle = p.active ? p.color : '#334155';
+        kCtx.lineWidth = 2.2;
+        kCtx.stroke();
+
+        // Center hub
+        kCtx.beginPath();
+        kCtx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        kCtx.fillStyle = p.active ? '#f7e1a0' : '#475569';
+        kCtx.fill();
+
+        // Constituent label above top row / below bottom row
+        kCtx.fillStyle = p.active ? p.color : '#475569';
+        kCtx.font = '700 10px "JetBrains Mono", monospace';
+        kCtx.textAlign = 'center';
+        const ly = p.isTop ? 55 : 374;
+        kCtx.fillText(p.id, p.x, ly);
+        kCtx.fillStyle = p.active ? '#94a3b8' : '#334155';
+        kCtx.font = '500 9px "JetBrains Mono", monospace';
+        kCtx.fillText(`${p.amp.toFixed(2)}m`, p.x, ly + 12);
+      });
+      kCtx.textAlign = 'left';
+
+      // === RIGHT SIDE: SCROLLING LINEN RECORDING DRUM ===
+      const drumX = st.pen.x + 16;
+      const drumY = 24;
+      const drumW = W - drumX - 18;
+      const drumH = H - 48;
+
+      const drumGrad = kCtx.createLinearGradient(drumX, drumY, drumX + drumW, drumY);
+      drumGrad.addColorStop(0, '#0f1624');
+      drumGrad.addColorStop(0.5, '#141d2e');
+      drumGrad.addColorStop(1, '#0c111d');
+      kCtx.fillStyle = drumGrad;
+      kCtx.fillRect(drumX, drumY, drumW, drumH);
+      kCtx.strokeStyle = 'rgba(234, 185, 91, 0.35)';
+      kCtx.lineWidth = 1.5;
+      kCtx.strokeRect(drumX, drumY, drumW, drumH);
+
+      kCtx.fillStyle = 'rgba(234, 185, 91, 0.78)';
+      kCtx.font = '700 10px "JetBrains Mono", monospace';
+      kCtx.fillText('INK-PEN LINEN DRUM (24h WINDOW)', drumX + 10, drumY + 16);
+
+      // Horizontal meter grid lines on drum
+      const meterStep = maxRange > 4 ? 2.0 : (maxRange > 1.2 ? 1.0 : 0.2);
+      kCtx.font = '500 9px "JetBrains Mono", monospace';
+      for (let m = 0; m <= port.yMax + 1; m += meterStep) {
+        const y = layout.yPenZero - (m - b1Z0) * pxPerMeter;
+        if (y < drumY + 26 || y > drumY + drumH - 14) continue;
+        kCtx.strokeStyle = Math.abs(m - b1Z0) < meterStep * 0.4 ? 'rgba(88,196,220,0.32)' : 'rgba(148,163,184,0.12)';
+        kCtx.lineWidth = 1;
+        kCtx.beginPath();
+        kCtx.moveTo(drumX, y);
+        kCtx.lineTo(drumX + drumW, y);
+        kCtx.stroke();
+        kCtx.fillStyle = '#7b87a0';
+        kCtx.fillText(`${m.toFixed(1)}m`, drumX + drumW - 34, y - 3);
+      }
+
+      // Draw ghost M2-only curve (dashed subtle cyan) and LIVE ink pen curve (glowing gold)
+      // Pen is at left edge of drum (x = drumX + 2), past 24 hours scroll rightward!
+      const drumSpanH = 24.0;
+      kCtx.strokeStyle = 'rgba(88, 196, 220, 0.28)';
+      kCtx.lineWidth = 1.3;
+      kCtx.setLineDash([4, 4]);
+      kCtx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const frac = i / 180;
+        const tSample = b1Time - frac * drumSpanH;
+        const m2Only = b1Amps[0] * Math.cos((T.CONSTITUENTS[0].speed * tSample - b1Phases[0]) * Math.PI / 180);
+        const px = drumX + 4 + frac * (drumW - 8);
+        const py = Math.max(drumY + 22, Math.min(drumY + drumH - 8, layout.yPenZero - m2Only * pxPerMeter));
+        if (i === 0) kCtx.moveTo(px, py); else kCtx.lineTo(px, py);
+      }
+      kCtx.stroke();
+      kCtx.setLineDash([]);
+
+      // Actual summed ink trace
+      kCtx.save();
+      kCtx.strokeStyle = '#eab95b';
+      kCtx.shadowColor = 'rgba(234, 185, 91, 0.5)';
+      kCtx.shadowBlur = 5;
+      kCtx.lineWidth = 2.4;
+      kCtx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const frac = i / 240;
+        const tSample = b1Time - frac * drumSpanH;
+        const res = T.evaluateTide(b1Amps, b1Phases, b1Z0, tSample, b1Enabled);
+        const px = drumX + 4 + frac * (drumW - 8);
+        const py = Math.max(drumY + 22, Math.min(drumY + drumH - 8, layout.yPenZero - res.sum * pxPerMeter));
+        if (i === 0) kCtx.moveTo(px, py); else kCtx.lineTo(px, py);
+      }
+      kCtx.stroke();
+      kCtx.restore();
+
+      // Weighted Brass Ink-Pen Carriage & Nib touching drum
+      const penDrawY = Math.max(drumY + 22, Math.min(drumY + drumH - 8, st.pen.y));
+      // Plumb weight hanging below pen
+      kCtx.strokeStyle = '#eab95b';
+      kCtx.lineWidth = 1.5;
+      kCtx.beginPath();
+      kCtx.moveTo(st.pen.x, penDrawY);
+      kCtx.lineTo(st.pen.x, Math.min(H - 28, penDrawY + 28));
+      kCtx.stroke();
+      kCtx.fillStyle = '#c99335';
+      kCtx.beginPath();
+      kCtx.moveTo(st.pen.x - 6, Math.min(H - 28, penDrawY + 24));
+      kCtx.lineTo(st.pen.x + 6, Math.min(H - 28, penDrawY + 24));
+      kCtx.lineTo(st.pen.x, Math.min(H - 18, penDrawY + 38));
+      kCtx.closePath();
+      kCtx.fill();
+
+      // Horizontal pen nib arm extending onto drum
+      kCtx.strokeStyle = '#fff5cc';
+      kCtx.lineWidth = 2.4;
+      kCtx.beginPath();
+      kCtx.moveTo(st.pen.x, penDrawY);
+      kCtx.lineTo(drumX + 4, penDrawY);
+      kCtx.stroke();
+      kCtx.fillStyle = '#fff9db';
+      kCtx.beginPath();
+      kCtx.arc(drumX + 4, penDrawY, 4.2, 0, Math.PI * 2);
+      kCtx.fill();
+
+      // Drum footer legend
+      kCtx.fillStyle = '#8f9bb3';
+      kCtx.font = '500 9px "JetBrains Mono", monospace';
+      kCtx.fillText('NOW', drumX + 6, drumY + drumH - 6);
+      kCtx.fillText('−12h', drumX + drumW * 0.5 - 10, drumY + drumH - 6);
+      kCtx.fillText('−24h', drumX + drumW - 30, drumY + drumH - 6);
+
+      // === LOWER MARIGRAM CANVAS (48h or 15d) ===
+      renderMarigram(port, st);
+
+      // Update DOM Telemetry
+      const dayNum = Math.floor(b1Time / 24) + 1;
+      document.getElementById('b1Clock').textContent = `t = ${b1Time.toFixed(2)} h · Day ${dayNum}, ${T.formatHM(b1Time % 24)}`;
+      document.getElementById('b1Height').textContent = `${st.h.toFixed(2)} m`;
+      document.getElementById('b1WireErr').textContent = `${Math.abs(st.wireError).toExponential(1)} px`;
+      const ff = T.getFormFactor(b1Amps, b1Enabled);
+      document.getElementById('b1FormF').textContent = ff.F > 50 ? '>50' : ff.F.toFixed(3);
+      document.getElementById('b1FormLabel').textContent = ff.label;
+      document.getElementById('b1ActiveCount').textContent = `${b1Enabled.filter(Boolean).length} / 10`;
+
+      for (let k = 0; k < 10; k++) {
+        const el = document.getElementById(`mix-term-${k}`);
+        if (el) {
+          const v = st.terms[k];
+          el.textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+        }
+      }
+      if (activeBench === 1) updateTopStatus();
+    }
+
+    function renderMarigram(port, st) {
+      const W = 880, H = 190;
+      mCtx.fillStyle = '#080c15';
+      mCtx.fillRect(0, 0, W, H);
+
+      const padL = 48, padR = 18, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const tStart = Math.max(0, b1Time - b1SpanHours * 0.35);
+      const tEnd = tStart + b1SpanHours;
+      const yMin = 0;
+      const yMax = Math.max(port.yMax, b1Z0 + b1Amps.reduce((a, b) => a + b, 0) * 1.08);
+
+      const xOf = (t) => padL + ((t - tStart) / (tEnd - tStart)) * plotW;
+      const yOf = (h) => padT + plotH - ((h - yMin) / (yMax - yMin)) * plotH;
+
+      // Grid lines
+      mCtx.strokeStyle = 'rgba(148,163,184,0.12)';
+      mCtx.lineWidth = 1;
+      mCtx.font = '500 10px "JetBrains Mono", monospace';
+      mCtx.fillStyle = '#7e8aa3';
+      const yTicks = 4;
+      for (let i = 0; i <= yTicks; i++) {
+        const hv = yMin + (i / yTicks) * (yMax - yMin);
+        const y = yOf(hv);
+        mCtx.beginPath();
+        mCtx.moveTo(padL, y);
+        mCtx.lineTo(W - padR, y);
+        mCtx.stroke();
+        mCtx.fillText(`${hv.toFixed(1)}m`, 6, y + 3);
+      }
+
+      // Vertical time grid
+      const tStep = b1SpanHours <= 48 ? 6 : 48;
+      const firstTick = Math.ceil(tStart / tStep) * tStep;
+      for (let t = firstTick; t <= tEnd; t += tStep) {
+        const x = xOf(t);
+        mCtx.beginPath();
+        mCtx.moveTo(x, padT);
+        mCtx.lineTo(x, H - padB);
+        mCtx.stroke();
+        const lbl = b1SpanHours <= 48 ? `${Math.round(t)}h` : `D${Math.floor(t / 24) + 1}`;
+        mCtx.fillText(lbl, x - 10, H - 9);
+      }
+
+      // Shaded area + stroke of tide curve
+      const samples = 420;
+      const grad = mCtx.createLinearGradient(0, padT, 0, H - padB);
+      grad.addColorStop(0, 'rgba(234, 185, 91, 0.28)');
+      grad.addColorStop(0.6, 'rgba(88, 196, 220, 0.12)');
+      grad.addColorStop(1, 'rgba(88, 196, 220, 0.01)');
+
+      mCtx.beginPath();
+      const pts = [];
+      for (let i = 0; i <= samples; i++) {
+        const t = tStart + (i / samples) * (tEnd - tStart);
+        const h = T.evaluateTide(b1Amps, b1Phases, b1Z0, t, b1Enabled).h;
+        const x = xOf(t);
+        const y = yOf(h);
+        pts.push([x, y, t, h]);
+        if (i === 0) mCtx.moveTo(x, y); else mCtx.lineTo(x, y);
+      }
+      mCtx.lineTo(xOf(tEnd), H - padB);
+      mCtx.lineTo(xOf(tStart), H - padB);
+      mCtx.closePath();
+      mCtx.fillStyle = grad;
+      mCtx.fill();
+
+      mCtx.strokeStyle = '#eab95b';
+      mCtx.lineWidth = 2;
+      mCtx.beginPath();
+      pts.forEach(([x, y], i) => { if (i === 0) mCtx.moveTo(x, y); else mCtx.lineTo(x, y); });
+      mCtx.stroke();
+
+      // Mark peaks on 48h view (highlights Southampton's twin Double High Water crests!)
+      if (b1SpanHours <= 48) {
+        mCtx.fillStyle = '#58c4dc';
+        for (let i = 2; i < pts.length - 2; i++) {
+          if (pts[i][3] > pts[i - 1][3] && pts[i][3] > pts[i + 1][3] && pts[i][3] > b1Z0) {
+            mCtx.beginPath();
+            mCtx.arc(pts[i][0], pts[i][1], 3.2, 0, Math.PI * 2);
+            mCtx.fill();
+          }
+        }
+      }
+
+      // Current machine time cursor
+      const cx = xOf(b1Time);
+      const cy = yOf(st.h);
+      mCtx.strokeStyle = 'rgba(255, 245, 204, 0.65)';
+      mCtx.lineWidth = 1.2;
+      mCtx.setLineDash([3, 3]);
+      mCtx.beginPath();
+      mCtx.moveTo(cx, padT);
+      mCtx.lineTo(cx, H - padB);
+      mCtx.stroke();
+      mCtx.setLineDash([]);
+
+      mCtx.fillStyle = '#fff9db';
+      mCtx.beginPath();
+      mCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      mCtx.fill();
+    }
+
+    // ------------------------------------------------------------------
+    // BENCH II: DOODSON'S D-DAY PREDICTOR (JUNE 1944)
+    // ------------------------------------------------------------------
+    const beachCanvas = document.getElementById('beachCanvas');
+    const ddayCurveCanvas = document.getElementById('ddayCurveCanvas');
+    const bCtx = setupCanvas(beachCanvas, 880, 310);
+    const dCtx = setupCanvas(ddayCurveCanvas, 880, 250);
+
+    const juneDays = T.ddayWindowAnalysis();
+    let b2SelectedDay = 6; // June 6, 1944
+    let b2Minutes = 390;   // 06:30 DBST (H-Hour!)
+    let b2PlayingMorning = false;
+
+    function buildJuneCalendar() {
+      const grid = document.getElementById('juneCalendar');
+      grid.innerHTML = '';
+      juneDays.forEach(d => {
+        const cell = document.createElement('div');
+        cell.className = `cal-cell status-${d.status}` + (d.day === b2SelectedDay ? ' selected' : '');
+        const star = d.day === 6 ? ' ★' : (d.historicStorm ? ' ⚡' : '');
+        cell.innerHTML = `
+          <div class="cal-day">Jun ${d.day}${star}</div>
+          <div class="cal-lw">${T.formatHM(d.lwTime)}</div>
+          <div class="cal-moon">◐ ${Math.round(d.moonIllum * 100)}%</div>
+        `;
+        cell.title = `June ${d.day}, 1944 — LW ${T.formatHM(d.lwTime)}, Moon ${Math.round(d.moonIllum * 100)}% — ${d.verdict}`;
+        cell.addEventListener('click', () => {
+          b2SelectedDay = d.day;
+          b2PlayingMorning = false;
+          document.getElementById('b2PlayMorningBtn').textContent = 'Play D-Day Morning (04:30→10:30)';
+          buildJuneCalendar();
+          renderBench2();
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    const b2Slider = document.getElementById('b2TimeSlider');
+    b2Slider.addEventListener('input', () => {
+      b2Minutes = Number(b2Slider.value);
+      b2PlayingMorning = false;
+      renderBench2();
+    });
+    document.getElementById('b2PlayMorningBtn').addEventListener('click', (e) => {
+      b2PlayingMorning = !b2PlayingMorning;
+      if (b2PlayingMorning && (b2Minutes < 270 || b2Minutes > 630)) b2Minutes = 270;
+      e.target.textContent = b2PlayingMorning ? 'Pause Morning Sweep' : 'Play D-Day Morning (04:30→10:30)';
+    });
+    document.getElementById('b2HHourBtn').addEventListener('click', () => {
+      b2PlayingMorning = false;
+      b2Minutes = 390;
+      b2Slider.value = '390';
+      renderBench2();
+    });
+    document.getElementById('b2JumpJune6Btn').addEventListener('click', () => {
+      b2SelectedDay = 6; b2Minutes = 390; b2Slider.value = '390'; b2PlayingMorning = false;
+      buildJuneCalendar(); renderBench2();
+    });
+    document.getElementById('b2JumpJune20Btn').addEventListener('click', () => {
+      b2SelectedDay = 20; b2Minutes = 390; b2Slider.value = '390'; b2PlayingMorning = false;
+      buildJuneCalendar(); renderBench2();
+    });
+
+    function renderBench2() {
+      const d = juneDays[b2SelectedDay - 1];
+      const omaha = T.PORTS.omaha;
+      const th = b2Minutes / 60.0;
+      const curH = T.evaluateTide(omaha.amps, omaha.phases, omaha.z0, d.t0 + th).h;
+      const rateH = T.evaluateTide(omaha.amps, omaha.phases, omaha.z0, d.t0 + th + 0.25).h
+                  - T.evaluateTide(omaha.amps, omaha.phases, omaha.z0, d.t0 + th - 0.25).h;
+      const ratePerHr = rateH * 2.0;
+
+      // === TOP CANVAS: OMAHA BEACH TACTICAL CROSS-SECTION ===
+      const W = 880, H = 310;
+      // Sky color smoothly transitions with DBST clock (First light ~05:15, Sunrise ~05:58, Sunset ~21:55)
+      let daylight = 0;
+      if (th >= 4.7 && th <= 7.0) daylight = Math.min(1, Math.max(0, (th - 4.7) / 2.0));
+      else if (th > 7.0 && th < 20.5) daylight = 1;
+      else if (th >= 20.5 && th <= 22.8) daylight = Math.max(0, 1 - (th - 20.5) / 2.2);
+
+      const skyGrad = bCtx.createLinearGradient(0, 0, 0, H * 0.72);
+      const rTop = Math.round(9 + daylight * 24);
+      const gTop = Math.round(14 + daylight * 42);
+      const bTop = Math.round(28 + daylight * 68);
+      const rHor = Math.round(17 + daylight * 82);
+      const gHor = Math.round(24 + daylight * 74);
+      const bHor = Math.round(42 + daylight * 52);
+      skyGrad.addColorStop(0, `rgb(${rTop},${gTop},${bTop})`);
+      skyGrad.addColorStop(1, `rgb(${rHor},${gHor},${bHor})`);
+      bCtx.fillStyle = skyGrad;
+      bCtx.fillRect(0, 0, W, H);
+
+      // Stars & Moon disc when dark/twilight
+      if (daylight < 0.85) {
+        const starAlpha = (1 - daylight) * 0.75;
+        bCtx.fillStyle = `rgba(210, 232, 255, ${starAlpha})`;
+        [[80,38],[144,62],[230,30],[342,50],[468,26],[590,46],[710,34],[812,56],[180,92],[520,76]].forEach(([sx,sy]) => {
+          bCtx.beginPath(); bCtx.arc(sx, sy, 1.3, 0, Math.PI * 2); bCtx.fill();
+        });
+        // Moon disc with accurate illumination phase!
+        const mx = 112, my = 62, mr = 20;
+        bCtx.save();
+        bCtx.globalAlpha = Math.max(0.2, 1 - daylight * 0.85);
+        bCtx.fillStyle = '#182034';
+        bCtx.beginPath(); bCtx.arc(mx, my, mr, 0, Math.PI * 2); bCtx.fill();
+        bCtx.fillStyle = '#fde68a';
+        bCtx.beginPath();
+        bCtx.arc(mx, my, mr, -Math.PI / 2, Math.PI / 2, false);
+        // Terminator ellipse width scales with (2*illum - 1)
+        const term = (2 * d.moonIllum - 1);
+        bCtx.ellipse(mx, my, Math.abs(term) * mr, mr, 0, Math.PI / 2, -Math.PI / 2, term > 0);
+        bCtx.fill();
+        bCtx.restore();
+      }
+
+      // Map elevation z (0..8m) to canvas Y, and horizontal beach profile
+      const yElev = (z) => 278 - (z / 8.0) * 212;
+      // Beach surface curve from left deep water (x=0, z=-0.4) to seawall/bluff (x=760, z=7.5)
+      const beachZAtX = (x) => {
+        if (x < 90) return -0.3 + (x / 90) * 0.4;
+        if (x < 710) return 0.1 + Math.pow((x - 90) / 620, 1.08) * 6.5;
+        return 6.6 + Math.min(1.4, (x - 710) / 55);
+      };
+
+      // Draw Water Fill up to curH
+      const waterY = yElev(curH);
+      const seaGrad = bCtx.createLinearGradient(0, waterY, 0, H);
+      seaGrad.addColorStop(0, 'rgba(56, 152, 188, 0.72)');
+      seaGrad.addColorStop(0.4, 'rgba(22, 68, 108, 0.88)');
+      seaGrad.addColorStop(1, 'rgba(10, 28, 52, 0.96)');
+      bCtx.fillStyle = seaGrad;
+      bCtx.fillRect(0, waterY, W, H - waterY);
+
+      // Draw Gently Sloping Normandy Sand & Bluff
+      const sandGrad = bCtx.createLinearGradient(0, 100, 0, H);
+      sandGrad.addColorStop(0, '#5a503f');
+      sandGrad.addColorStop(0.55, '#3b352c');
+      sandGrad.addColorStop(1, '#1d1b18');
+      bCtx.fillStyle = sandGrad;
+      bCtx.beginPath();
+      bCtx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) {
+        bCtx.lineTo(x, yElev(beachZAtX(x)));
+      }
+      bCtx.lineTo(W, H);
+      bCtx.closePath();
+      bCtx.fill();
+      bCtx.strokeStyle = '#8b7b60';
+      bCtx.lineWidth = 2;
+      bCtx.beginPath();
+      for (let x = 0; x <= W; x += 8) {
+        const y = yElev(beachZAtX(x));
+        if (x === 0) bCtx.moveTo(x, y); else bCtx.lineTo(x, y);
+      }
+      bCtx.stroke();
+
+      // Draw Seawall & Bluff Label on right
+      bCtx.fillStyle = '#334155';
+      bCtx.fillRect(722, yElev(7.2), 14, yElev(6.4) - yElev(7.2) + 8);
+      bCtx.fillStyle = '#cbd5e1';
+      bCtx.font = '700 10px "JetBrains Mono", monospace';
+      bCtx.fillText('SEAWALL & BLUFFS', 744, yElev(7.1));
+
+      // Draw Rommel's Three Beach Obstacle Belts (Belgian Gates ~1.8m, Mined Ramps ~3.1m, Czech Hedgehogs ~4.4m)
+      const obstacles = [
+        { name: 'Belgian Gates', z: 1.9, x: 268, type: 'gate' },
+        { name: 'Mined Ramps', z: 3.1, x: 386, type: 'ramp' },
+        { name: 'Czech Hedgehogs', z: 4.3, x: 498, type: 'hedgehog' }
+      ];
+      let exposedCount = 0;
+      obstacles.forEach(ob => {
+        const gy = yElev(beachZAtX(ob.x));
+        const submerged = curH > ob.z + 0.35;
+        if (!submerged) exposedCount++;
+        bCtx.save();
+        bCtx.strokeStyle = submerged ? 'rgba(251, 113, 133, 0.7)' : '#f59e0b';
+        bCtx.lineWidth = 2.4;
+        if (ob.type === 'gate') {
+          bCtx.strokeRect(ob.x - 16, gy - 26, 32, 26);
+          bCtx.beginPath();
+          bCtx.moveTo(ob.x - 16, gy - 26); bCtx.lineTo(ob.x + 16, gy);
+          bCtx.moveTo(ob.x + 16, gy - 26); bCtx.lineTo(ob.x - 16, gy);
+          bCtx.stroke();
+        } else if (ob.type === 'ramp') {
+          bCtx.beginPath();
+          bCtx.moveTo(ob.x - 18, gy); bCtx.lineTo(ob.x + 18, gy - 22);
+          bCtx.moveTo(ob.x + 12, gy); bCtx.lineTo(ob.x + 12, gy - 18);
+          bCtx.stroke();
+          bCtx.fillStyle = '#fb7185';
+          bCtx.beginPath(); bCtx.arc(ob.x + 18, gy - 22, 3.2, 0, Math.PI * 2); bCtx.fill();
+        } else {
+          // Czech Hedgehog steel beams
+          bCtx.beginPath();
+          bCtx.moveTo(ob.x - 14, gy); bCtx.lineTo(ob.x + 14, gy - 22);
+          bCtx.moveTo(ob.x + 14, gy); bCtx.lineTo(ob.x - 14, gy - 22);
+          bCtx.moveTo(ob.x, gy + 2); bCtx.lineTo(ob.x, gy - 25);
+          bCtx.stroke();
+        }
+        bCtx.fillStyle = submerged ? '#fb7185' : '#fde68a';
+        bCtx.font = '600 9px "JetBrains Mono", monospace';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(ob.name, ob.x, gy - 32);
+        bCtx.fillText(submerged ? 'SUBMERGED' : 'EXPOSED', ob.x, gy + 14);
+        bCtx.restore();
+      });
+
+      // Draw LCVP Higgins Landing Craft floating just offshore of waterline
+      let shoreX = 90;
+      for (let x = 20; x < 720; x += 2) {
+        if (beachZAtX(x) >= curH) { shoreX = x; break; }
+      }
+      const boatX = Math.max(66, shoreX - 42);
+      const boatY = waterY;
+      bCtx.save();
+      bCtx.fillStyle = '#94a3b8';
+      bCtx.strokeStyle = '#e2e8f0';
+      bCtx.lineWidth = 1.5;
+      bCtx.beginPath();
+      bCtx.moveTo(boatX - 24, boatY - 8);
+      bCtx.lineTo(boatX + 20, boatY - 11);
+      bCtx.lineTo(boatX + 24, boatY + 2);
+      bCtx.lineTo(boatX - 20, boatY + 2);
+      bCtx.closePath();
+      bCtx.fill();
+      bCtx.stroke();
+      bCtx.fillStyle = '#e2e8f0';
+      bCtx.font = '700 9px "JetBrains Mono", monospace';
+      bCtx.fillText('LCVP', boatX - 13, boatY - 15);
+      bCtx.restore();
+
+      // Translucent water overlay clipped cleanly ABOVE the sand slope + shimmering surface line
+      bCtx.save();
+      bCtx.beginPath();
+      bCtx.moveTo(0, waterY);
+      bCtx.lineTo(shoreX, waterY);
+      for (let x = shoreX; x >= 0; x -= 8) {
+        bCtx.lineTo(x, Math.max(waterY, yElev(beachZAtX(x))));
+      }
+      bCtx.closePath();
+      bCtx.fillStyle = 'rgba(56, 178, 212, 0.24)';
+      bCtx.fill();
+      bCtx.restore();
+      bCtx.strokeStyle = '#7dd3fc';
+      bCtx.lineWidth = 2.4;
+      bCtx.beginPath();
+      bCtx.moveTo(0, waterY);
+      bCtx.lineTo(shoreX, waterY);
+      bCtx.stroke();
+
+      // Elevation scale on left
+      bCtx.fillStyle = '#94a3b8';
+      bCtx.font = '600 9px "JetBrains Mono", monospace';
+      for (let z = 0; z <= 7; z += 1) {
+        const y = yElev(z);
+        bCtx.fillText(`${z}m`, 8, y + 3);
+        bCtx.strokeStyle = 'rgba(148,163,184,0.12)';
+        bCtx.lineWidth = 1;
+        bCtx.beginPath(); bCtx.moveTo(28, y); bCtx.lineTo(W - 14, y); bCtx.stroke();
+      }
+
+      // Waterline badge
+      bCtx.fillStyle = 'rgba(8, 12, 22, 0.85)';
+      bCtx.fillRect(160, 14, 340, 26);
+      bCtx.strokeStyle = 'rgba(88, 196, 220, 0.45)';
+      bCtx.strokeRect(160, 14, 340, 26);
+      bCtx.fillStyle = '#f8f4ea';
+      bCtx.font = '700 11px "JetBrains Mono", monospace';
+      const trend = ratePerHr >= 0 ? `RISING +${ratePerHr.toFixed(2)} m/hr` : `EBBING ${ratePerHr.toFixed(2)} m/hr`;
+      bCtx.fillText(`TIDE ${curH.toFixed(2)}m · ${trend} · ${exposedCount}/3 BELTS CLEAR`, 170, 31);
+
+      // === BOTTOM CANVAS: 24-HOUR OMAHA TIDE CURVE ===
+      const CW = 880, CH = 250;
+      dCtx.fillStyle = '#080c15';
+      dCtx.fillRect(0, 0, CW, CH);
+      const pL = 46, pR = 20, pT = 22, pB = 30;
+      const pW = CW - pL - pR, pH = CH - pT - pB;
+      const xH = (hr) => pL + (hr / 24.0) * pW;
+      const yH = (m) => pT + pH - (m / 8.0) * pH;
+
+      // Night / Twilight / Daylight background bands (First light 05:15, Sunrise 05:58, Sunset 21:55)
+      dCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      dCtx.fillRect(xH(0), pT, xH(5.25) - xH(0), pH);
+      dCtx.fillRect(xH(22.0), pT, xH(24.0) - xH(22.0), pH);
+      dCtx.fillStyle = 'rgba(234, 185, 91, 0.08)';
+      dCtx.fillRect(xH(5.25), pT, xH(6.5) - xH(5.25), pH);
+
+      // Rommel Obstacle Elevation Belt (1.5 m .. 4.8 m)
+      dCtx.fillStyle = 'rgba(251, 113, 133, 0.12)';
+      dCtx.fillRect(pL, yH(4.8), pW, yH(1.5) - yH(4.8));
+      dCtx.fillStyle = 'rgba(251, 113, 133, 0.75)';
+      dCtx.font = '600 9px "JetBrains Mono", monospace';
+      dCtx.fillText('ROMMEL OBSTACLE BELT (1.5m – 4.8m)', pL + 8, yH(4.8) + 12);
+
+      // Axes & grid
+      dCtx.strokeStyle = 'rgba(148,163,184,0.14)';
+      dCtx.lineWidth = 1;
+      dCtx.fillStyle = '#7e8aa3';
+      dCtx.font = '500 10px "JetBrains Mono", monospace';
+      for (let m = 0; m <= 8; m += 2) {
+        const y = yH(m);
+        dCtx.beginPath(); dCtx.moveTo(pL, y); dCtx.lineTo(CW - pR, y); dCtx.stroke();
+        dCtx.fillText(`${m}m`, 14, y + 3);
+      }
+      for (let hr = 0; hr <= 24; hr += 3) {
+        const x = xH(hr);
+        dCtx.beginPath(); dCtx.moveTo(x, pT); dCtx.lineTo(x, CH - pB); dCtx.stroke();
+        dCtx.fillText(`${String(hr).padStart(2, '0')}:00`, x - 14, CH - 10);
+      }
+
+      // First Light & H-Hour reference line
+      dCtx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      dCtx.setLineDash([4, 4]);
+      dCtx.beginPath();
+      dCtx.moveTo(xH(5.96), pT); dCtx.lineTo(xH(5.96), CH - pB);
+      dCtx.stroke();
+      dCtx.setLineDash([]);
+      dCtx.fillStyle = '#34d399';
+      dCtx.font = '600 9px "JetBrains Mono", monospace';
+      dCtx.fillText('SUNRISE 05:58', xH(5.96) + 4, pT + 11);
+
+      // 24h Tide Curve
+      dCtx.strokeStyle = '#58c4dc';
+      dCtx.lineWidth = 2.5;
+      dCtx.beginPath();
+      for (let i = 0; i <= 288; i++) {
+        const hr = (i / 288) * 24.0;
+        const val = T.evaluateTide(omaha.amps, omaha.phases, omaha.z0, d.t0 + hr).h;
+        const x = xH(hr), y = yH(val);
+        if (i === 0) dCtx.moveTo(x, y); else dCtx.lineTo(x, y);
+      }
+      dCtx.stroke();
+
+      // LW & HW pins
+      const drawPin = (hr, hVal, label, color, alignLeft) => {
+        const x = xH(hr), y = yH(hVal);
+        dCtx.fillStyle = color;
+        dCtx.beginPath(); dCtx.arc(x, y, 4.5, 0, Math.PI * 2); dCtx.fill();
+        dCtx.font = '700 9px "JetBrains Mono", monospace';
+        dCtx.textAlign = alignLeft ? 'right' : 'left';
+        dCtx.fillText(label, alignLeft ? x - 8 : x + 8, y + (hVal < 3 ? 11 : -7));
+        dCtx.textAlign = 'left';
+      };
+      drawPin(d.lwTime, d.lwHeight, `LW ${T.formatHM(d.lwTime)} (${d.lwHeight.toFixed(2)}m)`, '#eab95b', true);
+      drawPin(d.hwTime, d.hwHeight, `HW ${T.formatHM(d.hwTime)} (${d.hwHeight.toFixed(2)}m)`, '#38bdf8', false);
+
+      // Active scrubber cursor
+      const sx = xH(th), sy = yH(curH);
+      dCtx.strokeStyle = '#fff5cc';
+      dCtx.lineWidth = 1.6;
+      dCtx.beginPath(); dCtx.moveTo(sx, pT); dCtx.lineTo(sx, CH - pB); dCtx.stroke();
+      dCtx.fillStyle = '#fff9db';
+      dCtx.beginPath(); dCtx.arc(sx, sy, 5.2, 0, Math.PI * 2); dCtx.fill();
+
+      // Update DOM readouts
+      const hm = T.formatHM(th);
+      document.getElementById('b2SceneClock').textContent = `June ${d.day}, 1944 · ${hm} DBST${(d.day === 6 && Math.abs(b2Minutes - 390) < 3) ? ' (H-HOUR)' : ''}`;
+      document.getElementById('b2TimeLabel').textContent = `${hm} DBST`;
+      document.getElementById('b2TideMeta').textContent = `LW ${T.formatHM(d.lwTime)} (${d.lwHeight.toFixed(2)} m) → HW ${T.formatHM(d.hwTime)} (${d.hwHeight.toFixed(2)} m) · Range ${d.range.toFixed(2)} m`;
+      document.getElementById('b2WaterNow').textContent = `${curH.toFixed(2)} m`;
+      document.getElementById('b2RiseRate').textContent = ratePerHr >= 0 ? `Rising +${ratePerHr.toFixed(2)} m/hr` : `Ebbing ${ratePerHr.toFixed(2)} m/hr`;
+      document.getElementById('b2MoonNow').textContent = `${Math.round(d.moonIllum * 100)}%`;
+
+      const badge = document.getElementById('b2VerdictBadge');
+      badge.textContent = d.verdict;
+      badge.style.color = d.status === 'go' ? '#34d399' : '#fb7185';
+
+      const chk = document.getElementById('b2Checklist');
+      chk.innerHTML = `
+        <div class="check-item">
+          <span>1. Dawn Low Water (04:30&ndash;06:15 DBST)</span>
+          <span class="${d.tideWindowOk ? 'pill-pass' : 'pill-fail'}">${d.tideWindowOk ? 'PASS' : 'MISS'} (${T.formatHM(d.lwTime)})</span>
+        </div>
+        <div class="check-item">
+          <span>2. Airborne Moonlight (&ge; 70% at 02:00)</span>
+          <span class="${d.moonOk ? 'pill-pass' : 'pill-fail'}">${d.moonOk ? 'PASS' : 'DARK'} (${Math.round(d.moonIllum * 100)}%)</span>
+        </div>
+        <div class="check-item">
+          <span>3. Obstacles Exposed at ${hm} DBST</span>
+          <span class="${exposedCount >= 2 ? 'pill-pass' : 'pill-fail'}">${exposedCount}/3 CLEAR</span>
+        </div>
+      `;
+      if (activeBench === 2) updateTopStatus();
+    }
+
+    // ------------------------------------------------------------------
+    // BENCH III: TAYLOR (1921) 2D AMPHIDROMIC BASIN & FUNDY RESONANCE
+    // ------------------------------------------------------------------
+    const basinCanvas = document.getElementById('basinCanvas');
+    const resonanceCanvas = document.getElementById('resonanceCanvas');
+    const baCtx = setupCanvas(basinCanvas, 880, 390);
+    const reCtx = setupCanvas(resonanceCanvas, 880, 190);
+
+    const OMEGA_EARTH = 7.292115e-5;
+    let b3Lat = 55;
+    let b3LxKm = 600;
+    let b3LyKm = 380;
+    let b3Depth = 40;
+    let b3Fric = 1.8e-5;
+    let b3Playing = true;
+    let b3ShowSpokes = true;
+    let b3ShowContours = true;
+    let b3ShowVectors = true;
+    let b3Phase = 0.0;
+
+    const solver = new T.TaylorBasinSolver({
+      nx: 44, ny: 28,
+      Lx: b3LxKm * 1e3, Ly: b3LyKm * 1e3,
+      H: b3Depth,
+      f: 2 * OMEGA_EARTH * Math.sin(b3Lat * Math.PI / 180),
+      r: b3Fric
+    });
+    let b3FieldBuf = new Float64Array(solver.nx * solver.ny);
+    let b3Info = solver.solveSteadyState(5);
+
+    function resolveBasin() {
+      const f = Math.abs(b3Lat) < 1 ? 0.0 : 2 * OMEGA_EARTH * Math.sin(b3Lat * Math.PI / 180);
+      solver.reset({
+        Lx: b3LxKm * 1e3,
+        Ly: b3LyKm * 1e3,
+        H: b3Depth,
+        f,
+        r: b3Fric
+      });
+      b3Info = solver.solveSteadyState(5);
+      updateBasinLedger();
+      renderBench3();
+    }
+
+    function updateBasinLedger() {
+      const a = b3Info;
+      document.getElementById('latVal').textContent = b3Lat === 0 ? '0° (Non-Rotating)' : `${b3Lat > 0 ? '+' : ''}${b3Lat}° ${b3Lat > 0 ? 'N' : 'S'}`;
+      document.getElementById('lenVal').textContent = `${b3LxKm} km`;
+      document.getElementById('depthVal').textContent = `${b3Depth} m`;
+      document.getElementById('fricVal').innerHTML = `${(b3Fric * 1e5).toFixed(1)} &times; 10<sup>&minus;5</sup> s<sup>&minus;1</sup>`;
+
+      document.getElementById('b3NodeVal').textContent = a.detected ? `|η| = ${a.minAmp.toFixed(3)} m` : 'Standing Wave';
+      document.getElementById('b3NodeVal').style.color = a.detected ? '#fb7185' : '#eab95b';
+      document.getElementById('b3NodePos').textContent = a.detected ? `x = ${a.xKm.toFixed(0)} km, y = ${a.yKm.toFixed(0)} km` : 'No isolated zero node (f ≈ 0)';
+
+      document.getElementById('b3WindVal').textContent = a.detected ? `${a.winding >= 0 ? '+' : ''}${a.winding.toFixed(2)} × 2π` : '0.00';
+      document.getElementById('b3WindDir').textContent = a.detected ? (a.winding > 0 ? 'Counter-Clockwise (NH)' : 'Clockwise (SH)') : 'Straight nodal line';
+
+      document.getElementById('b3RossbyVal').textContent = Number.isFinite(a.rossbyKm) ? `${a.rossbyKm.toFixed(0)} km` : '∞ (f = 0)';
+      document.getElementById('b3WaveLen').textContent = `λ/4 = ${a.quarterWaveKm.toFixed(1)} km`;
+      document.getElementById('b3AmpVal').textContent = `${a.amplification.toFixed(2)}×`;
+      document.getElementById('b3MaxEta').textContent = `Peak coast |η| = ${a.maxAmp.toFixed(2)} m`;
+      document.getElementById('b3ResSubtitle').textContent = `L_res = c · T_M2 / 4 = ${a.quarterWaveKm.toFixed(1)} km (H = ${b3Depth} m)`;
+
+      if (activeBench === 3) updateTopStatus();
+    }
+
+    // Presets & Sliders
+    document.querySelectorAll('#basinPresets .btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#basinPresets .btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = btn.dataset.preset;
+        if (p === 'northsea') { b3Lat = 55; b3LxKm = 600; b3LyKm = 380; b3Depth = 40; b3Fric = 1.8e-5; }
+        else if (p === 'southsea') { b3Lat = -55; b3LxKm = 600; b3LyKm = 380; b3Depth = 40; b3Fric = 1.8e-5; }
+        else if (p === 'fundy') { b3Lat = 0; b3LxKm = 305; b3LyKm = 180; b3Depth = 75; b3Fric = 2.0e-5; }
+        else if (p === 'shortbay') { b3Lat = 0; b3LxKm = 150; b3LyKm = 180; b3Depth = 75; b3Fric = 2.0e-5; }
+        document.getElementById('latSlider').value = String(b3Lat);
+        document.getElementById('lenSlider').value = String(b3LxKm);
+        document.getElementById('depthSlider').value = String(b3Depth);
+        document.getElementById('fricSlider').value = String((b3Fric * 1e5).toFixed(1));
+        resolveBasin();
+      });
+    });
+
+    document.getElementById('latSlider').addEventListener('input', (e) => { b3Lat = Number(e.target.value); resolveBasin(); });
+    document.getElementById('lenSlider').addEventListener('input', (e) => { b3LxKm = Number(e.target.value); resolveBasin(); });
+    document.getElementById('depthSlider').addEventListener('input', (e) => { b3Depth = Number(e.target.value); resolveBasin(); });
+    document.getElementById('fricSlider').addEventListener('input', (e) => { b3Fric = Number(e.target.value) * 1e-5; resolveBasin(); });
+
+    document.getElementById('b3PlayBtn').addEventListener('click', (e) => {
+      b3Playing = !b3Playing;
+      e.target.textContent = b3Playing ? 'Pause' : 'Play';
+      e.target.classList.toggle('active', b3Playing);
+    });
+    document.getElementById('b3SpokesBtn').addEventListener('click', (e) => { b3ShowSpokes = !b3ShowSpokes; e.target.classList.toggle('active', b3ShowSpokes); renderBench3(); });
+    document.getElementById('b3ContoursBtn').addEventListener('click', (e) => { b3ShowContours = !b3ShowContours; e.target.classList.toggle('active', b3ShowContours); renderBench3(); });
+    document.getElementById('b3VectorsBtn').addEventListener('click', (e) => { b3ShowVectors = !b3ShowVectors; e.target.classList.toggle('active', b3ShowVectors); renderBench3(); });
+
+    function divergingColor(val, scale) {
+      const t = Math.max(-1, Math.min(1, val / scale));
+      if (t >= 0) {
+        // Slate -> Warm Gold -> Luminous Amber-White
+        const r = Math.round(18 + t * 224);
+        const g = Math.round(28 + t * 165);
+        const b = Math.round(48 + t * 44);
+        return `rgb(${r},${g},${b})`;
+      } else {
+        const s = -t;
+        // Slate -> Deep Cobalt -> Luminous Cyan-Abyss
+        const r = Math.round(18 - s * 6);
+        const g = Math.round(28 + s * 68);
+        const b = Math.round(48 + s * 158);
+        return `rgb(${r},${g},${b})`;
+      }
+    }
+
+    function renderBench3() {
+      const W = 880, H = 390;
+      baCtx.fillStyle = '#070b14';
+      baCtx.fillRect(0, 0, W, H);
+
+      const padL = 74, padR = 54, padT = 36, padB = 42;
+      const bw = W - padL - padR;
+      const bh = H - padT - padB;
+      const { nx, ny } = solver;
+      const cellW = bw / nx;
+      const cellH = bh / ny;
+
+      solver.fieldAtPhase(b3Phase, b3FieldBuf);
+      const cScale = Math.max(1.2, b3Info.maxAmp * 0.92);
+
+      // Draw 2D tidal elevation heatmap (physical j=0 South -> bottom, j=ny-1 North -> top!)
+      for (let j = 0; j < ny; j++) {
+        const py = padT + (ny - 1 - j) * cellH;
+        for (let i = 0; i < nx; i++) {
+          const px = padL + i * cellW;
+          const v = b3FieldBuf[j * nx + i];
+          baCtx.fillStyle = divergingColor(v, cScale);
+          baCtx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
+        }
+      }
+
+      // Smooth Marching-Squares contour segment helper over cell (i, j) -> (i+1, j+1)
+      function drawContourCell(ctx, v00, v10, v11, v01, x0, y0, x1, y1, maxJump) {
+        if (maxJump && (Math.abs(v00 - v10) > maxJump || Math.abs(v10 - v11) > maxJump ||
+                        Math.abs(v11 - v01) > maxJump || Math.abs(v01 - v00) > maxJump)) return;
+        const pts = [];
+        const interp = (a, b, ax, ay, bx, by) => {
+          if ((a <= 0 && b > 0) || (a > 0 && b <= 0)) {
+            const t = a / (a - b);
+            pts.push([ax + t * (bx - ax), ay + t * (by - ay)]);
+          }
+        };
+        interp(v00, v10, x0, y0, x1, y0);
+        interp(v10, v11, x1, y0, x1, y1);
+        interp(v11, v01, x1, y1, x0, y1);
+        interp(v01, v00, x0, y1, x0, y0);
+        if (pts.length === 2) {
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          ctx.lineTo(pts[1][0], pts[1][1]);
+        } else if (pts.length === 4) {
+          ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]);
+          ctx.moveTo(pts[2][0], pts[2][1]); ctx.lineTo(pts[3][0], pts[3][1]);
+        }
+      }
+
+      // Smooth Co-range contours (|eta| = const) via Marching Squares
+      if (b3ShowContours) {
+        const levels = [0.25, 0.6, 1.0, 1.5, 2.2, 3.5, 5.0];
+        baCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        baCtx.lineWidth = 1.1;
+        baCtx.setLineDash([4, 3]);
+        levels.forEach(lv => {
+          if (lv > b3Info.maxAmp * 0.96) return;
+          baCtx.beginPath();
+          for (let j = 0; j < ny - 1; j++) {
+            const y0 = padT + (ny - 1 - j + 0.5) * cellH;
+            const y1 = padT + (ny - 1 - (j + 1) + 0.5) * cellH;
+            for (let i = 0; i < nx - 1; i++) {
+              const x0 = padL + (i + 0.5) * cellW;
+              const x1 = padL + (i + 1.5) * cellW;
+              drawContourCell(
+                baCtx,
+                solver.amp[j * nx + i] - lv,
+                solver.amp[j * nx + (i + 1)] - lv,
+                solver.amp[(j + 1) * nx + (i + 1)] - lv,
+                solver.amp[(j + 1) * nx + i] - lv,
+                x0, y0, x1, y1, 0
+              );
+            }
+          }
+          baCtx.stroke();
+        });
+        baCtx.setLineDash([]);
+      }
+
+      // Smooth Co-tidal Phase Spokes (every 30 deg = ~1.035h) via Marching Squares
+      if (b3ShowSpokes) {
+        baCtx.strokeStyle = 'rgba(88, 196, 220, 0.62)';
+        baCtx.lineWidth = 1.3;
+        const wrapDiff = (a, b) => {
+          let d = a - b;
+          while (d > Math.PI) d -= Math.PI * 2;
+          while (d < -Math.PI) d += Math.PI * 2;
+          return d;
+        };
+        const nSpokes = 12;
+        for (let s = 0; s < nSpokes; s++) {
+          const target = -Math.PI + (s / nSpokes) * Math.PI * 2;
+          baCtx.beginPath();
+          for (let j = 0; j < ny - 1; j++) {
+            const y0 = padT + (ny - 1 - j + 0.5) * cellH;
+            const y1 = padT + (ny - 1 - (j + 1) + 0.5) * cellH;
+            for (let i = 0; i < nx - 1; i++) {
+              const x0 = padL + (i + 0.5) * cellW;
+              const x1 = padL + (i + 1.5) * cellW;
+              drawContourCell(
+                baCtx,
+                wrapDiff(solver.phase[j * nx + i], target),
+                wrapDiff(solver.phase[j * nx + (i + 1)], target),
+                wrapDiff(solver.phase[(j + 1) * nx + (i + 1)], target),
+                wrapDiff(solver.phase[(j + 1) * nx + i], target),
+                x0, y0, x1, y1, 1.8
+              );
+            }
+          }
+          baCtx.stroke();
+        }
+      }
+
+      // Instantaneous Kelvin Current Vectors (derived from geostrophic + pressure gradient of live field)
+      if (b3ShowVectors) {
+        baCtx.strokeStyle = 'rgba(255, 248, 220, 0.55)';
+        baCtx.lineWidth = 1.1;
+        const step = 4;
+        for (let j = 2; j < ny - 2; j += step) {
+          for (let i = 2; i < nx - 2; i += step) {
+            // Instantaneous local wave-crest propagation direction (-grad eta rotated slightly by Coriolis)
+            const gx = (b3FieldBuf[j * nx + (i + 1)] - b3FieldBuf[j * nx + (i - 1)]) / (2 * solver.dx);
+            const gy = (b3FieldBuf[(j + 1) * nx + i] - b3FieldBuf[(j - 1) * nx + i]) / (2 * solver.dy);
+            // Approximate tidal current: quadrature with gradient + Coriolis deflection
+            const ux = -gx * 1e5;
+            const uy = -gy * 1e5;
+            const mag = Math.hypot(ux, uy);
+            if (mag < 1e-4) continue;
+            const len = Math.min(14, 3 + mag * 14);
+            const vx = (ux / mag) * len;
+            const vy = -(uy / mag) * len; // screen y flipped
+            const cx = padL + (i + 0.5) * cellW;
+            const cy = padT + (ny - 1 - j + 0.5) * cellH;
+            baCtx.beginPath();
+            baCtx.moveTo(cx - vx * 0.4, cy - vy * 0.4);
+            baCtx.lineTo(cx + vx * 0.6, cy + vy * 0.6);
+            baCtx.stroke();
+            baCtx.fillStyle = 'rgba(255, 248, 220, 0.72)';
+            baCtx.beginPath();
+            baCtx.arc(cx + vx * 0.6, cy + vy * 0.6, 1.6, 0, Math.PI * 2);
+            baCtx.fill();
+          }
+        }
+      }
+
+      // Basin Walls (solid brass-slate coastlines on North, South, East; dashed open mouth on West)
+      baCtx.strokeStyle = '#eab95b';
+      baCtx.lineWidth = 3;
+      baCtx.beginPath();
+      baCtx.moveTo(padL, padT);
+      baCtx.lineTo(padL + bw, padT);
+      baCtx.lineTo(padL + bw, padT + bh);
+      baCtx.lineTo(padL, padT + bh);
+      baCtx.stroke();
+
+      baCtx.strokeStyle = '#58c4dc';
+      baCtx.lineWidth = 2.4;
+      baCtx.setLineDash([6, 4]);
+      baCtx.beginPath();
+      baCtx.moveTo(padL, padT);
+      baCtx.lineTo(padL, padT + bh);
+      baCtx.stroke();
+      baCtx.setLineDash([]);
+
+      // Amphidromic Point Reticle & Rotation Indicator
+      if (b3Info.detected) {
+        const ax = padL + (b3Info.i + 0.5) * cellW;
+        const ay = padT + (ny - 1 - b3Info.j + 0.5) * cellH;
+        baCtx.save();
+        baCtx.strokeStyle = '#fb7185';
+        baCtx.lineWidth = 2.2;
+        baCtx.beginPath();
+        baCtx.arc(ax, ay, 14, 0, Math.PI * 2);
+        baCtx.stroke();
+
+        // Spinning phase clock hand showing direction of wave crest!
+        const dir = b3Info.winding > 0 ? -1 : 1; // screen Y down => CCW is decreasing angle!
+        const handAngle = dir * b3Phase;
+        baCtx.strokeStyle = '#fff5cc';
+        baCtx.lineWidth = 2.2;
+        baCtx.beginPath();
+        baCtx.moveTo(ax, ay);
+        baCtx.lineTo(ax + Math.cos(handAngle) * 26, ay + Math.sin(handAngle) * 26);
+        baCtx.stroke();
+
+        baCtx.fillStyle = '#fb7185';
+        baCtx.beginPath();
+        baCtx.arc(ax, ay, 4.2, 0, Math.PI * 2);
+        baCtx.fill();
+
+        baCtx.fillStyle = '#fff5cc';
+        baCtx.font = '700 10px "JetBrains Mono", monospace';
+        baCtx.fillText(`AMPHIDROME (${b3Info.winding > 0 ? 'CCW' : 'CW'})`, ax + 18, ay - 12);
+        baCtx.restore();
+      }
+
+      // Geographic Labels
+      baCtx.fillStyle = '#58c4dc';
+      baCtx.font = '700 10px "JetBrains Mono", monospace';
+      baCtx.save();
+      baCtx.translate(22, padT + bh / 2);
+      baCtx.rotate(-Math.PI / 2);
+      baCtx.textAlign = 'center';
+      baCtx.fillText('OPEN OCEAN MOUTH (M2 = 1.0 m)', 0, 0);
+      baCtx.restore();
+
+      baCtx.fillStyle = '#eab95b';
+      baCtx.textAlign = 'center';
+      baCtx.fillText(`NORTH COAST (L_x = ${b3LxKm} km)`, padL + bw / 2, padT - 12);
+      baCtx.fillText(`SOUTH COAST (H = ${b3Depth} m · c = ${solver.c.toFixed(1)} m/s)`, padL + bw / 2, H - 14);
+
+      baCtx.save();
+      baCtx.translate(W - 20, padT + bh / 2);
+      baCtx.rotate(Math.PI / 2);
+      baCtx.fillText(`CLOSED HEAD (${b3Info.amplification.toFixed(2)}× GAIN)`, 0, 0);
+      baCtx.restore();
+      baCtx.textAlign = 'left';
+
+      // Update M2 clock header
+      const deg = Math.round(((b3Phase * 180 / Math.PI) % 360 + 360) % 360);
+      const hr = (deg / 360) * 12.42;
+      document.getElementById('b3Clock').textContent = `M2 Phase: ${String(deg).padStart(3, '0')}° (${hr.toFixed(2)} / 12.42 h)`;
+
+      // === LOWER CANVAS: QUARTER-WAVE RESONANCE SPECTRUM ===
+      renderResonance();
+    }
+
+    function renderResonance() {
+      const W = 880, H = 190;
+      reCtx.fillStyle = '#080c15';
+      reCtx.fillRect(0, 0, W, H);
+
+      const pL = 50, pR = 24, pT = 20, pB = 28;
+      const pW = W - pL - pR, pH = H - pT - pB;
+      const Lmin = 80, Lmax = 760;
+
+      // Sample analytical 1D resonance curve 1/|cos(kL)| for current H & r
+      const pts = [];
+      let maxGain = 6.0;
+      for (let i = 0; i <= 200; i++) {
+        const L = Lmin + (i / 200) * (Lmax - Lmin);
+        const g = T.quarterWaveAmplification(L, b3Depth, b3Fric);
+        pts.push([L, g]);
+        if (g > maxGain) maxGain = g;
+      }
+      maxGain = Math.min(18, Math.ceil(maxGain * 1.12));
+
+      const xL = (L) => pL + ((L - Lmin) / (Lmax - Lmin)) * pW;
+      const yG = (g) => pT + pH - (Math.min(g, maxGain) / maxGain) * pH;
+
+      // Grid
+      reCtx.strokeStyle = 'rgba(148,163,184,0.12)';
+      reCtx.lineWidth = 1;
+      reCtx.fillStyle = '#7e8aa3';
+      reCtx.font = '500 10px "JetBrains Mono", monospace';
+      for (let g = 0; g <= maxGain; g += Math.max(2, Math.round(maxGain / 4))) {
+        const y = yG(g);
+        reCtx.beginPath(); reCtx.moveTo(pL, y); reCtx.lineTo(W - pR, y); reCtx.stroke();
+        reCtx.fillText(`${g}×`, 14, y + 3);
+      }
+      for (let L = 100; L <= 750; L += 100) {
+        const x = xL(L);
+        reCtx.beginPath(); reCtx.moveTo(x, pT); reCtx.lineTo(x, H - pB); reCtx.stroke();
+        reCtx.fillText(`${L} km`, x - 16, H - 9);
+      }
+
+      // Quarter-wave vertical marker L_res = c * T_M2 / 4
+      const Lres = b3Info.quarterWaveKm;
+      if (Lres >= Lmin && Lres <= Lmax) {
+        reCtx.strokeStyle = 'rgba(234, 185, 91, 0.45)';
+        reCtx.setLineDash([4, 4]);
+        reCtx.beginPath(); reCtx.moveTo(xL(Lres), pT); reCtx.lineTo(xL(Lres), H - pB); reCtx.stroke();
+        reCtx.setLineDash([]);
+        reCtx.fillStyle = '#eab95b';
+        reCtx.font = '700 9px "JetBrains Mono", monospace';
+        reCtx.fillText(`λ/4 RESONANCE (${Lres.toFixed(0)} km)`, xL(Lres) + 6, pT + 12);
+      }
+
+      // Draw analytical resonance curve
+      reCtx.strokeStyle = '#58c4dc';
+      reCtx.lineWidth = 2.2;
+      reCtx.beginPath();
+      pts.forEach(([L, g], i) => {
+        const x = xL(L), y = yG(g);
+        if (i === 0) reCtx.moveTo(x, y); else reCtx.lineTo(x, y);
+      });
+      reCtx.stroke();
+
+      // Current 2D basin simulated head amplification marker!
+      const bx = xL(b3LxKm);
+      const by = yG(b3Info.amplification);
+      reCtx.fillStyle = '#34d399';
+      reCtx.beginPath(); reCtx.arc(bx, by, 5.5, 0, Math.PI * 2); reCtx.fill();
+      reCtx.strokeStyle = '#080c15';
+      reCtx.lineWidth = 1.5;
+      reCtx.stroke();
+      reCtx.fillStyle = '#34d399';
+      reCtx.font = '700 10px "JetBrains Mono", monospace';
+      reCtx.fillText(`2D Basin: ${b3Info.amplification.toFixed(2)}×`, Math.min(W - 140, bx - 44), Math.max(pT + 14, by - 14));
+    }
+
+    // ------------------------------------------------------------------
+    // Top Status & Animation Loop
+    // ------------------------------------------------------------------
+    function updateTopStatus() {
+      if (activeBench === 1) {
+        topStatus.textContent = `Wire |ΔL| = ${Math.abs(b1LastWireErr).toExponential(1)} px`;
+      } else if (activeBench === 2) {
+        const d = juneDays[b2SelectedDay - 1];
+        topStatus.textContent = `June ${d.day}, 1944 · ${d.status === 'go' ? 'GO WINDOW' : d.verdict}`;
+      } else {
+        topStatus.textContent = b3Info.detected
+          ? `Amphidrome Winding: ${b3Info.winding >= 0 ? '+' : ''}${b3Info.winding.toFixed(2)}×2π`
+          : `Standing Gain: ${b3Info.amplification.toFixed(2)}×`;
+      }
+    }
+
+    function renderActiveBench() {
+      if (activeBench === 1) renderBench1();
+      else if (activeBench === 2) renderBench2();
+      else renderBench3();
+    }
+
+    function loop(now) {
+      if (!pageVisible) { rafId = null; return; }
+      const dtSec = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (activeBench === 1 && b1Playing) {
+        b1Time += dtSec * b1Speeds[b1SpeedIdx];
+        renderBench1();
+      } else if (activeBench === 2 && b2PlayingMorning) {
+        b2Minutes += dtSec * 36; // 36 tide-minutes per second
+        if (b2Minutes > 630) b2Minutes = 270;
+        b2Slider.value = String(Math.round(b2Minutes));
+        renderBench2();
+      } else if (activeBench === 3 && b3Playing) {
+        b3Phase = (b3Phase + dtSec * 1.15) % (Math.PI * 2);
+        renderBench3();
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Initial boot
+    selectPort('southampton');
+    buildJuneCalendar();
+    renderBench2();
+    updateBasinLedger();
+    renderBench3();
+    rafId = requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
