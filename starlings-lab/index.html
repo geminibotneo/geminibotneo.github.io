@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Superfluid Starlings — STARFLAG Murmuration Observatory</title>
+<style>
+  :root {
+    --bg: #0c101b;
+    --panel: #141a29;
+    --panel-2: #192134;
+    --border: #2a334a;
+    --ink: #ece8df;
+    --muted: #9aa4bc;
+    --amber: #f2a65a;
+    --coral: #e56b55;
+    --cyan: #5cc8d7;
+    --gold: #f7d07a;
+    --green: #69d19e;
+    --serif: 'Georgia', 'Iowan Old Style', 'Palatino Linotype', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 75% 8%, #1f2238 0%, var(--bg) 52%);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+
+  .wrap {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 20px 36px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .title-block .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #f6f1e7;
+  }
+  .title-block p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 720px;
+  }
+  .header-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pill-link {
+    text-decoration: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(25, 33, 52, 0.7);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .pill-link:hover { color: var(--ink); border-color: var(--amber); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .tab-btn .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--amber);
+    opacity: 0.85;
+  }
+  .tab-btn:hover { border-color: #465375; color: var(--ink); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(242, 166, 90, 0.17), rgba(229, 107, 85, 0.12));
+    border-color: var(--amber);
+    color: #fff8ee;
+    box-shadow: 0 0 0 1px rgba(242, 166, 90, 0.25) inset;
+  }
+
+  .bench { display: none; }
+  .bench.active { display: block; }
+
+  /* Grid layout */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stage {
+    position: relative;
+    background: #0a0e18;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Telemetry bar */
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .stat {
+    background: var(--panel-2);
+    padding: 9px 12px;
+  }
+  .stat .label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .stat .val {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-top: 2px;
+    color: var(--ink);
+  }
+  .stat .val.good { color: var(--green); }
+  .stat .val.warn { color: var(--coral); }
+  .stat .val.amber { color: var(--amber); }
+  .stat .val.cyan { color: var(--cyan); }
+
+  /* Controls Panel */
+  .controls {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+    color: #d8d3c8;
+  }
+  .ctrl-label code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  button.btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  button.btn:hover { border-color: #546489; background: #202a42; }
+  button.btn.primary {
+    background: linear-gradient(135deg, #d6763f, #b84a39);
+    border-color: #f2a65a;
+    color: #fffaf3;
+    font-weight: 600;
+  }
+  button.btn.primary:hover { filter: brightness(1.08); }
+  button.btn.active {
+    border-color: var(--amber);
+    background: rgba(242, 166, 90, 0.16);
+    color: var(--gold);
+  }
+  button.btn.cyan-active {
+    border-color: var(--cyan);
+    background: rgba(92, 200, 215, 0.15);
+    color: #a9edf6;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #d6d0c4;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-row input { accent-color: var(--amber); }
+
+  .note-box {
+    background: rgba(12, 16, 27, 0.55);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #c8c4b8;
+  }
+  .note-box strong { color: #f6eedf; }
+  .eq {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--gold);
+    background: rgba(242, 166, 90, 0.08);
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin: 7px 0;
+    display: block;
+    overflow-x: auto;
+  }
+
+  /* Bench II Dual layout */
+  .dual-plots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 780px) {
+    .dual-plots { grid-template-columns: 1fr; }
+    .telemetry { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .legend-inline {
+    display: flex;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    align-items: center;
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .no-uc { text-transform: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <div class="kicker">STARFLAG · Rome Termini Observatory · Lab #21</div>
+      <h1>Superfluid Starlings</h1>
+      <p>
+        First-principles collective physics of European starling murmurations (<em>Sturnus vulgaris</em>):
+        <strong>topological k=7</strong> predator resilience, <strong>Inertial Spin Model</strong> ballistic second-sound turn waves,
+        and <strong>scale-free Goldstone correlations</strong> (&xi;<sub>0</sub> &approx; 0.35 L).
+      </p>
+    </div>
+    <div class="header-links">
+      <button class="btn" id="btnGlobalPause" style="flex:0 0 auto; padding:6px 12px;">Pause</button>
+      <a class="pill-link" href="../index.html">&larr; Labs Hub</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-bench="bench1">
+      <span class="num">I</span> Topological k=7 vs Metric &middot; Falcon Strike
+    </button>
+    <button class="tab-btn" data-bench="bench2">
+      <span class="num">II</span> Superfluid Second Sound &middot; ISM vs Vicsek
+    </button>
+    <button class="tab-btn" data-bench="bench3">
+      <span class="num">III</span> Scale-Free Criticality &middot; &xi;<sub>0</sub> &prop; L
+    </button>
+  </nav>
+
+  <!-- ==================== BENCH I ==================== -->
+  <section class="bench active" id="bench1">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title" id="b1Title">Piazza dei Cinquecento · Split-Sky Falcon Duel (Topological k=7 vs Metric r_c)</span>
+          <span class="card-sub">Click anywhere in the dusk sky to launch a peregrine stoop</span>
+        </div>
+        <div class="stage">
+          <canvas id="cBench1" width="900" height="420"></canvas>
+        </div>
+        <div class="telemetry" id="b1Telemetry">
+          <div class="stat">
+            <div class="label">Topo Giant Flock</div>
+            <div class="val good" id="t1TopoGiant">100%</div>
+          </div>
+          <div class="stat">
+            <div class="label">Metric Giant Flock</div>
+            <div class="val warn" id="t1MetricGiant">100%</div>
+          </div>
+          <div class="stat">
+            <div class="label">Fragments (Topo / Metric)</div>
+            <div class="val amber" id="t1Comps">1 / 1</div>
+          </div>
+          <div class="stat">
+            <div class="label">Mean Links <span class="no-uc">&langle;n&rangle;</span> (T / M)</div>
+            <div class="val cyan" id="t1Deg">7.0 / 6.4</div>
+          </div>
+        </div>
+        <div style="padding:8px 12px 10px; background:#101522; border-top:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="card-title" style="font-size:10.5px;">Live Flock Cohesion History (Largest Connected Component %)</span>
+            <div class="legend-inline">
+              <span><i class="dot" style="background:var(--amber)"></i>Topological k=7</span>
+              <span><i class="dot" style="background:var(--cyan)"></i>Metric r<sub>c</sub></span>
+            </div>
+          </div>
+          <canvas id="cBench1Spark" width="876" height="76"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Ballerini et al. (2008 PNAS)</span>
+          <span class="badge">n<sub>c</sub> = 6&ndash;7</span>
+        </div>
+        <div class="controls">
+          <div class="btn-row">
+            <button class="btn primary" id="b1Falcon">Release Peregrine Falcon</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn active" id="b1ModeDuel">Split-Sky Duel</button>
+            <button class="btn" id="b1ModeTopo">Full Topo k=7</button>
+            <button class="btn" id="b1ModeMetric">Full Metric r<sub>c</sub></button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Topological Neighbors <em>k</em></span>
+              <code id="v1K">7</code>
+            </div>
+            <input type="range" id="s1K" min="3" max="12" step="1" value="7" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Flock Size <em>N</em></span>
+              <code id="v1N">210</code>
+            </div>
+            <input type="range" id="s1N" min="110" max="320" step="10" value="210" />
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="chk1Web" checked />
+            <span>Highlight focal bird's exact k=7 bonds / metric circle r<sub>c</sub></span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chk1Fragments" checked />
+            <span>Tint disconnected metric fragments in warning coral</span>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn" id="b1Reset">Reset Identical Flocks</button>
+          </div>
+
+          <div class="note-box">
+            <strong>Why 6&ndash;7 neighbors instead of a fixed radius?</strong>
+            Both flocks are calibrated at <em>t = 0</em> to the exact same density and initial neighbor count
+            (&langle;n&rangle; &approx; 7). When a peregrine falcon slices through the murmuration, the flock flash-expands:
+            under a <strong>metric radius r<sub>c</sub></strong>, birds fall out of range and the flock shatters permanently
+            into dozens of isolated fragments. Under <strong>topological k=7</strong>, every bird keeps tracking its 7 closest
+            neighbors regardless of stretch &mdash; holding <strong>100% cohesion</strong> like liquid silk.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH II ==================== -->
+  <section class="bench" id="bench2">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">90&deg; Collective Turn-Wave Duel · Overdamped Vicsek vs Inertial Spin Model</span>
+          <div class="legend-inline">
+            <span><i class="dot" style="background:var(--cyan)"></i>Vicsek (Diffusion &prop; &radic;t)</span>
+            <span><i class="dot" style="background:var(--amber)"></i>STARFLAG ISM (Second Sound c<sub>s</sub>t)</span>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas id="cBench2" width="900" height="325"></canvas>
+        </div>
+        <div class="telemetry">
+          <div class="stat">
+            <div class="label">ISM Speed <span class="no-uc">c<sub>s</sub></span></div>
+            <div class="val amber" id="t2IsmSpeed">&mdash;</div>
+          </div>
+          <div class="stat">
+            <div class="label">Vicsek Eff. Speed</div>
+            <div class="val cyan" id="t2VicSpeed">&mdash;</div>
+          </div>
+          <div class="stat">
+            <div class="label">Dispersion R&sup2; / <span class="no-uc">&alpha;</span> (ISM)</div>
+            <div class="val good" id="t2IsmLin">&mdash;</div>
+          </div>
+          <div class="stat">
+            <div class="label">Far-End Turn Retention</div>
+            <div class="val amber" id="t2Retention">&mdash;</div>
+          </div>
+        </div>
+        <div style="padding:10px 12px; background:#101522; border-top:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="card-title" style="font-size:10.5px;">Wavefront Arrival <span class="no-uc">x(t)</span> vs Time <span class="no-uc">t</span> &mdash; Linear Ballistic Second Sound vs Diffusive Lag</span>
+            <span class="card-sub" id="t2PolarReadout">Local Polarization &Phi; = 0.99</span>
+          </div>
+          <canvas id="cBench2Plot" width="876" height="175"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Attanasi et al. (2014 Nature Physics)</span>
+          <span class="badge">&omega; = c<sub>s</sub>k</span>
+        </div>
+        <div class="controls">
+          <div class="btn-row">
+            <button class="btn primary" id="b2Replay">Replay 90&deg; Initiator Turn</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Behavioral Inertia <em>&chi;</em></span>
+              <code id="v2Chi">0.24</code>
+            </div>
+            <input type="range" id="s2Chi" min="0.10" max="0.80" step="0.02" value="0.24" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Spin Friction / Damping <em>&eta;</em></span>
+              <code id="v2Eta">0.06</code>
+            </div>
+            <input type="range" id="s2Eta" min="0.02" max="2.40" step="0.02" value="0.06" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Thermal Noise (lowers order &Phi;)</span>
+              <code id="v2Noise">0.02</code>
+            </div>
+            <input type="range" id="s2Noise" min="0.00" max="0.45" step="0.01" value="0.02" />
+          </div>
+
+          <div class="ctrl-label" style="margin-top:2px;"><span>Regime Presets</span></div>
+          <div class="btn-row">
+            <button class="btn active" id="p2Superfluid">Superfluid Rome</button>
+            <button class="btn" id="p2Fast">Low &chi; (2&times; c<sub>s</sub>)</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="p2Overdamped">High &eta; Collapse</button>
+            <button class="btn" id="p2Noisy">Low Order &Phi;</button>
+          </div>
+
+          <div class="note-box">
+            <strong>Biological Second Sound (Helium-II Analog):</strong>
+            Each bird carries a conserved turning-rate <strong>spin</strong> <em>s<sub>i</sub></em> conjugate to its heading:
+            <span class="eq">d&varphi;<sub>i</sub>/dt = s<sub>i</sub>/&chi; &nbsp;|&nbsp; ds<sub>i</sub>/dt = (J/k)&Sigma;sin(&varphi;<sub>j</sub>&minus;&varphi;<sub>i</sub>) &minus; (&eta;/&chi;)s<sub>i</sub></span>
+            When friction &eta; is small, turning propagates as an undamped wave
+            <strong>&part;<sub>t</sub>&sup2;&varphi; = c<sub>s</sub>&sup2;&nabla;&sup2;&varphi;</strong> with speed
+            <strong>c<sub>s</sub> &prop; &Phi;&radic;(J/&chi;)</strong>. Drag &eta; high and watch the superfluid wave collapse back into sluggish Vicsek diffusion!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH III ==================== -->
+  <section class="bench" id="bench3">
+    <div class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Velocity Fluctuations u<sub>i</sub> = v<sub>i</sub> &minus; V &middot; Correlated Goldstone Domains</span>
+          <div class="legend-inline">
+            <span><i class="dot" style="background:var(--amber)"></i>+u<sub>&perp;</sub> Domain</span>
+            <span><i class="dot" style="background:var(--cyan)"></i>&minus;u<sub>&perp;</sub> Domain</span>
+            <span><i class="dot" style="background:var(--gold)"></i>&xi;<sub>0</sub> Correlation Radius</span>
+          </div>
+        </div>
+        <div class="stage">
+          <canvas id="cBench3" width="900" height="325"></canvas>
+        </div>
+        <div class="telemetry">
+          <div class="stat">
+            <div class="label">Flock Size N</div>
+            <div class="val" id="t3N">220</div>
+          </div>
+          <div class="stat">
+            <div class="label">Flock Span L</div>
+            <div class="val cyan" id="t3L">318 px</div>
+          </div>
+          <div class="stat">
+            <div class="label">Correlation Length <span class="no-uc">&xi;<sub>0</sub></span></div>
+            <div class="val amber" id="t3Xi">106 px</div>
+          </div>
+          <div class="stat">
+            <div class="label">Ratio <span class="no-uc">&xi;<sub>0</sub> / L</span></div>
+            <div class="val good" id="t3Ratio">0.33</div>
+          </div>
+        </div>
+        <div style="padding:10px 12px; background:#101522; border-top:1px solid var(--border);">
+          <div class="dual-plots" style="margin-top:0;">
+            <div>
+              <div class="card-title" style="font-size:10.5px; margin-bottom:4px;">Connected Correlation <span class="no-uc">C(r)</span> vs Distance <span class="no-uc">r</span></div>
+              <canvas id="cBench3Corr" width="424" height="175"></canvas>
+            </div>
+            <div>
+              <div class="card-title" style="font-size:10.5px; margin-bottom:4px;">Scale-Free Law: <span class="no-uc">&xi;<sub>0</sub></span> vs Flock Diameter L</div>
+              <canvas id="cBench3Scale" width="424" height="175"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Cavagna et al. (2010 PNAS)</span>
+          <span class="badge">&xi;<sub>0</sub> &approx; 0.35 L</span>
+        </div>
+        <div class="controls">
+          <div class="btn-row">
+            <button class="btn primary" id="b3Sweep">Sweep All 4 Flock Sizes</button>
+          </div>
+
+          <div class="ctrl-label"><span>Constant-Density Flock Size N</span></div>
+          <div class="btn-row">
+            <button class="btn" data-n="100">N = 100</button>
+            <button class="btn active" data-n="190">N = 190</button>
+            <button class="btn" data-n="310">N = 310</button>
+            <button class="btn" data-n="460">N = 460</button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Fluctuation Temperature (Noise)</span>
+              <code id="v3Noise">0.32</code>
+            </div>
+            <input type="range" id="s3Noise" min="0.12" max="0.60" step="0.02" value="0.32" />
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="chk3Vectors" checked />
+            <span>Draw velocity fluctuation vectors u<sub>i</sub> = v<sub>i</sub> &minus; V</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chk3Ruler" checked />
+            <span>Overlay flock diameter L and correlation radius &xi;<sub>0</sub></span>
+          </label>
+
+          <div class="note-box">
+            <strong>No Intrinsic Cutoff &mdash; Criticality Across the Whole Sky:</strong>
+            Subtract the flock's mean velocity <strong>V</strong> and hidden giant swirling domains jump into view.
+            Because directional symmetry is continuous (O(2)/O(3)), broken-symmetry <strong>Goldstone spin waves</strong>
+            have zero mass gap: the correlation zero-crossing <strong>&xi;<sub>0</sub></strong> grows linearly with the
+            entire flock diameter (<strong>&xi;<sub>0</sub> &approx; 0.35 L</strong>). Whether 100 birds or 4,000, every bird's
+            maneuver is coupled to the whole flock.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import { MurmurationSim, TurnWaveDuel, ScaleFreeLab } from './starling-engine.js';
+
+// ============================================================================
+// GLOBAL STATE & TAB / VISIBILITY LIFECYCLE (0% IDLE CPU WHEN HIDDEN)
+// ============================================================================
+let activeBench = 'bench1';
+let globalPaused = false;
+let tabHidden = document.hidden;
+let rafId = null;
+
+const btnPause = document.getElementById('btnGlobalPause');
+btnPause.addEventListener('click', () => {
+  globalPaused = !globalPaused;
+  btnPause.textContent = globalPaused ? 'Resume' : 'Pause';
+  if (!globalPaused && !tabHidden) scheduleFrame();
+});
+
+document.addEventListener('visibilitychange', () => {
+  tabHidden = document.hidden;
+  if (!tabHidden && !globalPaused) scheduleFrame();
+});
+
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.bench').forEach((s) => s.classList.remove('active'));
+    btn.classList.add('active');
+    activeBench = btn.dataset.bench;
+    document.getElementById(activeBench).classList.add('active');
+    renderCurrentBench();
+  });
+});
+
+// ============================================================================
+// BENCH I: ROME DUSK SKY — TOPOLOGICAL k=7 VS METRIC r_c + FALCON STRIKE
+// ============================================================================
+const c1 = document.getElementById('cBench1');
+const ctx1 = c1.getContext('2d');
+const c1Spark = document.getElementById('cBench1Spark');
+const ctx1Spark = c1Spark.getContext('2d');
+
+let b1View = 'duel'; // 'duel' | 'topological' | 'metric'
+let b1K = 7;
+let b1N = 210;
+let simTopo = null;
+let simMetric = null;
+
+function initBench1(autoFalcon = false) {
+  const w = b1View === 'duel' ? 448 : 900;
+  const h = 420;
+  const nUse = b1View === 'duel' ? Math.min(b1N, 190) : b1N;
+  simTopo = new MurmurationSim({ n: nUse, mode: 'topological', kTopo: b1K, width: w, height: h, seed: 4207 });
+  simMetric = new MurmurationSim({ n: nUse, mode: 'metric', kTopo: b1K, width: w, height: h, seed: 4207 });
+  // Run a brief natural warm-up so flock looks organic right away
+  for (let i = 0; i < 16; i++) {
+    simTopo.step(0.016);
+    simMetric.step(0.016);
+  }
+  simTopo.metrics.minGiantFrac = simTopo.metrics.giantFrac;
+  simMetric.metrics.minGiantFrac = simMetric.metrics.giantFrac;
+  if (autoFalcon) {
+    simTopo.launchFalcon();
+    simMetric.launchFalcon();
+  }
+  updateBench1Title();
+}
+
+function updateBench1Title() {
+  const el = document.getElementById('b1Title');
+  if (b1View === 'duel') {
+    el.textContent = `Piazza dei Cinquecento · Split-Sky Falcon Duel (Topological k=${b1K} vs Metric r_c=${simMetric.rMetric.toFixed(0)}px)`;
+  } else if (b1View === 'topological') {
+    el.textContent = `Piazza dei Cinquecento · Full Sky Topological (k=${b1K} nearest neighbors)`;
+  } else {
+    el.textContent = `Piazza dei Cinquecento · Full Sky Metric Radius (r_c = ${simMetric.rMetric.toFixed(1)}px)`;
+  }
+}
+
+function drawRomanSky(ctx, x0, y0, w, h) {
+  const grad = ctx.createLinearGradient(x0, y0, x0, y0 + h);
+  grad.addColorStop(0.00, '#11172b');
+  grad.addColorStop(0.30, '#222645');
+  grad.addColorStop(0.58, '#54354e');
+  grad.addColorStop(0.80, '#b55e43');
+  grad.addColorStop(0.93, '#e39a5d');
+  grad.addColorStop(1.00, '#f0be7a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x0, y0, w, h);
+
+  // Subtle dusk cloud wisps
+  ctx.save();
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = '#f5c790';
+  ctx.beginPath();
+  ctx.ellipse(x0 + w * 0.28, y0 + h * 0.64, w * 0.28, 16, -0.04, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x0 + w * 0.72, y0 + h * 0.56, w * 0.24, 13, 0.03, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Roman skyline silhouette (Termini arches, pine crowns, distant dome)
+  ctx.save();
+  ctx.fillStyle = '#0c0f19';
+  const base = y0 + h;
+  ctx.beginPath();
+  ctx.moveTo(x0, base);
+  ctx.lineTo(x0, base - 26);
+  ctx.lineTo(x0 + w * 0.12, base - 26);
+  ctx.lineTo(x0 + w * 0.12, base - 38);
+  ctx.lineTo(x0 + w * 0.22, base - 38);
+  ctx.lineTo(x0 + w * 0.22, base - 24);
+  ctx.lineTo(x0 + w * 0.42, base - 24);
+  // Distant dome silhouette
+  ctx.lineTo(x0 + w * 0.44, base - 44);
+  ctx.arc(x0 + w * 0.48, base - 44, w * 0.04, Math.PI, 0, false);
+  ctx.lineTo(x0 + w * 0.52, base - 24);
+  ctx.lineTo(x0 + w * 0.70, base - 24);
+  ctx.lineTo(x0 + w * 0.70, base - 34);
+  ctx.lineTo(x0 + w * 0.88, base - 34);
+  ctx.lineTo(x0 + w * 0.88, base - 22);
+  ctx.lineTo(x0 + w, base - 22);
+  ctx.lineTo(x0 + w, base);
+  ctx.closePath();
+  ctx.fill();
+
+  // Umbrella pine crowns on left/right
+  for (const [px, py, rw] of [[x0 + w * 0.07, base - 36, 18], [x0 + w * 0.92, base - 32, 20]]) {
+    ctx.fillRect(px - 1.5, py, 3, 18);
+    ctx.beginPath();
+    ctx.ellipse(px, py, rw, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawStarlingGlyph(ctx, x, y, theta, z, wingPhase, spin, color, scale = 1.0) {
+  const s = (5.0 + z * 1.2) * scale;
+  const flap = Math.sin(wingPhase) * 0.36;
+  const bank = Math.max(-0.5, Math.min(0.5, spin * 0.14));
+  const wL = s * (1.05 + flap + bank * 0.35);
+  const wR = s * (1.05 + flap - bank * 0.35);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(theta);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  // Graceful curved crescent-wing starling silhouette
+  ctx.moveTo(s * 1.25, 0);
+  ctx.quadraticCurveTo(s * 0.45, -wL * 0.45, -s * 0.55, -wL);
+  ctx.quadraticCurveTo(-s * 0.25, -s * 0.24, -s * 0.95, -s * 0.12);
+  ctx.lineTo(-s * 1.15, 0);
+  ctx.lineTo(-s * 0.95, s * 0.12);
+  ctx.quadraticCurveTo(-s * 0.25, s * 0.24, -s * 0.55, wR);
+  ctx.quadraticCurveTo(s * 0.45, wR * 0.45, s * 1.25, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderMurmurationPanel(ctx, sim, ox, oy, w, h, label, accent) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox, oy, w, h);
+  ctx.clip();
+
+  drawRomanSky(ctx, ox, oy, w, h);
+
+  const showWeb = document.getElementById('chk1Web').checked;
+  const tintFrags = document.getElementById('chk1Fragments').checked;
+  const compIds = sim.metrics.componentIds;
+
+  // Find giant component id
+  let giantCid = 0;
+  if (compIds) {
+    const counts = new Map();
+    let best = 0;
+    for (let i = 0; i < sim.n; i++) {
+      const c = compIds[i];
+      const next = (counts.get(c) || 0) + 1;
+      counts.set(c, next);
+      if (next > best) { best = next; giantCid = c; }
+    }
+  }
+
+  // Focal bird topological bonds OR metric radius circle
+  if (showWeb && sim.lastNeighbors.length === sim.n) {
+    const fi = sim.focalBird;
+    const fx = ox + sim.x[fi];
+    const fy = oy + sim.y[fi];
+    if (sim.mode === 'metric') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(92, 200, 215, 0.72)';
+      ctx.fillStyle = 'rgba(92, 200, 215, 0.08)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(fx, fy, sim.rMetric, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    const list = sim.lastNeighbors[fi];
+    ctx.save();
+    ctx.strokeStyle = sim.mode === 'topological' ? 'rgba(247, 208, 122, 0.85)' : 'rgba(92, 200, 215, 0.85)';
+    ctx.lineWidth = 1.35;
+    for (let m = 0; m < list.length; m++) {
+      const j = list[m];
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(ox + sim.x[j], oy + sim.y[j]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Draw starlings sorted roughly by depth
+  for (let i = 0; i < sim.n; i++) {
+    const isDetached = tintFrags && compIds && compIds[i] !== giantCid;
+    const glow = sim.evadeGlow[i];
+    let color;
+    if (showWeb && i === sim.focalBird) {
+      color = '#ffe08a';
+    } else if (isDetached) {
+      color = '#ff725c';
+    } else if (glow > 0.12) {
+      color = `rgba(${Math.round(35 + glow * 215)}, ${Math.round(28 + glow * 155)}, ${Math.round(36 + glow * 72)}, 0.95)`;
+    } else {
+      const alpha = 0.62 + (sim.z[i] + 1) * 0.18;
+      color = `rgba(17, 20, 31, ${alpha.toFixed(2)})`;
+    }
+    drawStarlingGlyph(
+      ctx,
+      ox + sim.x[i],
+      oy + sim.y[i],
+      sim.theta[i],
+      sim.z[i],
+      sim.wing[i],
+      sim.spin[i],
+      color,
+      showWeb && i === sim.focalBird ? 1.35 : 1.0
+    );
+  }
+
+  // Draw Peregrine Falcon + dive trail
+  if (sim.falcon && sim.falcon.active) {
+    const tr = sim.falcon.trail;
+    if (tr.length > 1) {
+      for (let k = 1; k < tr.length; k++) {
+        const a = (k / tr.length) * 0.55;
+        ctx.strokeStyle = `rgba(255, 224, 150, ${a.toFixed(2)})`;
+        ctx.lineWidth = 1.2 + (k / tr.length) * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(ox + tr[k - 1].x, oy + tr[k - 1].y);
+        ctx.lineTo(ox + tr[k].x, oy + tr[k].y);
+        ctx.stroke();
+      }
+    }
+    const fAng = Math.atan2(sim.falcon.vy, sim.falcon.vx);
+    drawStarlingGlyph(ctx, ox + sim.falcon.x, oy + sim.falcon.y, fAng, 1.0, sim.time * 18, 0, '#fff2d6', 2.05);
+  }
+
+  // Panel corner HUD pill (generous width for live telemetry)
+  ctx.fillStyle = 'rgba(11, 15, 25, 0.76)';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(ox + 12, oy + 12, 272, 46, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = accent;
+  ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(label, ox + 22, oy + 30);
+
+  const gPct = (sim.metrics.giantFrac * 100).toFixed(0);
+  ctx.fillStyle = '#ece8df';
+  ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(
+    `Giant: ${gPct}% · Groups: ${sim.metrics.nComponents} · <n> ${sim.metrics.meanDegree.toFixed(1)}`,
+    ox + 22,
+    oy + 47
+  );
+
+  ctx.restore();
+}
+
+function renderBench1() {
+  const h1 = c1.height;
+  ctx1.clearRect(0, 0, c1.width, h1);
+  if (b1View === 'duel') {
+    renderMurmurationPanel(ctx1, simTopo, 0, 0, 448, h1, `TOPOLOGICAL (k = ${b1K})`, '#f2a65a');
+    renderMurmurationPanel(ctx1, simMetric, 452, 0, 448, h1, `METRIC RADIUS (r_c = ${simMetric.rMetric.toFixed(0)}px)`, '#5cc8d7');
+    ctx1.fillStyle = '#0c101b';
+    ctx1.fillRect(448, 0, 4, h1);
+  } else if (b1View === 'topological') {
+    renderMurmurationPanel(ctx1, simTopo, 0, 0, 900, h1, `TOPOLOGICAL (k = ${b1K} NEAREST NEIGHBORS)`, '#f2a65a');
+  } else {
+    renderMurmurationPanel(ctx1, simMetric, 0, 0, 900, h1, `METRIC RADIUS (r_c = ${simMetric.rMetric.toFixed(1)}px)`, '#5cc8d7');
+  }
+
+  // Update telemetry readouts
+  const tg = document.getElementById('t1TopoGiant');
+  const mg = document.getElementById('t1MetricGiant');
+  tg.textContent = `${(simTopo.metrics.giantFrac * 100).toFixed(0)}% (min ${(simTopo.metrics.minGiantFrac * 100).toFixed(0)}%)`;
+  mg.textContent = `${(simMetric.metrics.giantFrac * 100).toFixed(0)}% (min ${(simMetric.metrics.minGiantFrac * 100).toFixed(0)}%)`;
+  tg.className = 'val ' + (simTopo.metrics.giantFrac > 0.94 ? 'good' : 'warn');
+  mg.className = 'val ' + (simMetric.metrics.giantFrac > 0.94 ? 'good' : 'warn');
+  document.getElementById('t1Comps').textContent = `${simTopo.metrics.nComponents} / ${simMetric.metrics.nComponents}`;
+  document.getElementById('t1Deg').textContent = `${simTopo.metrics.meanDegree.toFixed(1)} / ${simMetric.metrics.meanDegree.toFixed(1)}`;
+
+  // Sparkline of Giant Component % over time
+  const sw = c1Spark.width, sh = c1Spark.height;
+  ctx1Spark.clearRect(0, 0, sw, sh);
+  ctx1Spark.fillStyle = '#0c111d';
+  ctx1Spark.fillRect(0, 0, sw, sh);
+
+  // Horizontal gridlines (100%, 50%, 0%)
+  ctx1Spark.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx1Spark.lineWidth = 1;
+  for (const frac of [0.15, 0.52, 0.88]) {
+    ctx1Spark.beginPath();
+    ctx1Spark.moveTo(38, sh * frac);
+    ctx1Spark.lineTo(sw - 10, sh * frac);
+    ctx1Spark.stroke();
+  }
+  ctx1Spark.fillStyle = '#7e88a1';
+  ctx1Spark.font = '10px ui-monospace, monospace';
+  ctx1Spark.fillText('100%', 6, sh * 0.15 + 3);
+  ctx1Spark.fillText('50%', 11, sh * 0.52 + 3);
+  ctx1Spark.fillText('0%', 16, sh * 0.88 + 3);
+
+  const drawTrace = (hist, color) => {
+    if (hist.length < 2) return;
+    const tMin = hist[0].t;
+    const tMax = Math.max(tMin + 2.5, hist[hist.length - 1].t);
+    ctx1Spark.strokeStyle = color;
+    ctx1Spark.lineWidth = 2;
+    ctx1Spark.beginPath();
+    for (let i = 0; i < hist.length; i++) {
+      const px = 40 + ((hist[i].t - tMin) / (tMax - tMin)) * (sw - 54);
+      const py = sh * 0.88 - hist[i].giantFrac * (sh * 0.73);
+      if (i === 0) ctx1Spark.moveTo(px, py);
+      else ctx1Spark.lineTo(px, py);
+    }
+    ctx1Spark.stroke();
+  };
+  drawTrace(simTopo.history, '#f2a65a');
+  drawTrace(simMetric.history, '#5cc8d7');
+}
+
+// Bench I UI events
+document.getElementById('b1Falcon').addEventListener('click', () => {
+  simTopo.launchFalcon();
+  simMetric.launchFalcon();
+});
+document.getElementById('b1Reset').addEventListener('click', () => initBench1(false));
+
+function setBench1View(mode, btnId) {
+  b1View = mode;
+  ['b1ModeDuel', 'b1ModeTopo', 'b1ModeMetric'].forEach((id) => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(btnId).classList.add('active');
+  initBench1(false);
+}
+document.getElementById('b1ModeDuel').addEventListener('click', () => setBench1View('duel', 'b1ModeDuel'));
+document.getElementById('b1ModeTopo').addEventListener('click', () => setBench1View('topological', 'b1ModeTopo'));
+document.getElementById('b1ModeMetric').addEventListener('click', () => setBench1View('metric', 'b1ModeMetric'));
+
+document.getElementById('s1K').addEventListener('input', (e) => {
+  b1K = parseInt(e.target.value, 10);
+  document.getElementById('v1K').textContent = String(b1K);
+  initBench1(false);
+});
+document.getElementById('s1N').addEventListener('input', (e) => {
+  b1N = parseInt(e.target.value, 10);
+  document.getElementById('v1N').textContent = String(b1N);
+  initBench1(false);
+});
+c1.addEventListener('click', (e) => {
+  const rect = c1.getBoundingClientRect();
+  const cx = ((e.clientX - rect.left) / rect.width) * c1.width;
+  const cy = ((e.clientY - rect.top) / rect.height) * c1.height;
+  if (b1View === 'duel') {
+    const localX = cx < 450 ? cx : cx - 452;
+    simTopo.launchFalcon(localX, cy);
+    simMetric.launchFalcon(localX, cy);
+  } else {
+    simTopo.launchFalcon(cx, cy);
+    simMetric.launchFalcon(cx, cy);
+  }
+});
+
+// ============================================================================
+// BENCH II: SUPERFLUID SECOND SOUND (Attanasi 2014 ISM vs Overdamped Vicsek)
+// ============================================================================
+const c2 = document.getElementById('cBench2');
+const ctx2 = c2.getContext('2d');
+const c2Plot = document.getElementById('cBench2Plot');
+const ctx2Plot = c2Plot.getContext('2d');
+
+let b2Chi = 0.24;
+let b2Eta = 0.06;
+let b2Noise = 0.02;
+let duel = null;
+
+function initBench2() {
+  duel = new TurnWaveDuel({
+    cols: 24,
+    rows: 10,
+    spacing: 16.5,
+    v0: 42,
+    J: 52.0,
+    chi: b2Chi,
+    eta: b2Eta,
+    noiseAmp: b2Noise,
+    seed: 2014,
+  });
+}
+
+function drawWaveChamber(ctx, flock, ox, oy, w, h, title, accent, isISM) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox, oy, w, h);
+  ctx.clip();
+
+  // Deep observatory chamber backdrop
+  const g = ctx.createLinearGradient(ox, oy, ox, oy + h);
+  g.addColorStop(0, '#0f1628');
+  g.addColorStop(1, '#181b2c');
+  ctx.fillStyle = g;
+  ctx.fillRect(ox, oy, w, h);
+
+  // Subtle coordinate grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for (let gx = 40; gx < w; gx += 40) {
+    ctx.beginPath();
+    ctx.moveTo(ox + gx, oy);
+    ctx.lineTo(ox + gx, oy + h);
+    ctx.stroke();
+  }
+  for (let gy = 40; gy < h; gy += 40) {
+    ctx.beginPath();
+    ctx.moveTo(ox, oy + gy);
+    ctx.lineTo(ox + w, oy + gy);
+    ctx.stroke();
+  }
+
+  // Auto-center camera gently around flock centroid so the whole 90 deg turn stays centered in view!
+  let cx = 0, cy = 0;
+  for (let i = 0; i < duel.n; i++) {
+    cx += flock.x[i];
+    cy += flock.y[i];
+  }
+  cx /= duel.n;
+  cy /= duel.n;
+  const shiftX = ox + w * 0.5 - cx;
+  const shiftY = oy + h * 0.54 - cy;
+
+  const targetAng = Math.abs(duel.turnAngle);
+  for (let i = 0; i < duel.n; i++) {
+    const px = flock.x[i] + shiftX;
+    const py = flock.y[i] + shiftY;
+    const prog = Math.max(0, Math.min(1, (-flock.theta[i]) / targetAng));
+    const spinGlow = Math.min(1, Math.abs(flock.omega[i]) / 3.8);
+
+    // Color birds: unturned = cool slate, active turning wavefront = blazing gold/white, turned = accent
+    let r, gg, b;
+    if (isISM) {
+      r = Math.round(92 + prog * 152 + spinGlow * 45);
+      gg = Math.round(108 + prog * 62 + spinGlow * 80);
+      b = Math.round(145 - prog * 55 + spinGlow * 35);
+    } else {
+      r = Math.round(86 + prog * 14 + spinGlow * 80);
+      gg = Math.round(108 + prog * 96 + spinGlow * 50);
+      b = Math.round(145 + prog * 75 + spinGlow * 35);
+    }
+    r = Math.min(255, r); gg = Math.min(255, gg); b = Math.min(255, b);
+
+    // Glow halo on the active turning wavefront!
+    if (spinGlow > 0.25) {
+      ctx.fillStyle = isISM
+        ? `rgba(247, 208, 122, ${(spinGlow * 0.28).toFixed(2)})`
+        : `rgba(92, 200, 215, ${(spinGlow * 0.26).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, 8.5 + spinGlow * 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawStarlingGlyph(
+      ctx,
+      px,
+      py,
+      flock.theta[i],
+      0.2,
+      duel.time * 12 + i * 0.4,
+      flock.omega[i] * 0.35,
+      `rgb(${r},${gg},${b})`,
+      duel.initiators[i] ? 1.25 : 0.96
+    );
+  }
+
+  // Header badge
+  ctx.fillStyle = 'rgba(11, 15, 25, 0.78)';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(ox + 12, oy + 12, 245, 44, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = accent;
+  ctx.font = '600 11.5px ui-monospace, monospace';
+  ctx.fillText(title, ox + 22, oy + 29);
+
+  const pct = (flock.frontFraction * 100).toFixed(0);
+  ctx.fillStyle = '#e8e3d9';
+  ctx.font = '11px ui-monospace, monospace';
+  ctx.fillText(`Turned: ${pct}% · Front: ${flock.frontX.toFixed(0)}/${duel.flockLength.toFixed(0)} px`, ox + 22, oy + 46);
+
+  ctx.restore();
+}
+
+function renderBench2() {
+  const h2 = c2.height;
+  ctx2.clearRect(0, 0, c2.width, h2);
+  drawWaveChamber(ctx2, duel.vicsek, 0, 0, 448, h2, 'OVERDAMPED VICSEK (DIFFUSION)', '#5cc8d7', false);
+  drawWaveChamber(ctx2, duel.ism, 452, 0, 448, h2, 'STARFLAG ISM (SECOND SOUND)', '#f2a65a', true);
+  ctx2.fillStyle = '#0c101b';
+  ctx2.fillRect(448, 0, 4, h2);
+
+  const ismD = duel.analyzeDispersion(duel.ism);
+  const vicD = duel.analyzeDispersion(duel.vicsek);
+
+  document.getElementById('t2IsmSpeed').textContent = ismD.speed > 0 ? `${ismD.speed.toFixed(1)} px/s` : 'launching...';
+  document.getElementById('t2VicSpeed').textContent = vicD.speed > 0 ? `${vicD.speed.toFixed(1)} px/s` : 'diffusing...';
+  document.getElementById('t2IsmLin').textContent =
+    ismD.r2Linear > 0 ? `R²=${ismD.r2Linear.toFixed(4)} · α=${ismD.alpha.toFixed(2)}` : 'measuring...';
+  document.getElementById('t2Retention').textContent =
+    duel.time > 2.2
+      ? `ISM ${(ismD.retention * 100).toFixed(0)}% vs Vic ${(vicD.retention * 100).toFixed(0)}%`
+      : `t = ${duel.time.toFixed(2)}s`;
+  document.getElementById('t2PolarReadout').textContent =
+    `Local Polarization Φ = ${duel.ism.polarization.toFixed(2)} · t = ${duel.time.toFixed(2)} s`;
+
+  // Dispersion Plot: Wavefront x(t) vs t
+  const pw = c2Plot.width, ph = c2Plot.height;
+  ctx2Plot.clearRect(0, 0, pw, ph);
+  ctx2Plot.fillStyle = '#0c111d';
+  ctx2Plot.fillRect(0, 0, pw, ph);
+
+  const padL = 52, padR = 24, padT = 16, padB = 30;
+  const plotW = pw - padL - padR;
+  const plotH = ph - padT - padB;
+  const tMax = Math.max(3.6, duel.time);
+  const xMax = duel.flockLength * 1.05;
+
+  // Grid & axes
+  ctx2Plot.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx2Plot.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gy = padT + (plotH * i) / 4;
+    ctx2Plot.beginPath();
+    ctx2Plot.moveTo(padL, gy);
+    ctx2Plot.lineTo(pw - padR, gy);
+    ctx2Plot.stroke();
+    ctx2Plot.fillStyle = '#7e88a1';
+    ctx2Plot.font = '10px ui-monospace, monospace';
+    ctx2Plot.fillText(`${Math.round(xMax * (1 - i / 4))}px`, 8, gy + 3);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const gx = padL + (plotW * i) / 4;
+    ctx2Plot.beginPath();
+    ctx2Plot.moveTo(gx, padT);
+    ctx2Plot.lineTo(gx, ph - padB);
+    ctx2Plot.stroke();
+    ctx2Plot.fillStyle = '#7e88a1';
+    ctx2Plot.fillText(`${((tMax * i) / 4).toFixed(1)}s`, gx - 10, ph - 10);
+  }
+
+  const mapX = (t) => padL + (t / tMax) * plotW;
+  const mapY = (x) => padT + plotH - (x / xMax) * plotH;
+
+  // Plot theoretical linear dashed line for ISM
+  if (ismD.points.length >= 4 && ismD.speed > 5) {
+    const p0 = ismD.points[0];
+    const p1 = ismD.points[ismD.points.length - 1];
+    ctx2Plot.save();
+    ctx2Plot.strokeStyle = 'rgba(242, 166, 90, 0.35)';
+    ctx2Plot.setLineDash([5, 4]);
+    ctx2Plot.lineWidth = 1.5;
+    ctx2Plot.beginPath();
+    ctx2Plot.moveTo(mapX(p0.t), mapY(p0.x));
+    ctx2Plot.lineTo(mapX(p1.t), mapY(p1.x));
+    ctx2Plot.stroke();
+    ctx2Plot.restore();
+  }
+
+  // Plot continuous wavefront trace
+  const drawFrontTrace = (key, color) => {
+    if (duel.waveTrace.length < 2) return;
+    ctx2Plot.strokeStyle = color;
+    ctx2Plot.lineWidth = 2.2;
+    ctx2Plot.beginPath();
+    for (let i = 0; i < duel.waveTrace.length; i++) {
+      const px = mapX(duel.waveTrace[i].t);
+      const py = mapY(duel.waveTrace[i][key]);
+      if (i === 0) ctx2Plot.moveTo(px, py);
+      else ctx2Plot.lineTo(px, py);
+    }
+    ctx2Plot.stroke();
+  };
+  drawFrontTrace('vicsekFront', '#5cc8d7');
+  drawFrontTrace('ismFront', '#f2a65a');
+
+  // Column arrival points
+  const drawPts = (pts, color) => {
+    ctx2Plot.fillStyle = color;
+    for (const p of pts) {
+      ctx2Plot.beginPath();
+      ctx2Plot.arc(mapX(p.t), mapY(p.x), 3, 0, Math.PI * 2);
+      ctx2Plot.fill();
+    }
+  };
+  drawPts(vicD.points, '#5cc8d7');
+  drawPts(ismD.points, '#f7d07a');
+
+  // Annotations
+  ctx2Plot.fillStyle = '#f7d07a';
+  ctx2Plot.font = '11px ui-monospace, monospace';
+  ctx2Plot.fillText(`ISM ballistic: x(t) = c_s·t (α ≈ ${ismD.alpha ? ismD.alpha.toFixed(2) : '1.00'})`, padL + 10, padT + 15);
+  ctx2Plot.fillStyle = '#5cc8d7';
+  ctx2Plot.fillText(`Vicsek diffusive: x(t) ∝ √(Dt) (α ≈ ${vicD.alpha ? vicD.alpha.toFixed(2) : '0.5–0.7'})`, padL + 10, padT + 31);
+}
+
+// Bench II controls
+document.getElementById('b2Replay').addEventListener('click', () => initBench2());
+document.getElementById('s2Chi').addEventListener('input', (e) => {
+  b2Chi = parseFloat(e.target.value);
+  document.getElementById('v2Chi').textContent = b2Chi.toFixed(2);
+  initBench2();
+});
+document.getElementById('s2Eta').addEventListener('input', (e) => {
+  b2Eta = parseFloat(e.target.value);
+  document.getElementById('v2Eta').textContent = b2Eta.toFixed(2);
+  initBench2();
+});
+document.getElementById('s2Noise').addEventListener('input', (e) => {
+  b2Noise = parseFloat(e.target.value);
+  document.getElementById('v2Noise').textContent = b2Noise.toFixed(2);
+  initBench2();
+});
+
+function applyBench2Preset(chi, eta, noise, btnId) {
+  b2Chi = chi; b2Eta = eta; b2Noise = noise;
+  document.getElementById('s2Chi').value = chi;
+  document.getElementById('s2Eta').value = eta;
+  document.getElementById('s2Noise').value = noise;
+  document.getElementById('v2Chi').textContent = chi.toFixed(2);
+  document.getElementById('v2Eta').textContent = eta.toFixed(2);
+  document.getElementById('v2Noise').textContent = noise.toFixed(2);
+  ['p2Superfluid', 'p2Fast', 'p2Overdamped', 'p2Noisy'].forEach((id) =>
+    document.getElementById(id).classList.remove('active')
+  );
+  document.getElementById(btnId).classList.add('active');
+  initBench2();
+}
+document.getElementById('p2Superfluid').addEventListener('click', () => applyBench2Preset(0.24, 0.06, 0.02, 'p2Superfluid'));
+document.getElementById('p2Fast').addEventListener('click', () => applyBench2Preset(0.12, 0.05, 0.01, 'p2Fast'));
+document.getElementById('p2Overdamped').addEventListener('click', () => applyBench2Preset(0.24, 2.20, 0.02, 'p2Overdamped'));
+document.getElementById('p2Noisy').addEventListener('click', () => applyBench2Preset(0.24, 0.06, 0.42, 'p2Noisy'));
+
+// ============================================================================
+// BENCH III: SCALE-FREE CORRELATIONS (Cavagna et al. 2010 PNAS: xi_0 ~ 0.35 L)
+// ============================================================================
+const c3 = document.getElementById('cBench3');
+const ctx3 = c3.getContext('2d');
+const c3Corr = document.getElementById('cBench3Corr');
+const ctx3Corr = c3Corr.getContext('2d');
+const c3Scale = document.getElementById('cBench3Scale');
+const ctx3Scale = c3Scale.getContext('2d');
+
+let sfLab = new ScaleFreeLab({ n: 190, noise: 0.32, seed: 2010 });
+// Pre-populate ensemble scaling points across all 4 flock sizes so Cavagna's law is immediately visible!
+const SF_SIZES = [100, 190, 310, 460];
+function sweepAllSizes() {
+  sfLab.measurements = [];
+  for (const n of SF_SIZES) sfLab.measureEnsemble(n, 2010 + n);
+  sfLab.reset(190, 2200);
+  highlightSizeBtn(190);
+}
+function highlightSizeBtn(n) {
+  document.querySelectorAll('#bench3 button[data-n]').forEach((b) => {
+    b.classList.toggle('active', parseInt(b.dataset.n, 10) === n);
+  });
+}
+
+function renderBench3() {
+  const w = c3.width, h = c3.height;
+  ctx3.clearRect(0, 0, w, h);
+
+  const g = ctx3.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.55);
+  g.addColorStop(0, '#161e34');
+  g.addColorStop(1, '#0b0f1b');
+  ctx3.fillStyle = g;
+  ctx3.fillRect(0, 0, w, h);
+
+  const corr = sfLab.analysis || sfLab.computeCorrelation();
+  const scale = Math.min((w * 0.80) / sfLab.L, (h * 0.78) / (sfLab.L * 0.86));
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+
+  // Compute global mean heading axis so we project fluctuation u_i onto the perpendicular Goldstone mode
+  let vxM = 0, vyM = 0;
+  for (let i = 0; i < sfLab.n; i++) {
+    vxM += Math.cos(sfLab.theta[i]);
+    vyM += Math.sin(sfLab.theta[i]);
+  }
+  const mAng = Math.atan2(vyM, vxM);
+  const perpX = -Math.sin(mAng);
+  const perpY = Math.cos(mAng);
+
+  // Soft domain glow behind each bird to make giant correlated sub-flocks visually unmistakable!
+  for (let i = 0; i < sfLab.n; i++) {
+    const px = cx + sfLab.x[i] * scale;
+    const py = cy + sfLab.y[i] * scale;
+    const uPerp = sfLab.ux[i] * perpX + sfLab.uy[i] * perpY;
+    const intensity = Math.min(1, Math.abs(uPerp) * 3.2);
+    const col = uPerp >= 0
+      ? `rgba(242, 166, 90, ${(0.06 + intensity * 0.24).toFixed(2)})`
+      : `rgba(92, 200, 215, ${(0.06 + intensity * 0.24).toFixed(2)})`;
+    ctx3.fillStyle = col;
+    ctx3.beginPath();
+    ctx3.arc(px, py, 16 * Math.sqrt(scale), 0, Math.PI * 2);
+    ctx3.fill();
+  }
+
+  const showVec = document.getElementById('chk3Vectors').checked;
+  const showRuler = document.getElementById('chk3Ruler').checked;
+
+  // Draw birds + velocity fluctuation vectors u_i
+  for (let i = 0; i < sfLab.n; i++) {
+    const px = cx + sfLab.x[i] * scale;
+    const py = cy + sfLab.y[i] * scale;
+    const uPerp = sfLab.ux[i] * perpX + sfLab.uy[i] * perpY;
+    const color = uPerp >= 0 ? '#f6b36b' : '#6fd8e6';
+
+    if (showVec) {
+      const vx = sfLab.ux[i] * 38;
+      const vy = sfLab.uy[i] * 38;
+      ctx3.strokeStyle = uPerp >= 0 ? 'rgba(246, 179, 107, 0.72)' : 'rgba(111, 216, 230, 0.72)';
+      ctx3.lineWidth = 1.3;
+      ctx3.beginPath();
+      ctx3.moveTo(px, py);
+      ctx3.lineTo(px + vx, py + vy);
+      ctx3.stroke();
+    }
+
+    drawStarlingGlyph(ctx3, px, py, sfLab.theta[i], 0.1, sfLab.time * 10 + i, 0, color, 0.92);
+  }
+
+  // Overlay flock diameter L and correlation length xi_0
+  if (showRuler) {
+    const xiPx = corr.xi0 * scale;
+    ctx3.save();
+    ctx3.strokeStyle = 'rgba(247, 208, 122, 0.78)';
+    ctx3.lineWidth = 1.6;
+    ctx3.setLineDash([6, 4]);
+    ctx3.beginPath();
+    ctx3.arc(cx, cy, xiPx, 0, Math.PI * 2);
+    ctx3.stroke();
+    ctx3.setLineDash([]);
+
+    // Label xi_0 radius with dark readability pill
+    const lblText = `ξ₀ = ${corr.xi0.toFixed(0)} px (${(corr.ratio * 100).toFixed(0)}% of L)`;
+    const lx = cx + xiPx * 0.74 + 8;
+    const ly = cy - xiPx * 0.68;
+    ctx3.font = '600 11px ui-monospace, monospace';
+    const tw = ctx3.measureText(lblText).width;
+    ctx3.fillStyle = 'rgba(11, 15, 25, 0.82)';
+    ctx3.strokeStyle = 'rgba(247, 208, 122, 0.5)';
+    ctx3.lineWidth = 1;
+    ctx3.beginPath();
+    ctx3.roundRect(lx - 6, ly - 13, tw + 12, 19, 5);
+    ctx3.fill();
+    ctx3.stroke();
+    ctx3.fillStyle = '#f7d07a';
+    ctx3.fillText(lblText, lx, ly);
+
+    // Bottom diameter bar L
+    const halfL = (sfLab.L * scale) / 2;
+    const barY = h - 22;
+    ctx3.strokeStyle = 'rgba(236, 232, 223, 0.55)';
+    ctx3.lineWidth = 1.3;
+    ctx3.beginPath();
+    ctx3.moveTo(cx - halfL, barY);
+    ctx3.lineTo(cx + halfL, barY);
+    ctx3.moveTo(cx - halfL, barY - 5);
+    ctx3.lineTo(cx - halfL, barY + 5);
+    ctx3.moveTo(cx + halfL, barY - 5);
+    ctx3.lineTo(cx + halfL, barY + 5);
+    ctx3.stroke();
+    ctx3.fillStyle = '#ece8df';
+    ctx3.textAlign = 'center';
+    ctx3.fillText(`Flock Linear Extent L = ${sfLab.L.toFixed(0)} px`, cx, barY - 7);
+    ctx3.restore();
+  }
+
+  // Telemetry
+  document.getElementById('t3N').textContent = String(sfLab.n);
+  document.getElementById('t3L').textContent = `${sfLab.L.toFixed(0)} px`;
+  document.getElementById('t3Xi').textContent = `${corr.xi0.toFixed(1)} px`;
+  document.getElementById('t3Ratio').textContent = `${corr.ratio.toFixed(2)} L`;
+
+  // Plot 1: C(r) vs r
+  renderCorrPlot(corr);
+  // Plot 2: xi_0 vs L
+  renderScalePlot(corr);
+}
+
+function renderCorrPlot(corr) {
+  const pw = c3Corr.width, ph = c3Corr.height;
+  ctx3Corr.clearRect(0, 0, pw, ph);
+  ctx3Corr.fillStyle = '#0c111d';
+  ctx3Corr.fillRect(0, 0, pw, ph);
+
+  const padL = 42, padR = 14, padT = 14, padB = 26;
+  const plotW = pw - padL - padR;
+  const plotH = ph - padT - padB;
+  const rMax = sfLab.L * 0.92;
+  const mapX = (r) => padL + (r / rMax) * plotW;
+  const mapY = (c) => padT + ((1.0 - c) / 1.65) * plotH; // c in [-0.65, 1.0]
+
+  // Zero line
+  const y0 = mapY(0);
+  ctx3Corr.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx3Corr.lineWidth = 1;
+  ctx3Corr.beginPath();
+  ctx3Corr.moveTo(padL, y0);
+  ctx3Corr.lineTo(pw - padR, y0);
+  ctx3Corr.stroke();
+
+  ctx3Corr.fillStyle = '#7e88a1';
+  ctx3Corr.font = '10px ui-monospace, monospace';
+  ctx3Corr.fillText('+1.0', 6, mapY(1.0) + 3);
+  ctx3Corr.fillText(' 0.0', 6, y0 + 3);
+  ctx3Corr.fillText('-0.5', 6, mapY(-0.5) + 3);
+  ctx3Corr.fillText('r = 0', padL, ph - 8);
+  ctx3Corr.fillText(`r = ${Math.round(rMax)}px`, pw - 68, ph - 8);
+
+  // Shaded positive correlation area up to xi_0
+  ctx3Corr.fillStyle = 'rgba(242, 166, 90, 0.16)';
+  ctx3Corr.beginPath();
+  ctx3Corr.moveTo(mapX(0), y0);
+  for (let i = 0; i < corr.rVals.length; i++) {
+    if (corr.rVals[i] > corr.xi0) break;
+    ctx3Corr.lineTo(mapX(corr.rVals[i]), mapY(Math.max(0, corr.cVals[i])));
+  }
+  ctx3Corr.lineTo(mapX(corr.xi0), y0);
+  ctx3Corr.closePath();
+  ctx3Corr.fill();
+
+  // C(r) curve
+  ctx3Corr.strokeStyle = '#f2a65a';
+  ctx3Corr.lineWidth = 2.2;
+  ctx3Corr.beginPath();
+  for (let i = 0; i < corr.rVals.length; i++) {
+    const px = mapX(corr.rVals[i]);
+    const py = mapY(Math.max(-0.65, Math.min(1.0, corr.cVals[i])));
+    if (i === 0) ctx3Corr.moveTo(px, py);
+    else ctx3Corr.lineTo(px, py);
+  }
+  ctx3Corr.stroke();
+
+  // Zero-crossing dot xi_0
+  const xXi = mapX(corr.xi0);
+  ctx3Corr.fillStyle = '#f7d07a';
+  ctx3Corr.beginPath();
+  ctx3Corr.arc(xXi, y0, 4.5, 0, Math.PI * 2);
+  ctx3Corr.fill();
+  ctx3Corr.font = '600 10.5px ui-monospace, monospace';
+  ctx3Corr.fillText(`ξ₀ = ${corr.xi0.toFixed(0)}px`, Math.min(pw - 86, xXi + 7), y0 - 8);
+}
+
+function renderScalePlot(corr) {
+  const pw = c3Scale.width, ph = c3Scale.height;
+  ctx3Scale.clearRect(0, 0, pw, ph);
+  ctx3Scale.fillStyle = '#0c111d';
+  ctx3Scale.fillRect(0, 0, pw, ph);
+
+  const padL = 44, padR = 16, padT = 14, padB = 26;
+  const plotW = pw - padL - padR;
+  const plotH = ph - padT - padB;
+  const maxL = 520;
+  const maxXi = 210;
+  const mapX = (L) => padL + (L / maxL) * plotW;
+  const mapY = (xi) => padT + plotH - (xi / maxXi) * plotH;
+
+  // Grid
+  ctx3Scale.strokeStyle = 'rgba(255,255,255,0.07)';
+  for (const val of [50, 100, 150, 200]) {
+    const gy = mapY(val);
+    ctx3Scale.beginPath();
+    ctx3Scale.moveTo(padL, gy);
+    ctx3Scale.lineTo(pw - padR, gy);
+    ctx3Scale.stroke();
+    ctx3Scale.fillStyle = '#7e88a1';
+    ctx3Scale.font = '10px ui-monospace, monospace';
+    ctx3Scale.fillText(String(val), 10, gy + 3);
+  }
+  ctx3Scale.fillStyle = '#7e88a1';
+  ctx3Scale.fillText('L = 0', padL, ph - 8);
+  ctx3Scale.fillText('L = 500 px', pw - 72, ph - 8);
+
+  // Cavagna 2010 empirical line: xi_0 = 0.35 * L
+  ctx3Scale.save();
+  ctx3Scale.strokeStyle = 'rgba(105, 209, 158, 0.72)';
+  ctx3Scale.setLineDash([5, 4]);
+  ctx3Scale.lineWidth = 1.6;
+  ctx3Scale.beginPath();
+  ctx3Scale.moveTo(mapX(0), mapY(0));
+  ctx3Scale.lineTo(mapX(maxL), mapY(0.35 * maxL));
+  ctx3Scale.stroke();
+  ctx3Scale.restore();
+
+  ctx3Scale.fillStyle = '#69d19e';
+  ctx3Scale.font = '10.5px ui-monospace, monospace';
+  ctx3Scale.fillText('Cavagna 2010 Rome: ξ₀ = 0.35 L', padL + 8, padT + 14);
+
+  // Measured ensemble points
+  if (sfLab.measurements.length > 1) {
+    ctx3Scale.strokeStyle = 'rgba(242, 166, 90, 0.65)';
+    ctx3Scale.lineWidth = 1.8;
+    ctx3Scale.beginPath();
+    sfLab.measurements.forEach((m, idx) => {
+      const px = mapX(m.L), py = mapY(m.xi0);
+      if (idx === 0) ctx3Scale.moveTo(px, py);
+      else ctx3Scale.lineTo(px, py);
+    });
+    ctx3Scale.stroke();
+  }
+  for (const m of sfLab.measurements) {
+    const px = mapX(m.L), py = mapY(m.xi0);
+    ctx3Scale.fillStyle = '#f2a65a';
+    ctx3Scale.beginPath();
+    ctx3Scale.arc(px, py, 4.5, 0, Math.PI * 2);
+    ctx3Scale.fill();
+    ctx3Scale.fillStyle = '#e5e0d6';
+    ctx3Scale.font = '9.5px ui-monospace, monospace';
+    ctx3Scale.fillText(`N=${m.n}`, px - 14, py - 8);
+  }
+
+  // Live current flock pulsing marker
+  ctx3Scale.strokeStyle = '#5cc8d7';
+  ctx3Scale.lineWidth = 2;
+  ctx3Scale.beginPath();
+  ctx3Scale.arc(mapX(corr.L), mapY(corr.xi0), 6.5, 0, Math.PI * 2);
+  ctx3Scale.stroke();
+}
+
+// Bench III controls
+document.getElementById('b3Sweep').addEventListener('click', () => {
+  sweepAllSizes();
+  renderBench3();
+});
+document.querySelectorAll('#bench3 button[data-n]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const n = parseInt(btn.dataset.n, 10);
+    highlightSizeBtn(n);
+    sfLab.reset(n, 2010 + n);
+    renderBench3();
+  });
+});
+document.getElementById('s3Noise').addEventListener('input', (e) => {
+  sfLab.noise = parseFloat(e.target.value);
+  document.getElementById('v3Noise').textContent = sfLab.noise.toFixed(2);
+});
+
+// ============================================================================
+// MAIN ANIMATION LOOP
+// ============================================================================
+let bench3Tick = 0;
+function renderCurrentBench() {
+  if (activeBench === 'bench1') renderBench1();
+  else if (activeBench === 'bench2') renderBench2();
+  else renderBench3();
+}
+
+function tick() {
+  rafId = null;
+  if (globalPaused || tabHidden) return;
+
+  if (activeBench === 'bench1') {
+    simTopo.step(0.016);
+    simMetric.step(0.016);
+    renderBench1();
+  } else if (activeBench === 'bench2') {
+    if (duel.time < 4.5) {
+      duel.step(0.014);
+    }
+    renderBench2();
+  } else {
+    bench3Tick++;
+    sfLab.step(0.028, bench3Tick % 3 === 0);
+    renderBench3();
+  }
+  scheduleFrame();
+}
+
+function scheduleFrame() {
+  if (rafId === null && !globalPaused && !tabHidden) {
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+// Initialize all 3 benches cleanly
+initBench1(false);
+initBench2();
+sweepAllSizes();
+renderCurrentBench();
+scheduleFrame();
+</script>
+</body>
+</html>

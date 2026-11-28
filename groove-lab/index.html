@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groove &amp; Microtiming Atelier — The Geometry of Human Time</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181410'/%3E%3Cpolygon points='32,10 10,50 54,50' fill='none' stroke='%23e9b44c' stroke-width='3'/%3E%3Ccircle cx='35' cy='35' r='6' fill='%23e26d3d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <a class="back-link" href="../index.html">← Interactive Labs Hub</a>
+        <h1 class="brand-title">Groove &amp; Microtiming <span>Atelier</span></h1>
+        <p class="brand-sub">Where rigid geometric grids bend into human motion — Jacoby 2024 rhythm priors, Polak–London non-isochronous clocks, Senn 2016 microtiming, Witek 2014 syncopation &amp; Dominican bachata.</p>
+      </div>
+      <div class="transport-bar">
+        <button id="playBtn" class="play-btn" type="button">▶ Play Groove</button>
+        <button id="clickBtn" class="pill-toggle" type="button" title="Layer a dead-straight metronome click to feel microtiming friction">Rigid Click: Off</button>
+        <label class="vol-wrap">
+          <span>Vol</span>
+          <input id="volSlider" type="range" min="0" max="100" value="78" />
+        </label>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="simplex" role="tab" aria-selected="true">
+        <span class="tab-kicker">Bench I &bull; Jacoby et al. 2024</span>
+        <span class="tab-title">2D Rhythm Simplex &amp; World Priors</span>
+        <span class="tab-sub">Drag across 39-culture attractors &amp; run the 5-gen Telephone Game</span>
+      </button>
+      <button class="tab-btn" data-tab="micro" role="tab" aria-selected="false">
+        <span class="tab-kicker">Bench II &bull; Senn 2016 &amp; Witek 2014</span>
+        <span class="tab-title">Microtiming &amp; The High Groove Zone</span>
+        <span class="tab-sub">Samba −18 ms, J Dilla friction, Malian 41:31:28 &amp; Syncopation Inverted-U</span>
+      </button>
+      <button class="tab-btn" data-tab="bachata" role="tab" aria-selected="false">
+        <span class="tab-kicker">Bench III &bull; Dominican 4/4 Architecture</span>
+        <span class="tab-title">Bachata: Derecho → Majao → Mambo</span>
+        <span class="tab-sub">5-voice live ensemble, 8-count hip-tap compass &amp; Influence pocket</span>
+      </button>
+    </nav>
+
+    <!-- ===================== TAB 1: RHYTHM SIMPLEX ===================== -->
+    <section id="tab-simplex" class="tab-panel active">
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Ternary Rhythm Ratio Simplex (r₁ + r₂ + r₃ = 100%)</h2>
+            <span id="simplexCultureBadge" class="badge">Global 39-Group Mean</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="simplexCanvas" width="760" height="580"></canvas>
+          </div>
+          <div class="note-box" id="simplexLandmarkNote">
+            <strong>Drag anywhere inside the triangle</strong> to morph the 3-interval rhythm cycle live, or click a world landmark to snap. Every group in Jacoby et al. (2024) concentrates ~70% of tapped reproductions into just 33% of this triangle — discrete mental categories that stabilize oral culture against drift.
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Live Cycle Readout &amp; Phase Ring</h2>
+              <span id="simplexRatioBadge" class="badge badge-terra">3:3:2</span>
+            </div>
+            <div class="canvas-wrap" style="margin-bottom: 10px;">
+              <canvas id="phaseRingCanvas" width="440" height="210"></canvas>
+            </div>
+            <div class="metric-strip">
+              <div class="metric-box">
+                <div class="k">Ratio (%)</div>
+                <div class="v" id="simplexPctVal">38 : 37 : 25</div>
+              </div>
+              <div class="metric-box">
+                <div class="k">Intervals (ms)</div>
+                <div class="v" id="simplexMsVal">563 · 563 · 375</div>
+              </div>
+              <div class="metric-box">
+                <div class="k">Top-33% Mass</div>
+                <div class="v" id="simplexConcVal">73.4%</div>
+              </div>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label">Cycle Length (1 full 3-beat loop)</span>
+              <span class="ctrl-val" id="simplexCycleVal">1500 ms (120 BPM)</span>
+            </div>
+            <input id="simplexCycleSlider" type="range" min="700" max="2200" step="20" value="1400" />
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Cultural Prior Heatmap (15 Countries)</h2>
+              <span class="badge badge-cobalt">Jacoby 2024</span>
+            </div>
+            <div class="btn-grid" id="cultureBtns"></div>
+
+            <div class="card-head" style="margin-top: 8px;">
+              <h2 class="card-title">World Rhythm Landmarks</h2>
+            </div>
+            <div class="btn-grid" id="landmarkBtns"></div>
+
+            <div class="card-head" style="margin-top: 8px;">
+              <h2 class="card-title">Iterated Transmission ("Telephone Game")</h2>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <button id="runPhoneBtn" class="action-btn" type="button">Drop Random Rhythm → 5 Generations</button>
+              <button id="clearPhoneBtn" class="pill-toggle" type="button">Clear Trail</button>
+            </div>
+            <div id="phoneReadout" style="font-size:0.79rem; color:var(--muted);">
+              Watch how an arbitrary irregular 3-beat loop gets pulled generation by generation into the selected culture's mental attractors!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: MICROTIMING & HIGH GROOVE ZONE ===================== -->
+    <section id="tab-micro" class="tab-panel">
+      <div class="grid-main">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Sub-Millisecond Microtiming Magnifier</h2>
+              <span id="microPresetBadge" class="badge badge-terra">Brazilian Samba (−18 ms)</span>
+            </div>
+            <div class="btn-grid" id="microPresetBtns">
+              <button class="chip-btn active" data-preset="samba">Samba (−18 ms 16ths)</button>
+              <button class="chip-btn" data-preset="dilla">J Dilla (Straight + Swung)</button>
+              <button class="chip-btn" data-preset="malian">Malian 41:31:28 &amp; 59:41</button>
+              <button class="chip-btn" data-preset="syncopation">Witek 2014 Syncopation Lab</button>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="microCanvas" width="760" height="330"></canvas>
+            </div>
+
+            <!-- Interactive 16-step editor shown in Witek Syncopation mode -->
+            <div id="witekEditorWrap" style="display:none; margin-top:12px;">
+              <div class="ctrl-row" style="margin-bottom:4px;">
+                <span class="ctrl-label">Editable 16-Step Funk Kit (click cells to feel syncopation shift live)</span>
+                <span class="ctrl-val" id="witekScoreBadge">LHL Score: 24</span>
+              </div>
+              <div id="witekStepGrid" class="step-grid"></div>
+            </div>
+
+            <div class="note-box" id="microNoteBox">
+              <strong>Brazilian Samba (Gerischer 2006; Gouyon 2007; Naveda &amp; Leman 2009):</strong> The 3rd and 4th sixteenth-notes inside each beat pull systematically ahead of the mechanical grid by ~18–24 ms (about 1/40 of the inter-beat interval), locking into dancers' periodic torso bounce.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title" id="curveTitle">Senn et al. (2016) — The "High Groove Zone"</h2>
+              <span class="badge badge-sage" id="curveBadge">0%–100% Plateau · r = 0.148 Mind–Body Gap</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="curveCanvas" width="760" height="230"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Pocket &amp; Quantization Bench</h2>
+              <button id="abQuantBtn" class="action-btn cobalt" type="button">A/B: Living (100%)</button>
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">Tempo</span>
+              <span class="ctrl-val" id="microBpmVal">98 BPM</span>
+            </div>
+            <input id="microBpmSlider" type="range" min="72" max="136" value="98" style="margin-bottom:14px;" />
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">Microtiming Scale (Senn 2016)</span>
+              <span class="ctrl-val" id="sennScaleVal">100% (Expert)</span>
+            </div>
+            <input id="sennScaleSlider" type="range" min="0" max="200" value="100" style="margin-bottom:14px;" />
+
+            <!-- Dilla-specific controls -->
+            <div id="dillaControls" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+              <div class="ctrl-row">
+                <span class="ctrl-label">Kick Drag (MPC Unquantized)</span>
+                <span class="ctrl-val" id="dillaKickVal">+24 ms</span>
+              </div>
+              <input id="dillaKickSlider" type="range" min="-20" max="42" value="24" style="margin-bottom:10px;" />
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Snare Pocket (Early ↔ Laid Back)</span>
+                <span class="ctrl-val" id="dillaSnareVal">+18 ms</span>
+              </div>
+              <input id="dillaSnareSlider" type="range" min="-24" max="38" value="18" style="margin-bottom:10px;" />
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Hi-Hat Offbeat Swing (0 = Straight)</span>
+                <span class="ctrl-val" id="dillaHatVal">0 ms (Straight!)</span>
+              </div>
+              <input id="dillaHatSlider" type="range" min="0" max="36" value="0" />
+            </div>
+
+            <!-- Malian-specific controls -->
+            <div id="malianControls" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+              <div class="ctrl-label" style="margin-bottom:8px;">Malian Metric Clock (Polak &amp; London 2014)</div>
+              <div class="btn-grid">
+                <button class="chip-btn secondary active" data-malian="ternary">Ngòn Fariman — 41 : 31 : 28 (Ternary)</button>
+                <button class="chip-btn secondary" data-malian="binary">Khasonka Bire — 59 : 41 (Binary)</button>
+              </div>
+            </div>
+
+            <!-- Witek-specific controls -->
+            <div id="witekControls" style="display:none; border-top:1px solid var(--border); padding-top:12px; margin-top:4px;">
+              <div class="ctrl-row">
+                <span class="ctrl-label">Syncopation Continuum Preset</span>
+                <span class="ctrl-val" id="witekLevelVal">3 / 6 — Sweet Spot</span>
+              </div>
+              <input id="witekLevelSlider" type="range" min="0" max="6" value="3" />
+              <div id="witekPresetDesc" style="font-size:0.79rem; color:var(--muted); margin-top:6px;"></div>
+            </div>
+
+            <div class="metric-strip" style="margin-top:14px;">
+              <div class="metric-box">
+                <div class="k" id="mStat1K">Mean |Offset|</div>
+                <div class="v" id="mStat1V">14.2 ms</div>
+              </div>
+              <div class="metric-box">
+                <div class="k" id="mStat2K">Groove Zone</div>
+                <div class="v" id="mStat2V">86%</div>
+              </div>
+              <div class="metric-box">
+                <div class="k" id="mStat3K">Irritation</div>
+                <div class="v" id="mStat3V">17%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Checking the Empirical Receipts</h2>
+            </div>
+            <div style="font-size:0.81rem; color:var(--muted); display:flex; flex-direction:column; gap:8px;">
+              <div><strong>Senn et al. (2016):</strong> Tested Charles Keil's Participatory Discrepancy theory against Davies et al. (2013). Result: <em>neither extreme won</em> — groove stays on a high plateau from <code>0%</code> quantized up to <code>100%</code> expert feel, then drops sharply as irritation spikes past <code>110%</code>.</div>
+              <div><strong>The r = 0.148 Mind–Body Gap:</strong> Motion-captured listeners moved their heads <em>more</em> with microtiming (working harder to anchor the pulse), even when they verbally rated strict quantization just as high.</div>
+              <div><strong>Witek et al. (2014):</strong> Pure audio randomness (entropy) fails to predict groove. Moderate syncopation creates an open motor pocket right before strong beats — your body fills the missing beat!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: BACHATA ARCHITECTURE ===================== -->
+    <section id="tab-bachata" class="tab-panel">
+      <div class="section-switcher" id="bachataSectionBtns">
+        <button class="sec-btn active" data-sec="derecho">
+          <div class="s-num">Gear 01 &bull; Verse</div>
+          <div class="s-name">Derecho</div>
+          <div class="s-desc">Intimate bolero/son pulse, crisp 8th güira, beat-4 hembra lift</div>
+        </button>
+        <button class="sec-btn" data-sec="majao">
+          <div class="s-num">Gear 02 &bull; Chorus</div>
+          <div class="s-name">Majao</div>
+          <div class="s-desc">Driving accented güira sweep, tight segunda stabs, heavy bongó slaps</div>
+        </button>
+        <button class="sec-btn" data-sec="mambo">
+          <div class="s-num">Gear 03 &bull; Peak / Solo</div>
+          <div class="s-name">Mambo</div>
+          <div class="s-desc">Explosive bongó hand fills (no cowbell!), syncopated chops &amp; requinto</div>
+        </button>
+      </div>
+
+      <div class="grid-main">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">8-Count Dancer Compass &amp; Percussion Timeline</h2>
+              <span id="bachataCountBadge" class="badge badge-terra">Count 1 &bull; Am → E7</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="bachataCanvas" width="760" height="400"></canvas>
+            </div>
+            <div class="note-box" id="bachataNoteBox">
+              <strong>Derecho:</strong> Intimate, steady forward pulse. Crisp continuous 8th-note güira, understated bongó martillo with a warm low hembra lift on beats 4 &amp; 8, and breathing bass.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">5-Voice Ensemble Mixer</h2>
+              <span class="badge">Solo / Mute</span>
+            </div>
+            <div class="mixer-list" id="bachataMixer"></div>
+
+            <div style="border-top:1px solid var(--border); margin-top:14px; padding-top:12px;">
+              <div class="ctrl-row">
+                <span class="ctrl-label">Tempo (Dominican 118–138 BPM)</span>
+                <span class="ctrl-val" id="bachataBpmVal">126 BPM</span>
+              </div>
+              <input id="bachataBpmSlider" type="range" min="108" max="142" value="126" style="margin-bottom:14px;" />
+
+              <div class="ctrl-row">
+                <span class="ctrl-label">Traditional Dominican ↔ Bachata Influence Pocket</span>
+                <span class="ctrl-val" id="bachataPocketVal">0% Traditional</span>
+              </div>
+              <input id="bachataPocketSlider" type="range" min="0" max="100" value="0" />
+              <div style="font-size:0.76rem; color:var(--dim); margin-top:6px;">
+                Slide right to layer elastic R&amp;B / hip-hop microtiming (laid-back backbeat &amp; 16th pocket swing) onto the 4/4 Dominican rhythm architecture.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Why the Bongo Player Never Leaves the Bongos</h2>
+            </div>
+            <div style="font-size:0.81rem; color:var(--muted);">
+              In salsa, switching to the <em>montuno</em> means putting down the bongos and picking up a brass cowbell. In Dominican bachata, the percussionist stays on the two-headed bongó across <strong>Derecho → Majao → Mambo</strong>, sculpting huge energy shifts purely through hand technique (<em>macho</em> tap → rim slap → resonant open <em>hembra</em> pop on beat 4) paired with the metal <em>güira</em>'s scrape density. Solo <strong>Bongó + Bass</strong> above to hear the hidden beat-4 hip-tap compass!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-cite">
+      <span>Primary Sources: Jacoby et al. (2024, <em>Nature Human Behaviour</em>) &bull; Polak &amp; London (2014, <em>MTO</em>) &bull; Witek et al. (2014, <em>PLOS ONE</em>) &bull; Senn et al. (2016, <em>Frontiers in Psychology</em>) &bull; Gerischer (2006) / Gouyon (2007).</span>
+      <span>Zero dependencies &bull; Sample-accurate Web Audio &bull; Auto-pauses when hidden</span>
+    </footer>
+  </div>
+
+  <script src="./rhythm_math.js"></script>
+  <script src="./audio_engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

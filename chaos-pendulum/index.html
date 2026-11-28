@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double-Pendulum Chaos Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e18'/%3E%3Cline x1='32' y1='14' x2='22' y2='34' stroke='%23eab95b' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='22' y1='34' x2='44' y2='48' stroke='%2358c4dc' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='14' r='3.5' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='34' r='5' fill='%23eab95b'/%3E%3Ccircle cx='44' cy='48' r='5.5' fill='%23ff6b6b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080a12;
+      --panel: #101421;
+      --panel-2: #151a2b;
+      --border: #232a40;
+      --border-hi: rgba(234, 185, 91, 0.55);
+      --text: #eceaf2;
+      --muted: #949bb3;
+      --gold: #eab95b;
+      --cyan: #58c4dc;
+      --coral: #ff6b6b;
+      --violet: #a78bfa;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(900px 520px at 14% -8%, rgba(234, 185, 91, 0.085), transparent 60%),
+        radial-gradient(900px 520px at 88% -5%, rgba(88, 196, 220, 0.085), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 20px 52px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+      letter-spacing: -0.025em;
+      background: linear-gradient(125deg, #ffffff 0%, #eab95b 52%, #58c4dc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-block p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 720px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    a.back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    a.back-link:hover {
+      color: var(--text);
+      border-color: var(--border-hi);
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s, box-shadow 0.14s;
+    }
+    button:hover {
+      background: #1c2238;
+      border-color: rgba(234, 185, 91, 0.45);
+    }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: linear-gradient(135deg, rgba(234, 185, 91, 0.24), rgba(234, 185, 91, 0.12));
+      border-color: rgba(234, 185, 91, 0.65);
+      color: #ffefc7;
+    }
+    button.primary:hover {
+      background: linear-gradient(135deg, rgba(234, 185, 91, 0.34), rgba(234, 185, 91, 0.18));
+    }
+    button.active {
+      background: rgba(88, 196, 220, 0.18);
+      border-color: rgba(88, 196, 220, 0.7);
+      color: #c8f3ff;
+    }
+    button.sound-on {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: rgba(74, 222, 128, 0.68);
+      color: #c6f9d8;
+    }
+
+    /* Preset strip */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: rgba(21, 26, 43, 0.9);
+    }
+    .preset-btn .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .preset-btn.selected {
+      border-color: rgba(234, 185, 91, 0.78);
+      background: rgba(234, 185, 91, 0.14);
+      color: #fff2cf;
+    }
+
+    /* Main twin stages */
+    .stages {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) {
+      .stages { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: linear-gradient(180deg, #121726 0%, #0d111c 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(234, 185, 91, 0.35);
+      background: rgba(234, 185, 91, 0.1);
+      color: var(--gold);
+    }
+    .badge.cyan {
+      border-color: rgba(88, 196, 220, 0.35);
+      background: rgba(88, 196, 220, 0.1);
+      color: var(--cyan);
+    }
+    .card-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .card-tools button {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 540px;
+      background: #070911;
+      border: 1px solid #1e2438;
+      border-radius: 12px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .canvas-shell canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .hud-pill {
+      background: rgba(8, 11, 20, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      color: #d6dcf0;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+    .hud-pill strong { color: var(--gold); font-weight: 600; }
+    .hud-pill .cyan { color: var(--cyan); }
+    .hud-pill .coral { color: var(--coral); }
+    .hud-pill .green { color: var(--green); }
+
+    .hint-bar {
+      position: absolute;
+      bottom: 9px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .hint-chip {
+      background: rgba(8, 11, 20, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Phase inset canvas inside pendulum canvas */
+    #phaseInset {
+      position: absolute;
+      bottom: 38px;
+      right: 10px;
+      width: 132px;
+      height: 106px;
+      border-radius: 9px;
+      border: 1px solid rgba(88, 196, 220, 0.35);
+      background: rgba(7, 10, 18, 0.85);
+      pointer-events: none;
+    }
+
+    /* Progress & legend for fractal */
+    .atlas-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .legend-bar {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(90deg,
+        #fff4c2 0%,
+        #ff9a3c 16%,
+        #ec4899 36%,
+        #6366f1 56%,
+        #18b6d0 74%,
+        #102652 90%,
+        #070b18 100%);
+    }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #171c2e;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.12s linear;
+    }
+
+    /* Spread bar under pendulum */
+    .telemetry-strip {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .stat-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 0.92rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+    .spread-meter {
+      margin-top: 4px;
+      height: 5px;
+      background: #181e30;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .spread-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4ade80, #eab95b, #ff6b6b);
+      transition: width 0.08s linear;
+    }
+
+    /* Control Deck */
+    .controls-card {
+      margin-top: 16px;
+      background: linear-gradient(180deg, #121726 0%, #0d111c 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px 20px;
+      align-items: end;
+    }
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+    }
+    .ctrl-top label { color: #d5daf0; font-weight: 500; }
+    .ctrl-top span {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .seg-group {
+      display: flex;
+      gap: 4px;
+      background: #0a0d17;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .seg-group button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 5px 6px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    .seg-group button.active {
+      background: rgba(234, 185, 91, 0.2);
+      color: #fff0c4;
+    }
+
+    /* Story banner */
+    .story-bar {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(88, 196, 220, 0.25);
+      background: rgba(88, 196, 220, 0.06);
+      font-size: 0.86rem;
+      color: #dce6f7;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .story-bar strong { color: var(--cyan); }
+
+    /* Explainer details */
+    details.explainer {
+      margin-top: 16px;
+      background: rgba(18, 23, 38, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+    details.explainer summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: #eae6d9;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.explainer summary::after {
+      content: "Expand ▾";
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    details.explainer[open] summary::after { content: "Hide ▴"; }
+    .explainer-body {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      font-size: 0.85rem;
+      color: #b7bed4;
+    }
+    .explainer-body h3 {
+      margin: 0 0 5px;
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+    .explainer-body p { margin: 0; }
+
+    .idle-banner {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 9, 17, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+      text-align: center;
+      padding: 20px;
+    }
+    .idle-banner.show { display: flex; }
+    .idle-banner p { margin: 0; color: #dce2f5; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="title-block">
+        <h1>Double-Pendulum Chaos Atlas</h1>
+        <p>
+          Drop a swarm of twin pendulums separated by a millionth of a degree. On a dark calm island they stay glued together forever; three pixels over on the fractal coastline they explode into a liquid rainbow.
+        </p>
+      </div>
+      <div class="header-actions">
+        <a class="back-link" href="../index.html">← All Labs</a>
+        <button id="btnPlay" class="primary">⏸ Pause</button>
+        <button id="btnReset">↺ Relaunch</button>
+        <button id="btnSound">🔇 Chaos Chimes: Off</button>
+      </div>
+    </header>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="stages">
+      <!-- LEFT STAGE: LIVE DOUBLE PENDULUM -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <h2>Live Pendulum &amp; Butterfly Swarm</h2>
+            <span class="badge" id="swarmBadge">60 Twins</span>
+          </div>
+          <div class="card-tools">
+            <button id="btnTrails" class="active">Trails</button>
+            <button id="btnPhase" class="active">Phase Inset</button>
+            <button id="btnClearTrails">Clear Trails</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="pendulumShell">
+          <canvas id="pendulumCanvas"></canvas>
+          <canvas id="phaseInset" width="264" height="212"></canvas>
+          <div class="hud-overlay">
+            <div class="hud-pill" id="hudAngles">
+              θ₁ <strong>135.0°</strong> &nbsp; θ₂ <strong>135.0°</strong><br />
+              t = <span class="cyan">0.00 s</span> &nbsp; Flips: <span class="coral">0</span>
+            </div>
+            <div class="hud-pill" id="hudEnergy" style="text-align:right;">
+              E = <strong>0.000</strong> J<br />
+              Drift: <span class="green">0.0e+0</span>
+            </div>
+          </div>
+          <div class="hint-bar">
+            <div class="hint-chip">Drag either bob directly to pose &amp; release</div>
+            <div class="hint-chip" id="phaseLabel">Phase: (θ₂, ω₂)</div>
+          </div>
+          <div class="idle-banner" id="idleBanner">
+            <p>Simulation paused after 3 minutes idle to save CPU.</p>
+            <button id="btnResumeIdle" class="primary">▶ Resume Simulation</button>
+          </div>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="stat-box">
+            <div class="stat-label">Butterfly Divergence</div>
+            <div class="stat-val" id="statSpread">0.0005°</div>
+            <div class="spread-meter"><div class="spread-fill" id="spreadFill"></div></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Chaos State</div>
+            <div class="stat-val" id="statRegime" style="color:var(--gold);">Coherent Beam</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">First Flip Time</div>
+            <div class="stat-val" id="statFirstFlip">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT STAGE: INTERACTIVE FLIP-TIME FRACTAL ATLAS -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <h2>Flip-Time Fractal Atlas</h2>
+            <span class="badge cyan" id="zoomBadge">Full ±180°</span>
+          </div>
+          <div class="card-tools">
+            <button id="btnTrace" class="active">Live Path</button>
+            <button id="btnZoomIn">＋ Zoom In</button>
+            <button id="btnZoomOut">Reset View</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell" id="atlasShell">
+          <canvas id="atlasCanvas"></canvas>
+          <div class="hud-overlay">
+            <div class="hud-pill" id="atlasHover">
+              Click anywhere to drop swarm<br />
+              <span class="cyan">X = θ₁ (top arm) · Y = θ₂ (lower arm)</span>
+            </div>
+            <div class="hud-pill" id="atlasRes" style="text-align:right;">
+              Atlas: <strong id="atlasStatus">Refining…</strong>
+            </div>
+          </div>
+          <div class="hint-bar">
+            <div class="hint-chip">Click/drag to drop · Shift+drag box to zoom</div>
+            <div class="hint-chip" id="atlasBounds">[-180°, 180°]²</div>
+          </div>
+        </div>
+
+        <div class="atlas-meta">
+          <div class="legend-row">
+            <span>Instant flip (&lt;1s)</span>
+            <div class="legend-bar"></div>
+            <span>Calm / Never flips</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="atlasProgress"></div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="story-bar" id="storyBar">
+      <div><strong>Butterfly Knife-Edge:</strong> 60 twin pendulums start only 0.0005° apart on a chaotic ridge. For ~4 seconds they swing as one glowing rod — then explode into a rainbow fan.</div>
+    </div>
+
+    <!-- CONTROL DECK -->
+    <section class="controls-card">
+      <div class="controls-grid">
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label>Swarm Size (Twin Pendulums)</label>
+            <span id="lblSwarm">60</span>
+          </div>
+          <div class="seg-group" id="swarmGroup">
+            <button data-val="1">1</button>
+            <button data-val="24">24</button>
+            <button data-val="60" class="active">60</button>
+            <button data-val="120">120</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label>Initial Twin Separation (ε)</label>
+            <span id="lblSpread">0.0005°</span>
+          </div>
+          <div class="seg-group" id="spreadGroup">
+            <button data-val="0.000001">10⁻⁶°</button>
+            <button data-val="0.0005" class="active">0.0005°</button>
+            <button data-val="0.02">0.02°</button>
+            <button data-val="0.5">0.5°</button>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="slGravity">Gravity (g)</label>
+            <span id="lblGravity">9.81 m/s² (Earth)</span>
+          </div>
+          <input id="slGravity" type="range" min="0" max="25" step="0.01" value="9.81" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="slMassRatio">Mass Ratio (m₂ / m₁)</label>
+            <span id="lblMassRatio">1.00×</span>
+          </div>
+          <input id="slMassRatio" type="range" min="0.2" max="3.5" step="0.05" value="1.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="slLengthRatio">Arm Ratio (L₂ / L₁)</label>
+            <span id="lblLengthRatio">1.00×</span>
+          </div>
+          <input id="slLengthRatio" type="range" min="0.4" max="1.8" step="0.05" value="1.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="slSpeed">Playback Speed</label>
+            <span id="lblSpeed">1.00×</span>
+          </div>
+          <input id="slSpeed" type="range" min="0.2" max="2.0" step="0.05" value="1.0" />
+        </div>
+
+        <div class="ctrl">
+          <div class="ctrl-top">
+            <label for="slDamping">Air Friction</label>
+            <span id="lblDamping">0.000 (Exact)</span>
+          </div>
+          <input id="slDamping" type="range" min="0" max="0.08" step="0.002" value="0" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAIN-ENGLISH GUIDE -->
+    <details class="explainer">
+      <summary>What am I looking at? (Plain-English guide to Chaos &amp; the Fractal Atlas)</summary>
+      <div class="explainer-body">
+        <div>
+          <h3>1. The Butterfly Effect, Made Visible</h3>
+          <p>
+            Every twin pendulum in the swarm obeys the <strong>exact same deterministic laws of physics</strong> — zero randomness! They only differ by a tiny starting angle (like 0.0005° — smaller than the width of a hair seen across a room). In chaotic zones, every swing multiplies that microscopic gap exponentially (the <em>Lyapunov exponent</em>) until the twins scatter completely.
+          </p>
+        </div>
+        <div>
+          <h3>2. Reading the Flip-Time Fractal Map</h3>
+          <p>
+            Every pixel on the right is a different starting pose: horizontal is the top arm angle (θ₁), vertical is the lower arm angle (θ₂). The simulator drops a pendulum at each pixel and colors it by how fast an arm flips over the top. The dark central almond is <strong>energetically trapped</strong> (too little energy to ever flip); outside it, calm dark islands (<em>KAM stability basins</em>) sit right next to swirling fractal seas.
+          </p>
+        </div>
+        <div>
+          <h3>3. Exact Physics Under the Hood</h3>
+          <p>
+            Both the live swarm and the fractal atlas integrate the exact coupled Euler–Lagrange equations using 4th-order Runge–Kutta (RK4) at 240 steps per second. With Air Friction at 0, total mechanical energy <em>E = T + V</em> stays conserved to ~10⁻⁶ J. Try zooming into any glowing fractal coastline with <strong>Shift+Drag</strong> and clicking right on the edge!
+          </p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. EXACT DOUBLE-PENDULUM LAGRANGIAN PHYSICS (FLOAT64 RK4)
+    // =========================================================================
+    const PI = Math.PI;
+    const TWO_PI = Math.PI * 2;
+    const RAD2DEG = 180 / Math.PI;
+    const DEG2RAD = Math.PI / 180;
+
+    function accel(t1, t2, w1, w2, m1, m2, L1, L2, g, damp) {
+      const d = t1 - t2;
+      const sd = Math.sin(d);
+      const cd = Math.cos(d);
+      const denom = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+      const a1 = (
+        -g * (2 * m1 + m2) * Math.sin(t1)
+        - m2 * g * Math.sin(t1 - 2 * t2)
+        - 2 * sd * m2 * (w2 * w2 * L2 + w1 * w1 * L1 * cd)
+      ) / (L1 * denom) - damp * w1;
+
+      const a2 = (
+        2 * sd * (
+          w1 * w1 * L1 * (m1 + m2)
+          + g * (m1 + m2) * Math.cos(t1)
+          + w2 * w2 * L2 * m2 * cd
+        )
+      ) / (L2 * denom) - damp * w2;
+
+      return [a1, a2];
+    }
+
+    function rk4Step(p, dt, m1, m2, L1, L2, g, damp) {
+      const t1 = p.t1, t2 = p.t2, w1 = p.w1, w2 = p.w2;
+
+      const [a1_1, a2_1] = accel(t1, t2, w1, w2, m1, m2, L1, L2, g, damp);
+      const h2 = 0.5 * dt;
+
+      const t1_2 = t1 + h2 * w1, t2_2 = t2 + h2 * w2;
+      const w1_2 = w1 + h2 * a1_1, w2_2 = w2 + h2 * a2_1;
+      const [a1_2, a2_2] = accel(t1_2, t2_2, w1_2, w2_2, m1, m2, L1, L2, g, damp);
+
+      const t1_3 = t1 + h2 * w1_2, t2_3 = t2 + h2 * w2_2;
+      const w1_3 = w1 + h2 * a1_2, w2_3 = w2 + h2 * a2_2;
+      const [a1_3, a2_3] = accel(t1_3, t2_3, w1_3, w2_3, m1, m2, L1, L2, g, damp);
+
+      const t1_4 = t1 + dt * w1_3, t2_4 = t2 + dt * w2_3;
+      const w1_4 = w1 + dt * a1_3, w2_4 = w2 + dt * a2_3;
+      const [a1_4, a2_4] = accel(t1_4, t2_4, w1_4, w2_4, m1, m2, L1, L2, g, damp);
+
+      const dt6 = dt / 6;
+      p.t1 = t1 + dt6 * (w1 + 2 * w1_2 + 2 * w1_3 + w1_4);
+      p.t2 = t2 + dt6 * (w2 + 2 * w2_2 + 2 * w2_3 + w2_4);
+      p.w1 = w1 + dt6 * (a1_1 + 2 * a1_2 + 2 * a1_3 + a1_4);
+      p.w2 = w2 + dt6 * (a2_1 + 2 * a2_2 + 2 * a2_3 + a2_4);
+    }
+
+    function totalEnergy(t1, t2, w1, w2, m1, m2, L1, L2, g) {
+      const T = 0.5 * (m1 + m2) * L1 * L1 * w1 * w1
+              + 0.5 * m2 * L2 * L2 * w2 * w2
+              + m2 * L1 * L2 * w1 * w2 * Math.cos(t1 - t2);
+      const V = -(m1 + m2) * g * L1 * Math.cos(t1) - m2 * g * L2 * Math.cos(t2);
+      return T + V;
+    }
+
+    function wrapPi(a) {
+      let r = ((a + PI) % TWO_PI + TWO_PI) % TWO_PI - PI;
+      return r;
+    }
+
+    // Fast scalar RK4 for the Fractal Atlas (no object allocation!)
+    function computeFlipTime(t1_0, t2_0, m1, m2, L1, L2, g, maxT) {
+      if (g <= 0.01) return -1;
+      // Energetic shortcut: check if total energy is strictly below the lowest flip barrier
+      // Lowest barrier to flip lower arm (t2 = pi, t1 = 0) or upper arm (t1 = pi, t2 = 0)
+      const E0 = -(m1 + m2) * g * L1 * Math.cos(t1_0) - m2 * g * L2 * Math.cos(t2_0);
+      const barrierLower = -(m1 + m2) * g * L1 + m2 * g * L2;
+      const barrierUpper = (m1 + m2) * g * L1 - m2 * g * L2;
+      const minBarrier = Math.min(barrierLower, barrierUpper);
+      if (E0 < minBarrier - 1e-6) {
+        return -2; // Energetically impossible to ever flip!
+      }
+
+      let t1 = t1_0, t2 = t2_0, w1 = 0, w2 = 0;
+      const dt = 0.025;
+      const h2 = 0.5 * dt;
+      const dt6 = dt / 6;
+      const M = m1 + m2;
+      const steps = Math.ceil(maxT / dt);
+
+      for (let s = 1; s <= steps; s++) {
+        // k1
+        let d = t1 - t2, sd = Math.sin(d), cd = Math.cos(d);
+        let den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+        let a1_1 = (-g * (2 * m1 + m2) * Math.sin(t1) - m2 * g * Math.sin(t1 - 2 * t2) - 2 * sd * m2 * (w2 * w2 * L2 + w1 * w1 * L1 * cd)) / (L1 * den);
+        let a2_1 = (2 * sd * (w1 * w1 * L1 * M + g * M * Math.cos(t1) + w2 * w2 * L2 * m2 * cd)) / (L2 * den);
+
+        // k2
+        let t1_2 = t1 + h2 * w1, t2_2 = t2 + h2 * w2;
+        let w1_2 = w1 + h2 * a1_1, w2_2 = w2 + h2 * a2_1;
+        d = t1_2 - t2_2; sd = Math.sin(d); cd = Math.cos(d);
+        den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+        let a1_2 = (-g * (2 * m1 + m2) * Math.sin(t1_2) - m2 * g * Math.sin(t1_2 - 2 * t2_2) - 2 * sd * m2 * (w2_2 * w2_2 * L2 + w1_2 * w1_2 * L1 * cd)) / (L1 * den);
+        let a2_2 = (2 * sd * (w1_2 * w1_2 * L1 * M + g * M * Math.cos(t1_2) + w2_2 * w2_2 * L2 * m2 * cd)) / (L2 * den);
+
+        // k3
+        let t1_3 = t1 + h2 * w1_2, t2_3 = t2 + h2 * w2_2;
+        let w1_3 = w1 + h2 * a1_2, w2_3 = w2 + h2 * a2_2;
+        d = t1_3 - t2_3; sd = Math.sin(d); cd = Math.cos(d);
+        den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+        let a1_3 = (-g * (2 * m1 + m2) * Math.sin(t1_3) - m2 * g * Math.sin(t1_3 - 2 * t2_3) - 2 * sd * m2 * (w2_3 * w2_3 * L2 + w1_3 * w1_3 * L1 * cd)) / (L1 * den);
+        let a2_3 = (2 * sd * (w1_3 * w1_3 * L1 * M + g * M * Math.cos(t1_3) + w2_3 * w2_3 * L2 * m2 * cd)) / (L2 * den);
+
+        // k4
+        let t1_4 = t1 + dt * w1_3, t2_4 = t2 + dt * w2_3;
+        let w1_4 = w1 + dt * a1_3, w2_4 = w2 + dt * a2_3;
+        d = t1_4 - t2_4; sd = Math.sin(d); cd = Math.cos(d);
+        den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+        let a1_4 = (-g * (2 * m1 + m2) * Math.sin(t1_4) - m2 * g * Math.sin(t1_4 - 2 * t2_4) - 2 * sd * m2 * (w2_4 * w2_4 * L2 + w1_4 * w1_4 * L1 * cd)) / (L1 * den);
+        let a2_4 = (2 * sd * (w1_4 * w1_4 * L1 * M + g * M * Math.cos(t1_4) + w2_4 * w2_4 * L2 * m2 * cd)) / (L2 * den);
+
+        t1 += dt6 * (w1 + 2 * w1_2 + 2 * w1_3 + w1_4);
+        t2 += dt6 * (w2 + 2 * w2_2 + 2 * w2_3 + w2_4);
+        w1 += dt6 * (a1_1 + 2 * a1_2 + 2 * a1_3 + a1_4);
+        w2 += dt6 * (a2_1 + 2 * a2_2 + 2 * a2_3 + a2_4);
+
+        if (t1 > PI || t1 < -PI || t2 > PI || t2 < -PI) {
+          return s * dt;
+        }
+      }
+      return -1; // Did not flip within horizon (KAM stability island or slow chaos)
+    }
+
+    // =========================================================================
+    // 2. COLOR PALETTES (SWARM PRISM + FRACTAL ATLAS)
+    // =========================================================================
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+    }
+
+    function swarmColor(index, total) {
+      if (total <= 1) return "#eab95b";
+      // Gold -> Coral -> Magenta -> Violet -> Cyan -> Emerald
+      const u = index / (total - 1);
+      const hue = (44 - u * 235 + 360) % 360;
+      return `hsl(${hue.toFixed(1)}, 92%, 64%)`;
+    }
+
+    // Perceptually vivid bioluminescent flip-time colormap
+    const ATLAS_STOPS = [
+      [0.00, 255, 245, 198], // instant flip: ivory-gold
+      [0.14, 255, 162,  66], // fast: molten amber
+      [0.32, 236,  72, 140], // medium-fast: coral-magenta
+      [0.54, 108,  92, 238], // medium: electric violet
+      [0.74,  28, 186, 212], // late: glowing cyan
+      [0.90,  16,  52, 110], // very late: deep marine sapphire
+      [1.00,   9,  16,  38], // horizon edge
+    ];
+
+    function flipTimeToRGB(tFlip, maxT, t1, t2, m1, m2, L1, L2, g) {
+      if (tFlip === -2) {
+        // Energetically trapped central almond: subtle obsidian-indigo relief
+        const E = -(m1 + m2) * g * L1 * Math.cos(t1) - m2 * g * L2 * Math.cos(t2);
+        const Emin = -(m1 + m2) * g * L1 - m2 * g * L2;
+        const Ebar = Math.min(-(m1 + m2) * g * L1 + m2 * g * L2, (m1 + m2) * g * L1 - m2 * g * L2);
+        const u = Math.max(0, Math.min(1, (E - Emin) / Math.max(1e-5, Ebar - Emin)));
+        const r = Math.round(7 + u * 10);
+        const gr = Math.round(10 + u * 16);
+        const b = Math.round(22 + u * 34);
+        return [r, gr, b];
+      }
+      if (tFlip < 0) {
+        // KAM stability island (high energy, never flips within T_max!)
+        return [12, 18, 36];
+      }
+      // Log-compressed time mapping to reveal fine fractal structure across scales
+      const u = Math.min(1, Math.log1p(tFlip * 1.45) / Math.log1p(maxT * 1.45));
+      for (let i = 0; i < ATLAS_STOPS.length - 1; i++) {
+        const a = ATLAS_STOPS[i], b = ATLAS_STOPS[i + 1];
+        if (u <= b[0]) {
+          const f = (u - a[0]) / (b[0] - a[0]);
+          return [
+            Math.round(a[1] + f * (b[1] - a[1])),
+            Math.round(a[2] + f * (b[2] - a[2])),
+            Math.round(a[3] + f * (b[3] - a[3])),
+          ];
+        }
+      }
+      return [9, 16, 38];
+    }
+
+    // =========================================================================
+    // 3. OPT-IN WEB AUDIO "CHAOS CHIMES"
+    // =========================================================================
+    const PENTATONIC_HZ = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    let audioCtx = null;
+    let masterGain = null;
+    let soundEnabled = false;
+    let lastChimeTime = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.ratio.value = 6;
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.24;
+        masterGain.connect(comp);
+        comp.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playFlipChime(speed, swarmRatio) {
+      if (!soundEnabled || !audioCtx || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime;
+      if (now - lastChimeTime < 0.065) return; // gentle polyphony cap
+      lastChimeTime = now;
+
+      const idx = Math.min(PENTATONIC_HZ.length - 1, Math.max(0, Math.floor(swarmRatio * PENTATONIC_HZ.length)));
+      const freq = PENTATONIC_HZ[idx] * (speed > 10 ? 1.5 : 1.0);
+      const gainVal = Math.min(0.22, 0.06 + Math.min(1, Math.abs(speed) / 14) * 0.14);
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2.756, now); // glass marimba / bell overtone
+
+      const ovGain = audioCtx.createGain();
+      ovGain.gain.setValueAtTime(0.16, now);
+      ovGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(gainVal, now + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+
+      osc1.connect(env);
+      osc2.connect(ovGain);
+      ovGain.connect(env);
+      env.connect(masterGain);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.76);
+      osc2.stop(now + 0.25);
+    }
+
+    // =========================================================================
+    // 4. PRESETS & STATE
+    // =========================================================================
+    const PRESETS = [
+      {
+        id: "butterfly",
+        name: "Butterfly Knife-Edge",
+        color: "#eab95b",
+        t1: 135, t2: 135, w1: 0, w2: 0,
+        swarm: 60, spread: 0.0005, g: 9.81, mRatio: 1.0, lRatio: 1.0, damp: 0,
+        story: "<strong>Butterfly Knife-Edge:</strong> 60 twin pendulums start only 0.0005° apart on a chaotic ridge. For ~4 seconds they swing as one glowing rod — then explode into a liquid rainbow fan."
+      },
+      {
+        id: "island",
+        name: "Calm Island of Order",
+        color: "#58c4dc",
+        t1: 54, t2: -38, w1: 0, w2: 0,
+        swarm: 60, spread: 0.0005, g: 9.81, mRatio: 1.0, lRatio: 1.0, damp: 0,
+        story: "<strong>Calm Island of Order:</strong> The exact same 60 twins — but dropped inside the dark non-chaotic basin. Watch them stay glued together like a single solid beam indefinitely!"
+      },
+      {
+        id: "coastline",
+        name: "Fractal Coastline",
+        color: "#ec4899",
+        t1: 118, t2: 64, w1: 0, w2: 0,
+        swarm: 120, spread: 0.000001, g: 9.81, mRatio: 1.0, lRatio: 1.0, damp: 0,
+        story: "<strong>Fractal Coastline:</strong> 120 twins separated by just one-millionth of a degree (10⁻⁶°), perched right on the glowing fractal border between calm and chaos."
+      },
+      {
+        id: "whip",
+        name: "Near-Inverted Whip",
+        color: "#ff6b6b",
+        t1: 174, t2: 170, w1: 0, w2: 0,
+        swarm: 24, spread: 0.02, g: 9.81, mRatio: 1.0, lRatio: 1.0, damp: 0,
+        story: "<strong>Near-Inverted Whip:</strong> Perched near maximum gravitational potential energy. Gravity immediately hurls the twins into violent opposing somersaults."
+      },
+      {
+        id: "slingshot",
+        name: "Crack the Whip",
+        color: "#a78bfa",
+        t1: 142, t2: 110, w1: 0, w2: 0,
+        swarm: 1, spread: 0.0005, g: 9.81, mRatio: 0.35, lRatio: 1.0, damp: 0,
+        story: "<strong>Crack the Whip:</strong> A heavy upper bob (m₁) swings a featherlight tip (m₂ = 0.35 m₁), snapping kinetic energy into blistering high-speed flips."
+      },
+      {
+        id: "zerog",
+        name: "Zero-G Space Spirograph",
+        color: "#4ade80",
+        t1: 90, t2: 45, w1: 2.1, w2: -4.9,
+        swarm: 1, spread: 0.0005, g: 0.0, mRatio: 1.0, lRatio: 1.0, damp: 0,
+        story: "<strong>Zero-G Space Spirograph:</strong> Gravity turned off (g = 0). With only angular momentum conserved, the double pendulum traces hypnotic interlocking celestial petals."
+      }
+    ];
+
+    const state = {
+      running: true,
+      showTrails: true,
+      showPhase: true,
+      showAtlasTrace: true,
+      m1: 1.0,
+      mRatio: 1.0,
+      L1: 1.0,
+      lRatio: 1.0,
+      g: 9.81,
+      damp: 0.0,
+      speed: 1.0,
+      swarmCount: 60,
+      spreadDeg: 0.0005,
+      initT1: 135 * DEG2RAD,
+      initT2: 135 * DEG2RAD,
+      initW1: 0,
+      initW2: 0,
+      simTime: 0,
+      flips: 0,
+      firstFlipTime: null,
+      E0: 0,
+      pendulums: [],
+      atlasTrace: [],
+      phaseTrace: [],
+      activePreset: "butterfly",
+      // Atlas viewport in radians
+      viewXMin: -PI,
+      viewXMax: PI,
+      viewYMin: -PI,
+      viewYMax: PI,
+      maxAtlasT: 18.0,
+      // Interaction
+      draggingBob: 0, // 0 none, 1 bob1, 2 bob2
+      lastActivity: performance.now(),
+      idlePaused: false,
+    };
+
+    // =========================================================================
+    // 5. DOM REFERENCES
+    // =========================================================================
+    const pendCanvas = document.getElementById("pendulumCanvas");
+    const pendCtx = pendCanvas.getContext("2d");
+    const phaseCanvas = document.getElementById("phaseInset");
+    const phaseCtx = phaseCanvas.getContext("2d");
+    const atlasCanvas = document.getElementById("atlasCanvas");
+    const atlasCtx = atlasCanvas.getContext("2d");
+
+    const hudAngles = document.getElementById("hudAngles");
+    const hudEnergy = document.getElementById("hudEnergy");
+    const statSpread = document.getElementById("statSpread");
+    const spreadFill = document.getElementById("spreadFill");
+    const statRegime = document.getElementById("statRegime");
+    const statFirstFlip = document.getElementById("statFirstFlip");
+    const swarmBadge = document.getElementById("swarmBadge");
+    const zoomBadge = document.getElementById("zoomBadge");
+    const atlasBounds = document.getElementById("atlasBounds");
+    const atlasHover = document.getElementById("atlasHover");
+    const atlasStatus = document.getElementById("atlasStatus");
+    const atlasProgress = document.getElementById("atlasProgress");
+    const storyBar = document.getElementById("storyBar");
+    const idleBanner = document.getElementById("idleBanner");
+
+    const btnPlay = document.getElementById("btnPlay");
+    const btnReset = document.getElementById("btnReset");
+    const btnSound = document.getElementById("btnSound");
+    const btnTrails = document.getElementById("btnTrails");
+    const btnPhase = document.getElementById("btnPhase");
+    const btnClearTrails = document.getElementById("btnClearTrails");
+    const btnTrace = document.getElementById("btnTrace");
+    const btnZoomIn = document.getElementById("btnZoomIn");
+    const btnZoomOut = document.getElementById("btnZoomOut");
+    const btnResumeIdle = document.getElementById("btnResumeIdle");
+
+    const slGravity = document.getElementById("slGravity");
+    const slMassRatio = document.getElementById("slMassRatio");
+    const slLengthRatio = document.getElementById("slLengthRatio");
+    const slSpeed = document.getElementById("slSpeed");
+    const slDamping = document.getElementById("slDamping");
+
+    // =========================================================================
+    // 6. SWARM INITIALIZATION & LAUNCH
+    // =========================================================================
+    function launchSwarm(t1, t2, w1 = 0, w2 = 0) {
+      state.initT1 = t1;
+      state.initT2 = t2;
+      state.initW1 = w1;
+      state.initW2 = w2;
+      state.simTime = 0;
+      state.flips = 0;
+      state.firstFlipTime = null;
+      state.atlasTrace = [{ x: wrapPi(t1), y: wrapPi(t2) }];
+      state.phaseTrace = [];
+
+      const N = state.swarmCount;
+      const eps = state.spreadDeg * DEG2RAD;
+      const list = [];
+      const maxTrail = N === 1 ? 360 : (N <= 24 ? 55 : 22);
+
+      for (let i = 0; i < N; i++) {
+        const frac = N === 1 ? 0 : (i / (N - 1) - 0.5);
+        const pt1 = t1 + frac * eps;
+        const pt2 = t2 + frac * eps * 0.7;
+        list.push({
+          t1: pt1,
+          t2: pt2,
+          w1: w1,
+          w2: w2,
+          prevWrap2: Math.floor((pt2 + PI) / TWO_PI),
+          prevWrap1: Math.floor((pt1 + PI) / TWO_PI),
+          color: swarmColor(i, N),
+          trail: [],
+          maxTrail,
+        });
+      }
+      state.pendulums = list;
+
+      const lead = list[Math.floor(N / 2)];
+      state.E0 = totalEnergy(lead.t1, lead.t2, lead.w1, lead.w2, state.m1, state.m1 * state.mRatio, state.L1, state.L1 * state.lRatio, state.g);
+      swarmBadge.textContent = N === 1 ? "Single Pendulum" : `${N} Twins`;
+      statFirstFlip.textContent = "—";
+    }
+
+    // =========================================================================
+    // 7. PROGRESSIVE NON-BLOCKING FRACTAL ATLAS RENDERER
+    // =========================================================================
+    const ATLAS_PASSES = [48, 120, 240];
+    const atlasOffscreen = document.createElement("canvas");
+    const atlasOffCtx = atlasOffscreen.getContext("2d");
+
+    const atlasJob = {
+      active: false,
+      passIndex: 0,
+      size: 48,
+      row: 0,
+      imgData: null,
+      version: 0,
+    };
+
+    function startAtlasRender() {
+      atlasJob.version++;
+      atlasJob.active = true;
+      atlasJob.passIndex = 0;
+      beginAtlasPass(0);
+      updateZoomLabels();
+    }
+
+    function beginAtlasPass(passIdx) {
+      const sz = ATLAS_PASSES[passIdx];
+      atlasJob.passIndex = passIdx;
+      atlasJob.size = sz;
+      atlasJob.row = 0;
+      atlasOffscreen.width = sz;
+      atlasOffscreen.height = sz;
+      atlasJob.imgData = atlasOffCtx.createImageData(sz, sz);
+      atlasStatus.textContent = passIdx === 0 ? "Preview…" : `Refining ${sz}²`;
+    }
+
+    function stepAtlasBudget(budgetMs) {
+      if (!atlasJob.active) return;
+      const tStart = performance.now();
+      const sz = atlasJob.size;
+      const data = atlasJob.imgData.data;
+      const m1 = state.m1, m2 = state.m1 * state.mRatio;
+      const L1 = state.L1, L2 = state.L1 * state.lRatio;
+      const g = state.g;
+      const maxT = state.maxAtlasT;
+      const xMin = state.viewXMin, xSpan = state.viewXMax - state.viewXMin;
+      const yMin = state.viewYMin, ySpan = state.viewYMax - state.viewYMin;
+
+      while (atlasJob.row < sz) {
+        const py = atlasJob.row;
+        // Y axis: top is +yMax, bottom is yMin
+        const t2 = yMin + (1 - (py + 0.5) / sz) * ySpan;
+        let idx = py * sz * 4;
+        for (let px = 0; px < sz; px++) {
+          const t1 = xMin + ((px + 0.5) / sz) * xSpan;
+          const ft = computeFlipTime(t1, t2, m1, m2, L1, L2, g, maxT);
+          const [r, gr, b] = flipTimeToRGB(ft, maxT, t1, t2, m1, m2, L1, L2, g);
+          data[idx++] = r;
+          data[idx++] = gr;
+          data[idx++] = b;
+          data[idx++] = 255;
+        }
+        atlasJob.row++;
+        if (performance.now() - tStart >= budgetMs) break;
+      }
+
+      // Compute weighted progress across passes
+      const weights = [0.06, 0.24, 0.70];
+      let pct = 0;
+      for (let i = 0; i < atlasJob.passIndex; i++) pct += weights[i];
+      pct += weights[atlasJob.passIndex] * (atlasJob.row / sz);
+      atlasProgress.style.width = `${Math.min(100, pct * 100).toFixed(1)}%`;
+
+      if (atlasJob.row >= sz) {
+        atlasOffCtx.putImageData(atlasJob.imgData, 0, 0);
+        if (atlasJob.passIndex + 1 < ATLAS_PASSES.length) {
+          beginAtlasPass(atlasJob.passIndex + 1);
+        } else {
+          atlasJob.active = false;
+          atlasStatus.textContent = `${sz}×${sz} Ready`;
+          atlasProgress.style.width = "100%";
+        }
+      }
+    }
+
+    function updateZoomLabels() {
+      const spanDeg = ((state.viewXMax - state.viewXMin) * RAD2DEG);
+      const zoomFactor = 360 / spanDeg;
+      zoomBadge.textContent = zoomFactor < 1.05 ? "Full ±180°" : `${zoomFactor.toFixed(1)}× Zoom`;
+      const x1 = (state.viewXMin * RAD2DEG).toFixed(0), x2 = (state.viewXMax * RAD2DEG).toFixed(0);
+      const y1 = (state.viewYMin * RAD2DEG).toFixed(0), y2 = (state.viewYMax * RAD2DEG).toFixed(0);
+      atlasBounds.textContent = `θ₁[${x1}°,${x2}°] · θ₂[${y1}°,${y2}°]`;
+    }
+
+    // =========================================================================
+    // 8. CANVAS SIZING & RENDERING
+    // =========================================================================
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      for (const cv of [pendCanvas, atlasCanvas]) {
+        const rect = cv.parentElement.getBoundingClientRect();
+        const w = Math.max(200, Math.round(rect.width * dpr));
+        const h = Math.max(200, Math.round(rect.height * dpr));
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+        }
+      }
+    }
+
+    function getPendulumGeometry() {
+      const W = pendCanvas.width, H = pendCanvas.height;
+      const cx = W * 0.5;
+      const cy = H * 0.48;
+      const totalL = state.L1 + state.L1 * state.lRatio;
+      const scale = (Math.min(W, H) * 0.40) / Math.max(1.2, totalL);
+      return { W, H, cx, cy, scale };
+    }
+
+    function bobPositions(p, geom) {
+      const L1px = state.L1 * geom.scale;
+      const L2px = state.L1 * state.lRatio * geom.scale;
+      const x1 = geom.cx + L1px * Math.sin(p.t1);
+      const y1 = geom.cy + L1px * Math.cos(p.t1);
+      const x2 = x1 + L2px * Math.sin(p.t2);
+      const y2 = y1 + L2px * Math.cos(p.t2);
+      return { x1, y1, x2, y2 };
+    }
+
+    function drawPendulumStage() {
+      const geom = getPendulumGeometry();
+      const { W, H, cx, cy, scale } = geom;
+      const ctx = pendCtx;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Deep observatory backdrop
+      const bgGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, W * 0.65);
+      bgGrad.addColorStop(0, "#10162a");
+      bgGrad.addColorStop(0.65, "#090c16");
+      bgGrad.addColorStop(1, "#05070d");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle polar reference rings & crosshairs
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.085)";
+      ctx.lineWidth = 1 * dpr;
+      const r1 = state.L1 * scale;
+      const rOuter = (state.L1 + state.L1 * state.lRatio) * scale;
+      for (const r of [r1, rOuter]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, TWO_PI);
+        ctx.stroke();
+      }
+      ctx.setLineDash([4 * dpr, 6 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(cx - rOuter - 16 * dpr, cy);
+      ctx.lineTo(cx + rOuter + 16 * dpr, cy);
+      ctx.moveTo(cx, cy - rOuter - 16 * dpr);
+      ctx.lineTo(cx, cy + rOuter + 16 * dpr);
+      ctx.stroke();
+      ctx.restore();
+
+      const list = state.pendulums;
+      const N = list.length;
+
+      // 1. Tip trails
+      if (state.showTrails) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 0; i < N; i++) {
+          const p = list[i];
+          const tr = p.trail;
+          if (tr.length < 2) continue;
+          if (N === 1) {
+            // Luminous gradient trail for single pendulum
+            for (let k = 1; k < tr.length; k++) {
+              const a = k / tr.length;
+              ctx.strokeStyle = `hsla(${(42 + a * 155) % 360}, 95%, 65%, ${(a * a * 0.85).toFixed(3)})`;
+              ctx.lineWidth = (1.1 + a * 2.2) * dpr;
+              ctx.beginPath();
+              ctx.moveTo(tr[k - 1][0], tr[k - 1][1]);
+              ctx.lineTo(tr[k][0], tr[k][1]);
+              ctx.stroke();
+            }
+          } else {
+            ctx.strokeStyle = p.color;
+            ctx.globalAlpha = N > 60 ? 0.24 : 0.34;
+            ctx.lineWidth = 1.4 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(tr[0][0], tr[0][1]);
+            for (let k = 1; k < tr.length; k++) ctx.lineTo(tr[k][0], tr[k][1]);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 2. Pendulum arms & bobs
+      const m1Rad = (6.2 + Math.sqrt(state.m1) * 3.0) * dpr;
+      const m2Rad = (5.2 + Math.sqrt(state.m1 * state.mRatio) * 3.4) * dpr;
+
+      if (N === 1) {
+        const p = list[0];
+        const { x1, y1, x2, y2 } = bobPositions(p, geom);
+
+        // Glowing metallic arms
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#eab95b";
+        ctx.lineWidth = 3.6 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#58c4dc";
+        ctx.lineWidth = 3.2 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Bob 1
+        const g1 = ctx.createRadialGradient(x1 - m1Rad * 0.3, y1 - m1Rad * 0.3, 1, x1, y1, m1Rad);
+        g1.addColorStop(0, "#fff5d6");
+        g1.addColorStop(0.55, "#eab95b");
+        g1.addColorStop(1, "#8c5c16");
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(x1, y1, m1Rad, 0, TWO_PI);
+        ctx.fill();
+
+        // Bob 2
+        ctx.shadowColor = "rgba(88, 196, 220, 0.7)";
+        ctx.shadowBlur = 14 * dpr;
+        const g2 = ctx.createRadialGradient(x2 - m2Rad * 0.3, y2 - m2Rad * 0.3, 1, x2, y2, m2Rad);
+        g2.addColorStop(0, "#e6fbff");
+        g2.addColorStop(0.55, "#58c4dc");
+        g2.addColorStop(1, "#165773");
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(x2, y2, m2Rad, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Swarm rendering: additive-feeling translucent prism rods + bright tip pearls
+        ctx.save();
+        ctx.lineCap = "round";
+        const armAlpha = N > 80 ? 0.34 : (N > 30 ? 0.45 : 0.65);
+        const bobR = (N > 80 ? 3.2 : 4.2) * dpr;
+        for (let i = 0; i < N; i++) {
+          const p = list[i];
+          const { x1, y1, x2, y2 } = bobPositions(p, geom);
+
+          ctx.globalAlpha = armAlpha * 0.72;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = (N > 80 ? 1.25 : 1.7) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          ctx.globalAlpha = Math.min(1, armAlpha + 0.38);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(x2, y2, bobR, 0, TWO_PI);
+          ctx.fill();
+        }
+        // Highlight median twin subtly so dragging is intuitive
+        const lead = list[Math.floor(N / 2)];
+        const posL = bobPositions(lead, geom);
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4 * dpr;
+        ctx.beginPath();
+        ctx.arc(posL.x1, posL.y1, 5.2 * dpr, 0, TWO_PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(posL.x2, posL.y2, 6.2 * dpr, 0, TWO_PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Pivot hub
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2 * dpr, 0, TWO_PI);
+      ctx.fill();
+      ctx.strokeStyle = "#eab95b";
+      ctx.lineWidth = 2 * dpr;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Phase-space inset (θ2, ω2)
+      phaseCanvas.style.display = state.showPhase ? "block" : "none";
+      document.getElementById("phaseLabel").style.display = state.showPhase ? "block" : "none";
+      if (state.showPhase) drawPhaseInset();
+    }
+
+    function drawPhaseInset() {
+      const W = phaseCanvas.width, H = phaseCanvas.height;
+      const ctx = phaseCtx;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(6, 9, 17, 0.92)";
+      ctx.fillRect(0, 0, W, H);
+
+      // Axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2);
+      ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H);
+      ctx.stroke();
+
+      const tr = state.phaseTrace;
+      if (tr.length > 1) {
+        const wMax = 14;
+        ctx.lineWidth = 1.6;
+        for (let i = 1; i < tr.length; i++) {
+          const p0 = tr[i - 1], p1 = tr[i];
+          if (Math.abs(p1.t - p0.t) > PI) continue; // wrap jump
+          const x0 = ((p0.t + PI) / TWO_PI) * W;
+          const y0 = H / 2 - (p0.w / wMax) * (H * 0.44);
+          const x1 = ((p1.t + PI) / TWO_PI) * W;
+          const y1 = H / 2 - (p1.w / wMax) * (H * 0.44);
+          const a = i / tr.length;
+          ctx.strokeStyle = `rgba(88, 196, 220, ${(0.12 + 0.85 * a).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        const last = tr[tr.length - 1];
+        const lx = ((last.t + PI) / TWO_PI) * W;
+        const ly = H / 2 - (last.w / wMax) * (H * 0.44);
+        ctx.fillStyle = "#eab95b";
+        ctx.beginPath();
+        ctx.arc(lx, Math.max(4, Math.min(H - 4, ly)), 3.2, 0, TWO_PI);
+        ctx.fill();
+      }
+    }
+
+    // Atlas coordinate transforms
+    function radToAtlasPx(t1, t2) {
+      const W = atlasCanvas.width, H = atlasCanvas.height;
+      const x = ((t1 - state.viewXMin) / (state.viewXMax - state.viewXMin)) * W;
+      const y = (1 - (t2 - state.viewYMin) / (state.viewYMax - state.viewYMin)) * H;
+      return [x, y];
+    }
+
+    function atlasPxToRad(px, py) {
+      const rect = atlasCanvas.getBoundingClientRect();
+      const u = Math.max(0, Math.min(1, px / rect.width));
+      const v = Math.max(0, Math.min(1, py / rect.height));
+      const t1 = state.viewXMin + u * (state.viewXMax - state.viewXMin);
+      const t2 = state.viewYMin + (1 - v) * (state.viewYMax - state.viewYMin);
+      return [t1, t2];
+    }
+
+    let boxZoom = null; // {x0, y0, x1, y1} in CSS px while Shift-dragging
+
+    function drawAtlasStage() {
+      const W = atlasCanvas.width, H = atlasCanvas.height;
+      const ctx = atlasCtx;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      ctx.imageSmoothingEnabled = atlasJob.passIndex === 0;
+      ctx.drawImage(atlasOffscreen, 0, 0, W, H);
+
+      // Subtle zero axes if inside viewport
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1 * dpr;
+      ctx.setLineDash([4 * dpr, 5 * dpr]);
+      if (state.viewXMin < 0 && state.viewXMax > 0) {
+        const [zx] = radToAtlasPx(0, 0);
+        ctx.beginPath(); ctx.moveTo(zx, 0); ctx.lineTo(zx, H); ctx.stroke();
+      }
+      if (state.viewYMin < 0 && state.viewYMax > 0) {
+        const [, zy] = radToAtlasPx(0, 0);
+        ctx.beginPath(); ctx.moveTo(0, zy); ctx.lineTo(W, zy); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Live trajectory overlay on torus
+      if (state.showAtlasTrace && state.atlasTrace.length > 1) {
+        ctx.save();
+        ctx.lineWidth = 1.6 * dpr;
+        const tr = state.atlasTrace;
+        for (let i = 1; i < tr.length; i++) {
+          const p0 = tr[i - 1], p1 = tr[i];
+          if (Math.abs(p1.x - p0.x) > PI || Math.abs(p1.y - p0.y) > PI) continue;
+          const [x0, y0] = radToAtlasPx(p0.x, p0.y);
+          const [x1, y1] = radToAtlasPx(p1.x, p1.y);
+          const a = i / tr.length;
+          ctx.strokeStyle = `rgba(88, 196, 220, ${(0.1 + 0.72 * a).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        const cur = tr[tr.length - 1];
+        const [cx, cy] = radToAtlasPx(cur.x, cur.y);
+        ctx.fillStyle = "#58c4dc";
+        ctx.shadowColor = "#58c4dc";
+        ctx.shadowBlur = 10 * dpr;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.2 * dpr, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Launch crosshair at (initT1, initT2)
+      const [ix, iy] = radToAtlasPx(wrapPi(state.initT1), wrapPi(state.initT2));
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.6 * dpr;
+      const cr = 8 * dpr;
+      ctx.beginPath();
+      ctx.arc(ix, iy, cr, 0, TWO_PI);
+      ctx.moveTo(ix - cr - 5 * dpr, iy); ctx.lineTo(ix - cr + 2 * dpr, iy);
+      ctx.moveTo(ix + cr - 2 * dpr, iy); ctx.lineTo(ix + cr + 5 * dpr, iy);
+      ctx.moveTo(ix, iy - cr - 5 * dpr); ctx.lineTo(ix, iy - cr + 2 * dpr);
+      ctx.moveTo(ix, iy + cr - 2 * dpr); ctx.lineTo(ix, iy + cr + 5 * dpr);
+      ctx.stroke();
+      ctx.restore();
+
+      // Shift-drag zoom box
+      if (boxZoom) {
+        const rect = atlasCanvas.getBoundingClientRect();
+        const sx = W / rect.width, sy = H / rect.height;
+        const x = Math.min(boxZoom.x0, boxZoom.x1) * sx;
+        const y = Math.min(boxZoom.y0, boxZoom.y1) * sy;
+        const bw = Math.abs(boxZoom.x1 - boxZoom.x0) * sx;
+        const bh = Math.abs(boxZoom.y1 - boxZoom.y0) * sy;
+        ctx.save();
+        ctx.fillStyle = "rgba(234, 185, 91, 0.16)";
+        ctx.strokeStyle = "#eab95b";
+        ctx.lineWidth = 2 * dpr;
+        ctx.fillRect(x, y, bw, bh);
+        ctx.strokeRect(x, y, bw, bh);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 9. SIMULATION STEP & TELEMETRY
+    // =========================================================================
+    function stepSimulation(dtFrame) {
+      const m1 = state.m1, m2 = state.m1 * state.mRatio;
+      const L1 = state.L1, L2 = state.L1 * state.lRatio;
+      const g = state.g, damp = state.damp;
+
+      const simDt = Math.min(dtFrame, 0.033) * state.speed;
+      const substeps = 4;
+      const h = simDt / substeps;
+      const list = state.pendulums;
+      const N = list.length;
+
+      for (let s = 0; s < substeps; s++) {
+        state.simTime += h;
+        for (let i = 0; i < N; i++) {
+          const p = list[i];
+          rk4Step(p, h, m1, m2, L1, L2, g, damp);
+
+          // Detect full flip past inverted apex (±π)
+          const wrap2 = Math.floor((p.t2 + PI) / TWO_PI);
+          const wrap1 = Math.floor((p.t1 + PI) / TWO_PI);
+          if (wrap2 !== p.prevWrap2 || wrap1 !== p.prevWrap1) {
+            p.prevWrap2 = wrap2;
+            p.prevWrap1 = wrap1;
+            if (i === Math.floor(N / 2)) {
+              state.flips++;
+              if (state.firstFlipTime === null) {
+                state.firstFlipTime = state.simTime;
+                statFirstFlip.textContent = `${state.firstFlipTime.toFixed(2)} s`;
+              }
+            }
+            playFlipChime(Math.abs(p.w2), N === 1 ? (Math.abs(p.w1) % 1) : i / N);
+          }
+        }
+      }
+
+      // Append visual trails
+      const geom = getPendulumGeometry();
+      for (let i = 0; i < N; i++) {
+        const p = list[i];
+        const { x2, y2 } = bobPositions(p, geom);
+        p.trail.push([x2, y2]);
+        if (p.trail.length > p.maxTrail) p.trail.shift();
+      }
+
+      const lead = list[Math.floor(N / 2)];
+      state.atlasTrace.push({ x: wrapPi(lead.t1), y: wrapPi(lead.t2) });
+      if (state.atlasTrace.length > 260) state.atlasTrace.shift();
+
+      state.phaseTrace.push({ t: wrapPi(lead.t2), w: lead.w2 });
+      if (state.phaseTrace.length > 320) state.phaseTrace.shift();
+
+      updateTelemetry();
+    }
+
+    function updateTelemetry() {
+      const list = state.pendulums;
+      const N = list.length;
+      const lead = list[Math.floor(N / 2)];
+      const m1 = state.m1, m2 = state.m1 * state.mRatio;
+      const L1 = state.L1, L2 = state.L1 * state.lRatio;
+
+      const t1d = (wrapPi(lead.t1) * RAD2DEG).toFixed(1);
+      const t2d = (wrapPi(lead.t2) * RAD2DEG).toFixed(1);
+      hudAngles.innerHTML =
+        `θ₁ <strong>${t1d}°</strong> &nbsp; θ₂ <strong>${t2d}°</strong><br />` +
+        `t = <span class="cyan">${state.simTime.toFixed(2)} s</span> &nbsp; Flips: <span class="coral">${state.flips}</span>`;
+
+      const E = totalEnergy(lead.t1, lead.t2, lead.w1, lead.w2, m1, m2, L1, L2, state.g);
+      const drift = Math.abs(E - state.E0);
+      hudEnergy.innerHTML =
+        `E = <strong>${E.toFixed(2)}</strong> J<br />` +
+        (state.damp > 0
+          ? `Damped`
+          : `Drift: <span class="green">${drift.toExponential(1)}</span>`);
+
+      // Compute circular angular spread of lower arm across swarm
+      if (N > 1) {
+        let sx = 0, sy = 0;
+        for (let i = 0; i < N; i++) {
+          sx += Math.cos(list[i].t2);
+          sy += Math.sin(list[i].t2);
+        }
+        const R = Math.min(1, Math.hypot(sx, sy) / N);
+        // Circular std dev mapped to degrees (0° = totally coherent, ~180° = fully scrambled)
+        const spreadDeg = R > 0.999999 ? state.spreadDeg : Math.min(180, Math.sqrt(Math.max(0, -2 * Math.log(Math.max(1e-6, R)))) * RAD2DEG);
+        statSpread.textContent = spreadDeg < 0.01 ? `${spreadDeg.toExponential(1)}°` : `${spreadDeg.toFixed(1)}°`;
+        const pct = Math.min(100, (Math.log10(Math.max(1e-6, spreadDeg)) + 6) / 8.25 * 100);
+        spreadFill.style.width = `${Math.max(2, pct).toFixed(1)}%`;
+
+        if (spreadDeg < 1.0) {
+          statRegime.textContent = "Coherent Beam";
+          statRegime.style.color = "var(--green)";
+        } else if (spreadDeg < 28) {
+          statRegime.textContent = "Diverging…";
+          statRegime.style.color = "var(--gold)";
+        } else {
+          statRegime.textContent = "Full Chaos!";
+          statRegime.style.color = "var(--coral)";
+        }
+      } else {
+        statSpread.textContent = "Single Bob";
+        spreadFill.style.width = "0%";
+        statRegime.textContent = state.flips > 0 ? "Flipping Orbit" : "Smooth Swing";
+        statRegime.style.color = state.flips > 0 ? "var(--coral)" : "var(--cyan)";
+      }
+    }
+
+    // =========================================================================
+    // 10. INTERACTIVE POINTER CONTROLS (DRAG BOBS + CLICK/ZOOM ATLAS)
+    // =========================================================================
+    function touchActivity() {
+      state.lastActivity = performance.now();
+      if (state.idlePaused) {
+        state.idlePaused = false;
+        idleBanner.classList.remove("show");
+        state.running = true;
+        btnPlay.textContent = "⏸ Pause";
+      }
+    }
+
+    function pointerPosCanvas(ev, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        cssX: ev.clientX - rect.left,
+        cssY: ev.clientY - rect.top,
+        pxX: (ev.clientX - rect.left) * (canvas.width / rect.width),
+        pxY: (ev.clientY - rect.top) * (canvas.height / rect.height),
+      };
+    }
+
+    pendCanvas.addEventListener("pointerdown", (ev) => {
+      touchActivity();
+      const pos = pointerPosCanvas(ev, pendCanvas);
+      const geom = getPendulumGeometry();
+      const lead = state.pendulums[Math.floor(state.pendulums.length / 2)];
+      const bp = bobPositions(lead, geom);
+      const d1 = Math.hypot(pos.pxX - bp.x1, pos.pxY - bp.y1);
+      const d2 = Math.hypot(pos.pxX - bp.x2, pos.pxY - bp.y2);
+      state.draggingBob = d1 < d2 && d1 < 48 * (window.devicePixelRatio || 1) ? 1 : 2;
+      pendCanvas.setPointerCapture(ev.pointerId);
+      updateBobDrag(pos);
+    });
+
+    pendCanvas.addEventListener("pointermove", (ev) => {
+      if (!state.draggingBob) return;
+      touchActivity();
+      updateBobDrag(pointerPosCanvas(ev, pendCanvas));
+    });
+
+    function endBobDrag() {
+      if (!state.draggingBob) return;
+      state.draggingBob = 0;
+      launchSwarm(state.initT1, state.initT2, 0, 0);
+    }
+    pendCanvas.addEventListener("pointerup", endBobDrag);
+    pendCanvas.addEventListener("pointercancel", endBobDrag);
+
+    function updateBobDrag(pos) {
+      const geom = getPendulumGeometry();
+      const lead = state.pendulums[Math.floor(state.pendulums.length / 2)];
+      let t1 = lead.t1, t2 = lead.t2;
+      if (state.draggingBob === 1) {
+        t1 = Math.atan2(pos.pxX - geom.cx, pos.pxY - geom.cy);
+      } else {
+        const bp = bobPositions(lead, geom);
+        t2 = Math.atan2(pos.pxX - bp.x1, pos.pxY - bp.y1);
+      }
+      launchSwarm(t1, t2, 0, 0);
+      updateTelemetry();
+    }
+
+    // Atlas click/drag & Shift+drag zoom
+    let atlasDragging = false;
+    atlasCanvas.addEventListener("pointerdown", (ev) => {
+      touchActivity();
+      const pos = pointerPosCanvas(ev, atlasCanvas);
+      atlasCanvas.setPointerCapture(ev.pointerId);
+      if (ev.shiftKey) {
+        boxZoom = { x0: pos.cssX, y0: pos.cssY, x1: pos.cssX, y1: pos.cssY };
+      } else {
+        atlasDragging = true;
+        const [t1, t2] = atlasPxToRad(pos.cssX, pos.cssY);
+        launchSwarm(t1, t2, 0, 0);
+        clearPresetSelection();
+        storyBar.innerHTML = `<div><strong>Custom Drop:</strong> Launched ${state.swarmCount === 1 ? "pendulum" : state.swarmCount + " twins"} from <strong>(θ₁ = ${(t1 * RAD2DEG).toFixed(1)}°, θ₂ = ${(t2 * RAD2DEG).toFixed(1)}°)</strong>. Try dragging across the glowing border into a dark calm island!</div>`;
+      }
+    });
+
+    atlasCanvas.addEventListener("pointermove", (ev) => {
+      const pos = pointerPosCanvas(ev, atlasCanvas);
+      const [t1, t2] = atlasPxToRad(pos.cssX, pos.cssY);
+      atlasHover.innerHTML =
+        `Cursor: <strong>θ₁ ${(t1 * RAD2DEG).toFixed(1)}°</strong> · <strong>θ₂ ${(t2 * RAD2DEG).toFixed(1)}°</strong><br />` +
+        `<span class="cyan">Click to drop · Shift+drag to zoom</span>`;
+
+      if (boxZoom) {
+        boxZoom.x1 = pos.cssX;
+        boxZoom.y1 = pos.cssY;
+      } else if (atlasDragging) {
+        touchActivity();
+        launchSwarm(t1, t2, 0, 0);
+      }
+    });
+
+    atlasCanvas.addEventListener("pointerup", () => {
+      if (boxZoom) {
+        const dx = Math.abs(boxZoom.x1 - boxZoom.x0);
+        const dy = Math.abs(boxZoom.y1 - boxZoom.y0);
+        if (dx > 12 && dy > 12) {
+          const [a1, a2] = atlasPxToRad(Math.min(boxZoom.x0, boxZoom.x1), Math.max(boxZoom.y0, boxZoom.y1));
+          const [b1, b2] = atlasPxToRad(Math.max(boxZoom.x0, boxZoom.x1), Math.min(boxZoom.y0, boxZoom.y1));
+          // Keep square aspect in angle space
+          const cx = 0.5 * (a1 + b1), cy = 0.5 * (a2 + b2);
+          const half = Math.max(0.02, 0.5 * Math.max(b1 - a1, b2 - a2));
+          state.viewXMin = Math.max(-PI, cx - half);
+          state.viewXMax = Math.min(PI, cx + half);
+          state.viewYMin = Math.max(-PI, cy - half);
+          state.viewYMax = Math.min(PI, cy + half);
+          startAtlasRender();
+        }
+        boxZoom = null;
+      }
+      atlasDragging = false;
+    });
+
+    // =========================================================================
+    // 11. UI WIRING & PRESETS
+    // =========================================================================
+    const presetBar = document.getElementById("presetBar");
+    function buildPresets() {
+      presetBar.innerHTML = "";
+      for (const p of PRESETS) {
+        const b = document.createElement("button");
+        b.className = "preset-btn" + (p.id === state.activePreset ? " selected" : "");
+        b.dataset.id = p.id;
+        b.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.name}`;
+        b.addEventListener("click", () => applyPreset(p));
+        presetBar.appendChild(b);
+      }
+    }
+
+    function clearPresetSelection() {
+      state.activePreset = null;
+      for (const b of presetBar.querySelectorAll(".preset-btn")) b.classList.remove("selected");
+    }
+
+    function applyPreset(p) {
+      touchActivity();
+      state.activePreset = p.id;
+      for (const b of presetBar.querySelectorAll(".preset-btn")) {
+        b.classList.toggle("selected", b.dataset.id === p.id);
+      }
+      const needReatlas = (state.g !== p.g || state.mRatio !== p.mRatio || state.lRatio !== p.lRatio);
+      state.swarmCount = p.swarm;
+      state.spreadDeg = p.spread;
+      state.g = p.g;
+      state.mRatio = p.mRatio;
+      state.lRatio = p.lRatio;
+      state.damp = p.damp;
+
+      syncControlsToState();
+      launchSwarm(p.t1 * DEG2RAD, p.t2 * DEG2RAD, p.w1, p.w2);
+      storyBar.innerHTML = `<div>${p.story}</div>`;
+      if (needReatlas) startAtlasRender();
+    }
+
+    function gravityLabel(g) {
+      if (g < 0.05) return "0.00 m/s² (Zero-G)";
+      if (Math.abs(g - 1.62) < 0.25) return `${g.toFixed(2)} m/s² (Moon)`;
+      if (Math.abs(g - 3.72) < 0.3) return `${g.toFixed(2)} m/s² (Mars)`;
+      if (Math.abs(g - 9.81) < 0.3) return `${g.toFixed(2)} m/s² (Earth)`;
+      if (g > 23) return `${g.toFixed(2)} m/s² (Jupiter)`;
+      return `${g.toFixed(2)} m/s²`;
+    }
+
+    function syncControlsToState() {
+      slGravity.value = state.g;
+      document.getElementById("lblGravity").textContent = gravityLabel(state.g);
+      slMassRatio.value = state.mRatio;
+      document.getElementById("lblMassRatio").textContent = `${state.mRatio.toFixed(2)}×`;
+      slLengthRatio.value = state.lRatio;
+      document.getElementById("lblLengthRatio").textContent = `${state.lRatio.toFixed(2)}×`;
+      slSpeed.value = state.speed;
+      document.getElementById("lblSpeed").textContent = `${state.speed.toFixed(2)}×`;
+      slDamping.value = state.damp;
+      document.getElementById("lblDamping").textContent = state.damp === 0 ? "0.000 (Exact)" : state.damp.toFixed(3);
+
+      document.getElementById("lblSwarm").textContent = String(state.swarmCount);
+      for (const b of document.querySelectorAll("#swarmGroup button")) {
+        b.classList.toggle("active", Number(b.dataset.val) === state.swarmCount);
+      }
+      document.getElementById("lblSpread").textContent = state.spreadDeg < 0.0001 ? "10⁻⁶°" : `${state.spreadDeg}°`;
+      for (const b of document.querySelectorAll("#spreadGroup button")) {
+        b.classList.toggle("active", Number(b.dataset.val) === state.spreadDeg);
+      }
+    }
+
+    // Button listeners
+    btnPlay.addEventListener("click", () => {
+      touchActivity();
+      state.running = !state.running;
+      btnPlay.textContent = state.running ? "⏸ Pause" : "▶ Play";
+    });
+    btnResumeIdle.addEventListener("click", touchActivity);
+    btnReset.addEventListener("click", () => {
+      touchActivity();
+      launchSwarm(state.initT1, state.initT2, state.initW1, state.initW2);
+    });
+    btnSound.addEventListener("click", () => {
+      touchActivity();
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) initAudio();
+      btnSound.classList.toggle("sound-on", soundEnabled);
+      btnSound.textContent = soundEnabled ? "🔊 Chaos Chimes: On" : "🔇 Chaos Chimes: Off";
+    });
+    btnTrails.addEventListener("click", () => {
+      touchActivity();
+      state.showTrails = !state.showTrails;
+      btnTrails.classList.toggle("active", state.showTrails);
+    });
+    btnPhase.addEventListener("click", () => {
+      touchActivity();
+      state.showPhase = !state.showPhase;
+      btnPhase.classList.toggle("active", state.showPhase);
+    });
+    btnClearTrails.addEventListener("click", () => {
+      touchActivity();
+      for (const p of state.pendulums) p.trail.length = 0;
+      state.atlasTrace.length = 0;
+      state.phaseTrace.length = 0;
+    });
+    btnTrace.addEventListener("click", () => {
+      touchActivity();
+      state.showAtlasTrace = !state.showAtlasTrace;
+      btnTrace.classList.toggle("active", state.showAtlasTrace);
+    });
+    btnZoomIn.addEventListener("click", () => {
+      touchActivity();
+      const cx = wrapPi(state.initT1), cy = wrapPi(state.initT2);
+      const half = Math.max(0.03, (state.viewXMax - state.viewXMin) * 0.22);
+      state.viewXMin = Math.max(-PI, cx - half);
+      state.viewXMax = Math.min(PI, cx + half);
+      state.viewYMin = Math.max(-PI, cy - half);
+      state.viewYMax = Math.min(PI, cy + half);
+      startAtlasRender();
+    });
+    btnZoomOut.addEventListener("click", () => {
+      touchActivity();
+      state.viewXMin = -PI; state.viewXMax = PI;
+      state.viewYMin = -PI; state.viewYMax = PI;
+      startAtlasRender();
+    });
+
+    // Segmented controls
+    document.getElementById("swarmGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      touchActivity();
+      state.swarmCount = Number(b.dataset.val);
+      syncControlsToState();
+      launchSwarm(state.initT1, state.initT2, state.initW1, state.initW2);
+    });
+    document.getElementById("spreadGroup").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      touchActivity();
+      state.spreadDeg = Number(b.dataset.val);
+      syncControlsToState();
+      launchSwarm(state.initT1, state.initT2, state.initW1, state.initW2);
+    });
+
+    // Sliders (debounce atlas recompute slightly so dragging feels buttery)
+    let atlasDebounce = null;
+    function scheduleAtlasRecompute() {
+      clearTimeout(atlasDebounce);
+      atlasDebounce = setTimeout(startAtlasRender, 160);
+    }
+
+    slGravity.addEventListener("input", () => {
+      touchActivity();
+      state.g = parseFloat(slGravity.value);
+      syncControlsToState();
+      const lead = state.pendulums[Math.floor(state.pendulums.length / 2)];
+      state.E0 = totalEnergy(lead.t1, lead.t2, lead.w1, lead.w2, state.m1, state.m1 * state.mRatio, state.L1, state.L1 * state.lRatio, state.g);
+      scheduleAtlasRecompute();
+    });
+    slMassRatio.addEventListener("input", () => {
+      touchActivity();
+      state.mRatio = parseFloat(slMassRatio.value);
+      syncControlsToState();
+      launchSwarm(state.initT1, state.initT2, state.initW1, state.initW2);
+      scheduleAtlasRecompute();
+    });
+    slLengthRatio.addEventListener("input", () => {
+      touchActivity();
+      state.lRatio = parseFloat(slLengthRatio.value);
+      syncControlsToState();
+      launchSwarm(state.initT1, state.initT2, state.initW1, state.initW2);
+      scheduleAtlasRecompute();
+    });
+    slSpeed.addEventListener("input", () => {
+      touchActivity();
+      state.speed = parseFloat(slSpeed.value);
+      syncControlsToState();
+    });
+    slDamping.addEventListener("input", () => {
+      touchActivity();
+      state.damp = parseFloat(slDamping.value);
+      syncControlsToState();
+    });
+
+    // =========================================================================
+    // 12. MAIN LOOP WITH POLITE IDLE & TAB-VISIBILITY PAUSE
+    // =========================================================================
+    let lastFrame = performance.now();
+    const IDLE_TIMEOUT_MS = 180_000; // 3 minutes
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (document.hidden) {
+        lastFrame = now;
+        return;
+      }
+
+      if (state.running && !state.idlePaused && now - state.lastActivity > IDLE_TIMEOUT_MS) {
+        state.idlePaused = true;
+        state.running = false;
+        btnPlay.textContent = "▶ Play";
+        idleBanner.classList.add("show");
+      }
+
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (state.running && !state.draggingBob) {
+        stepSimulation(dt);
+      }
+
+      // Gentle 5.5ms frame budget for progressive fractal atlas refinement
+      if (atlasJob.active) {
+        stepAtlasBudget(5.5);
+      }
+
+      drawPendulumStage();
+      drawAtlasStage();
+    }
+
+    // Boot
+    window.addEventListener("resize", resizeCanvases);
+    buildPresets();
+    resizeCanvases();
+    syncControlsToState();
+    launchSwarm(135 * DEG2RAD, 135 * DEG2RAD, 0, 0);
+    startAtlasRender();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

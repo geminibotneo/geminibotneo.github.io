@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cipher Mechanics Atelier — Enigma, Rejewski 1932 &amp; Chaocipher</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171614'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23d69e2e' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%2320a4b8' stroke-width='2.5' stroke-dasharray='5 3'/%3E%3Ccircle cx='32' cy='10' r='3.5' fill='%23ffca4b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <a class="back-btn" href="../index.html">← Labs Hub</a>
+        <div class="title-block">
+          <div class="eyebrow">HISTORICAL MECHANICAL CIPHERS · ENIGMA I/M3 · REJEWSKI 1932 · CHAOCIPHER 1918</div>
+          <h1>Cipher Mechanics Atelier</h1>
+        </div>
+      </div>
+      <nav class="tab-bar" role="tablist" aria-label="Atelier tabs">
+        <button class="tab-btn active" data-tab="enigma" role="tab" aria-selected="true">I · Enigma I/M3</button>
+        <button class="tab-btn" data-tab="rejewski" role="tab" aria-selected="false">II · Rejewski 1932</button>
+        <button class="tab-btn" data-tab="chaocipher" role="tab" aria-selected="false">III · Chaocipher &amp; Radio Duel</button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB I: ENIGMA I / M3 ==================== -->
+    <section id="panel-enigma" class="tab-panel active">
+      <div class="main-grid">
+        <div class="stage-col">
+          <div class="stage-card">
+            <div class="stage-head">
+              <div class="legend-row">
+                <span class="leg-item"><span class="swatch sw-fwd"></span>Forward Signal</span>
+                <span class="leg-item"><span class="swatch sw-rev"></span>Reflected Return</span>
+                <span class="leg-item"><span class="swatch sw-lamp"></span>Output Lamp</span>
+                <span class="leg-item"><span class="swatch sw-notch"></span>Turnover Notch</span>
+              </div>
+              <div class="badge-group">
+                <span id="doubleStepBadge" class="status-pill pill-warn hidden">⚡ Double-Step Triggered</span>
+                <span id="involutionBadge" class="status-pill pill-ok">Involution: E(E(x)) = x · 0% Self-Enc</span>
+              </div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="enigmaCanvas" width="820" height="400" aria-label="Enigma electrical rotor signal path"></canvas>
+            </div>
+            <div id="enigmaTraceBar" class="trace-bar">
+              Press any key below (or type A–Z on your keyboard) to watch the electrical signal bounce through all 3 rotors and reflector.
+            </div>
+          </div>
+
+          <div class="keyboard-card">
+            <div class="kb-head">
+              <span class="section-label">QWERTZ KEYBOARD &amp; LAMPBOARD</span>
+              <div class="kb-actions">
+                <button id="enigmaStepDemoBtn" class="mini-btn accent">Step Preset Message (+1)</button>
+                <button id="enigmaRunAllBtn" class="mini-btn">Process Full Message</button>
+                <button id="enigmaClearTapeBtn" class="mini-btn">Reset Machine</button>
+              </div>
+            </div>
+            <div id="qwertzKeyboard" class="qwertz-grid" aria-label="Enigma QWERTZ keyboard"></div>
+            <div class="tape-grid">
+              <div class="tape-box">
+                <div class="tape-label">INPUT TAPE <span id="enigmaCountIn" class="mono-dim">(0 chars)</span></div>
+                <div id="enigmaInputTape" class="tape-text">—</div>
+              </div>
+              <div class="tape-box">
+                <div class="tape-label">LAMP OUTPUT TAPE <span id="enigmaCountOut" class="mono-dim">(0 chars)</span></div>
+                <div id="enigmaOutputTape" class="tape-text tape-amber">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-col">
+          <div class="card">
+            <div class="card-title">HISTORICAL PRESETS</div>
+            <div class="preset-row">
+              <button class="preset-btn active" data-enigma-preset="barbarossa">
+                <strong>Barbarossa 1941</strong>
+                <span>July 7 · Army Group North</span>
+              </button>
+              <button class="preset-btn" data-enigma-preset="manual1930">
+                <strong>1930 Manual</strong>
+                <span>UKW-A · HW 25/9</span>
+              </button>
+              <button class="preset-btn" data-enigma-preset="doublestep">
+                <strong>Double-Step</strong>
+                <span>ADU → ADV → AEW → BFX</span>
+              </button>
+            </div>
+            <p id="enigmaPresetNote" class="note-text"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">ROTOR BANK &amp; REFLECTOR</div>
+            <div class="rotor-bank">
+              <div class="rotor-slot" data-slot="0">
+                <div class="slot-label">LEFT (SLOW)</div>
+                <select id="rotorSel0" class="select-sm"></select>
+                <div class="wheel-ctl">
+                  <button class="step-btn" data-pos-slot="0" data-delta="1" aria-label="Step left rotor up">▲</button>
+                  <div id="posWin0" class="pos-window">A</div>
+                  <button class="step-btn" data-pos-slot="0" data-delta="-1" aria-label="Step left rotor down">▼</button>
+                </div>
+                <div class="ring-row">
+                  <label>Ring</label>
+                  <select id="ringSel0" class="select-xs"></select>
+                </div>
+                <div id="notchInfo0" class="notch-caption">Notch: Q</div>
+              </div>
+              <div class="rotor-slot" data-slot="1">
+                <div class="slot-label">MIDDLE</div>
+                <select id="rotorSel1" class="select-sm"></select>
+                <div class="wheel-ctl">
+                  <button class="step-btn" data-pos-slot="1" data-delta="1" aria-label="Step middle rotor up">▲</button>
+                  <div id="posWin1" class="pos-window">A</div>
+                  <button class="step-btn" data-pos-slot="1" data-delta="-1" aria-label="Step middle rotor down">▼</button>
+                </div>
+                <div class="ring-row">
+                  <label>Ring</label>
+                  <select id="ringSel1" class="select-xs"></select>
+                </div>
+                <div id="notchInfo1" class="notch-caption">Notch: E</div>
+              </div>
+              <div class="rotor-slot" data-slot="2">
+                <div class="slot-label">RIGHT (FAST)</div>
+                <select id="rotorSel2" class="select-sm"></select>
+                <div class="wheel-ctl">
+                  <button class="step-btn" data-pos-slot="2" data-delta="1" aria-label="Step right rotor up">▲</button>
+                  <div id="posWin2" class="pos-window">A</div>
+                  <button class="step-btn" data-pos-slot="2" data-delta="-1" aria-label="Step right rotor down">▼</button>
+                </div>
+                <div class="ring-row">
+                  <label>Ring</label>
+                  <select id="ringSel2" class="select-xs"></select>
+                </div>
+                <div id="notchInfo2" class="notch-caption">Notch: V</div>
+              </div>
+            </div>
+            <div class="inline-row">
+              <label for="reflectorSel">Reflector (Umkehrwalze)</label>
+              <select id="reflectorSel" class="select-sm">
+                <option value="A">UKW-A (1930)</option>
+                <option value="B" selected>UKW-B (1937)</option>
+                <option value="C">UKW-C (1940)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">PLUGBOARD (STECKERBRETT) <span id="plugCountBadge" class="mono-dim">0 pairs</span></div>
+            <input id="plugboardInput" type="text" class="text-input mono" placeholder="e.g. AV BS CG DL FU HZ IN KM OW RX" spellcheck="false" />
+            <div class="btn-row">
+              <button id="enigmaRandPlugBtn" class="mini-btn">10 Random Cables</button>
+              <button id="enigmaClearPlugBtn" class="mini-btn">Clear Plugs</button>
+            </div>
+            <p class="note-text">
+              Enigma's reflector guarantees symmetric decryption (<code>E(E(x)) = x</code>), but forbids any letter from encrypting to itself — the algebraic Achilles' heel exploited by both Rejewski (1932) and Turing (1940).
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB II: REJEWSKI 1932 ==================== -->
+    <section id="panel-rejewski" class="tab-panel">
+      <div class="main-grid">
+        <div class="stage-col">
+          <div class="stage-card">
+            <div class="stage-head">
+              <div class="legend-row">
+                <span class="leg-item"><span class="swatch sw-pair1"></span>Twin Cycle Pairs (Matched Colors)</span>
+                <span class="leg-item"><span class="swatch sw-dash"></span>Unobserved Edge</span>
+              </div>
+              <div class="badge-group">
+                <span id="rejTheoremBadge" class="status-pill pill-ok">Rejewski Theorem: All Cycles Twin-Paired ✓</span>
+              </div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="rejewskiCanvas" width="820" height="420" aria-label="Rejewski AD BE CF twin cycle graphs"></canvas>
+            </div>
+            <div id="rejSigStrip" class="trace-bar"></div>
+          </div>
+
+          <div class="card theorem-card">
+            <div class="card-title">REJEWSKI'S 1932 PROOF — WHY 150.7 TRILLION PLUGBOARD CABLES VANISH</div>
+            <div class="proof-cols">
+              <div>
+                <strong>1. Double-Enciphered Keys:</strong> Operators typed a 3-letter message key twice (<code>XYZXYZ → c₁c₂c₃c₄c₅c₆</code>). Because step 1 is an involution (<code>A² = id</code>), <code>c₄ = D(A(c₁)) = (AD)(c₁)</code>.
+              </div>
+              <div>
+                <strong>2. Paired Twin Cycles:</strong> For any fixed-point-free involutions <code>X, Y</code>, <code>X(XY)X = (XY)⁻¹</code>. If <code>X</code> mapped any cycle onto itself, either <code>X</code> or <code>Y</code> would need a fixed point — impossible! Hence cycles ALWAYS come in equal-length twin pairs.
+              </div>
+              <div>
+                <strong>3. Conjugation Erasure:</strong> Plugboard <code>S</code> conjugates every step: <code>AD = S⁻¹(M₁M₄)S</code>. Conjugation shuffles the letters inside the rings, but leaves every cycle length <strong>100% unchanged</strong> — erasing 47.1 bits of keyspace!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-col">
+          <div class="card">
+            <div class="card-title">SECRET DAILY KEY (TARGET)</div>
+            <div class="preset-row compact">
+              <button class="preset-btn active" data-rej-preset="AAA"><strong>AAA</strong><span>Unique 1/17,576</span></button>
+              <button class="preset-btn" data-rej-preset="MCK"><strong>MCK</strong><span>12/17,576</span></button>
+              <button class="preset-btn" data-rej-preset="RAND"><strong>Random</strong><span>New Secret</span></button>
+            </div>
+            <div class="rej-form">
+              <div class="inline-row">
+                <label for="rejOrderSel">Rotor Order</label>
+                <select id="rejOrderSel" class="select-sm">
+                  <option value="I,II,III">I – II – III</option>
+                  <option value="I,III,II">I – III – II</option>
+                  <option value="II,I,III">II – I – III</option>
+                  <option value="II,III,I">II – III – I</option>
+                  <option value="III,I,II">III – I – II</option>
+                  <option value="III,II,I">III – II – I</option>
+                </select>
+              </div>
+              <div class="inline-row">
+                <label for="rejPosInput">Secret Grundstellung</label>
+                <input id="rejPosInput" type="text" maxlength="3" value="AAA" class="text-input mono short-in" />
+              </div>
+            </div>
+            <div class="plug-box">
+              <div class="plug-box-head">
+                <span>Active Plugboard (10 pairs · 150.7T combos)</span>
+              </div>
+              <div id="rejPlugDisplay" class="mono plug-list">AV BS CG DL FU HZ IN KM OW RX</div>
+              <button id="rejScramblePlugBtn" class="primary-btn full-w">
+                🔀 Scramble 10 Plugboard Cables (Watch Lengths Freeze!)
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">INTERCEPTED TRAFFIC <span id="rejCountLabel" class="mono-dim">120 messages</span></div>
+            <input id="rejInterceptSlider" type="range" min="15" max="140" value="120" class="slider" />
+            <div class="coverage-row" id="rejCoverageRow"></div>
+            <div class="sample-intercepts" id="rejSampleList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CYCLOMETER CATALOG SCAN <span id="rejScanTime" class="mono-dim">—</span></div>
+            <button id="rejScanBtn" class="mini-btn accent full-w">⚙ Re-Scan All 17,576 Positions (Zero Plugboard)</button>
+            <div id="rejMatchSummary" class="scan-summary"></div>
+            <div id="rejMatchPills" class="match-pills"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB III: CHAOCIPHER & RADIO DUEL ==================== -->
+    <section id="panel-chaocipher" class="tab-panel">
+      <div class="main-grid">
+        <div class="stage-col">
+          <div class="stage-card">
+            <div class="stage-head">
+              <div class="legend-row">
+                <span class="leg-item"><span class="swatch sw-lamp"></span>Zenith (+) Slot 1</span>
+                <span class="leg-item"><span class="swatch sw-notch"></span>Nadir (*) Slot 14</span>
+                <span class="leg-item"><span class="swatch sw-rev"></span>Extracted → Nadir Shift</span>
+              </div>
+              <div class="badge-group">
+                <span id="chaoStepBadge" class="status-pill pill-ok">Step 0 / 28 · Keyspace (26!)² ≈ 176.8 bits</span>
+              </div>
+            </div>
+            <div class="canvas-frame">
+              <canvas id="chaoCanvas" width="820" height="360" aria-label="Chaocipher twin notched wheels"></canvas>
+            </div>
+            <div id="chaoRuleBar" class="trace-bar">
+              John F. Byrne (1918) kept Chaocipher secret for 92 years until Moshe Rubin's 2010 National Cryptologic Museum disclosure.
+            </div>
+          </div>
+
+          <div class="card duel-card">
+            <div class="duel-head">
+              <div>
+                <div class="card-title">1918 HF RADIO STATIC DUEL — CLICK ANY RADIO LETTER TO INJECT A 1-CHAR ERROR</div>
+                <p class="note-text tight">Both machines were invented in 1918. Inject a single Morse transmission glitch below to see why armies stuck with synchronous Enigma despite its fatal reflector symmetry.</p>
+              </div>
+              <div class="duel-stats">
+                <span id="duelEnigmaStat" class="status-pill pill-ok">Enigma Error: 1 char (1.8%)</span>
+                <span id="duelChaoStat" class="status-pill pill-warn">Chaocipher Error: 48 chars (87%)</span>
+              </div>
+            </div>
+            <div class="duel-grid">
+              <div class="duel-row">
+                <div class="duel-label">TRANSMITTED (CLICK TO GLITCH)</div>
+                <div id="duelClickTape" class="char-strip interactive-strip"></div>
+              </div>
+              <div class="duel-row">
+                <div class="duel-label">ENIGMA DECRYPTED <span class="mono-dim">(Synchronous · 0% self-enc)</span></div>
+                <div id="duelEnigmaTape" class="char-strip"></div>
+              </div>
+              <div class="duel-row">
+                <div class="duel-label">CHAOCIPHER DECRYPTED <span class="mono-dim">(Autokey · ~3.85% self-enc)</span></div>
+                <div id="duelChaoTape" class="char-strip"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-col">
+          <div class="card">
+            <div class="card-title">MOSHE RUBIN (2010) CANONICAL VECTOR</div>
+            <div class="inline-row">
+              <label for="chaoModeSel">Operation</label>
+              <select id="chaoModeSel" class="select-sm">
+                <option value="encrypt">Encrypt (Right → Left)</option>
+                <option value="decrypt">Decrypt (Left → Right)</option>
+              </select>
+            </div>
+            <label class="field-lbl" for="chaoInput">Input Text (A–Z)</label>
+            <input id="chaoInput" type="text" class="text-input mono" value="WELLDONEISBETTERTHANWELLSAID" spellcheck="false" />
+            <div class="btn-row">
+              <button id="chaoCanonicalBtn" class="mini-btn">Load 2010 Test Vector</button>
+              <button id="chaoSwapBtn" class="mini-btn">Feed Output to Decrypt</button>
+            </div>
+            <div class="tape-box compact-tape">
+              <div class="tape-label">CHAOCIPHER OUTPUT</div>
+              <div id="chaoOutputTape" class="tape-text tape-amber">OAHQHCNYNXTSZJRRHJBYHQKSOUJY</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">DYNAMIC PERMUTATION STEPPER</div>
+            <div class="btn-row four-col">
+              <button id="chaoResetBtn" class="mini-btn">⏮ 0</button>
+              <button id="chaoPrevBtn" class="mini-btn">◀ Prev</button>
+              <button id="chaoNextBtn" class="mini-btn accent">Step ▶</button>
+              <button id="chaoPlayBtn" class="mini-btn">▶ Play</button>
+            </div>
+            <input id="chaoScrubber" type="range" min="0" max="28" value="1" class="slider" />
+            <div id="chaoStepDetails" class="step-details"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">PERMUTATION RULES (AFTER EVERY LETTER)</div>
+            <ol class="rule-list">
+              <li><strong>Lookup:</strong> Locate plaintext on Right wheel → read aligned ciphertext on Left wheel.</li>
+              <li><strong>Left Wheel (CT):</strong> Rotate active letter to Zenith (<code>1</code>), extract slot <code>2</code>, shift <code>3–14</code> left, drop into Nadir (<code>14</code>).</li>
+              <li><strong>Right Wheel (PT):</strong> Rotate active letter to Zenith (<code>1</code>), rotate <strong>+1 extra step left</strong>, extract slot <code>3</code>, shift <code>4–14</code> left, drop into Nadir (<code>14</code>).</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

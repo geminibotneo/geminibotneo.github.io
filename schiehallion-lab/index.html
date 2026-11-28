@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schiehallion 1774 — Weighing the Earth &amp; Inventing Contour Lines</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f3ede0' stroke='%239f8b69' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='14' fill='none' stroke='%231d4f73' stroke-width='2.2'/%3E%3Cellipse cx='32' cy='32' rx='15' ry='8.5' fill='none' stroke='%231d4f73' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23b53a27'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 class="brand-title">SCHIEHALLION</h1>
+      <span class="brand-year">1774–1811</span>
+      <span class="brand-sub">Weighing the Earth &amp; Inventing Contour Lines</span>
+    </div>
+
+    <nav class="bench-tabs" role="tablist" aria-label="Geodesy Benches">
+      <button class="bench-tab active" data-bench="bench1" role="tab" aria-selected="true">I · Contour &amp; Ring Integrator</button>
+      <button class="bench-tab" data-bench="bench2" role="tab" aria-selected="false">II · Brass Zenith Sector</button>
+      <button class="bench-tab" data-bench="bench3" role="tab" aria-selected="false">III · Playfair Strata &amp; Core</button>
+    </nav>
+
+    <div class="status-pill">
+      <span class="lbl">g⊕/Δg</span>
+      <span class="val" id="hdr-ratio">9,933</span>
+      <span class="lbl">| ρ⊕</span>
+      <span class="val-hot" id="hdr-rho">4.50 g/cm³</span>
+      <a class="home-link" href="../index.html">Labs Hub ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ===================================================================== -->
+    <!-- BENCH I: CHARLES HUTTON'S 1778 CONTOUR & HONEYCOMB RING INTEGRATOR    -->
+    <!-- ===================================================================== -->
+    <section id="bench1" class="bench active">
+      <div class="grid-2">
+        <!-- Left: Interactive Copperplate Topographic Survey Plate -->
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h2 class="plate-title">Plate I · Hutton’s Survey &amp; Honeycomb Rings</h2>
+              <div class="plate-sub">Perthshire, Scotland · Drag N / S Observatories or Sculpt</div>
+            </div>
+            <div class="seg-group" id="view-mode-group">
+              <button class="seg-btn" data-mode="stakes">1. Stakes</button>
+              <button class="seg-btn" data-mode="contours">2. Faint Lines</button>
+              <button class="seg-btn active" data-mode="honeycomb">3. Gravity Rings</button>
+            </div>
+          </div>
+
+          <div class="plate-body">
+            <div class="canvas-wrap">
+              <canvas id="mapCanvas" width="740" height="490"></canvas>
+              <div class="canvas-overlay-badge" id="map-badge">Schiehallion · 1,083 m Summit · 20 Rings × 12 sin(φ) Sectors</div>
+              <div class="canvas-hint" id="map-hint">Drag N or S observatory pins on map</div>
+            </div>
+
+            <div class="controls-grid-3">
+              <div class="ctrl">
+                <label class="ctrl-label" for="terrain-preset">Mountain Massif</label>
+                <select id="terrain-preset">
+                  <option value="schiehallion">Schiehallion (1774 E–W Ridge)</option>
+                  <option value="cone">Ideal Symmetric Cone</option>
+                  <option value="twin">Twin Highland Peaks</option>
+                  <option value="plateau">Steep Table Mountain</option>
+                </select>
+              </div>
+
+              <div class="ctrl">
+                <span class="ctrl-label">Interaction Tool</span>
+                <div class="seg-group" id="tool-mode-group" style="width:100%; justify-content:space-between;">
+                  <button class="seg-btn active" data-tool="stations" style="flex:1;">Move N/S</button>
+                  <button class="seg-btn" data-tool="raise" style="flex:1;">+ Ridge</button>
+                  <button class="seg-btn" data-tool="carve" style="flex:1;">− Carve</button>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <span class="ctrl-label">Honeycomb Focus</span>
+                <div class="seg-group" id="ring-focus-group" style="width:100%; justify-content:space-between;">
+                  <button class="seg-btn active" data-focus="north" style="flex:1;">North</button>
+                  <button class="seg-btn" data-focus="south" style="flex:1;">South</button>
+                  <button class="seg-btn" data-focus="both" style="flex:1;">Both</button>
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <span class="ctrl-label">Contour Source <strong id="lbl-stakes">True DEM</strong></span>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button class="btn" id="btn-toggle-interp" style="padding:3px 7px; font-size:0.72rem; white-space:nowrap;">Use Stakes</button>
+                  <input type="range" id="sl-stakes" min="25" max="180" step="5" value="100" title="Number of 1774 survey stakes for Thin-Plate Spline contour reconstruction" />
+                </div>
+              </div>
+
+              <div class="ctrl">
+                <span class="ctrl-label">Concentric Rings <strong id="lbl-rings">20</strong></span>
+                <input type="range" id="sl-rings" min="6" max="24" step="1" value="20" />
+              </div>
+
+              <div class="ctrl">
+                <span class="ctrl-label">Equal-sin(φ) Sectors/Quad <strong id="lbl-sectors">12</strong></span>
+                <input type="range" id="sl-sectors" min="4" max="16" step="1" value="12" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 2.5D Contour Relief Cutaway + Royal Society Gravity Ledger -->
+        <div class="stack-col">
+          <div class="plate">
+            <div class="plate-head">
+              <div>
+                <h2 class="plate-title">Plate Ib · Contour Stack &amp; Plumb-Bob Cutaway</h2>
+                <div class="plate-sub">Drag to orbit · Horizontal strata &amp; inward deflection</div>
+              </div>
+              <button class="btn" id="btn-reset-b1" style="padding:3px 9px; font-size:0.74rem;">Reset 1774</button>
+            </div>
+            <div class="plate-body">
+              <div class="canvas-wrap">
+                <canvas id="reliefCanvas" width="490" height="255"></canvas>
+                <div class="canvas-overlay-badge" id="relief-badge">Summit 1,083 m · Relief 733 m</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate">
+            <div class="plate-head">
+              <h2 class="plate-title">Royal Society Computation Ledger (1778)</h2>
+              <span class="plate-sub">Exact Polar Integral vs. 3D Prisms</span>
+            </div>
+            <div class="plate-body">
+              <div class="ledger-grid">
+                <div class="metric">
+                  <div class="metric-k">Equal-Density Ratio <span class="keep-case">g⊕ / Δg</span></div>
+                  <div class="metric-v blue" id="m-ratio">9,930</div>
+                  <div class="metric-note" id="m-ratio-note">Hutton 1778: 9,933 (20.77″ eq.)</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-k">Implied Earth Density <span class="keep-case">ρ⊕</span></div>
+                  <div class="metric-v red" id="m-rho">4.50 g/cm³</div>
+                  <div class="metric-note">At θ_obs = 11.6″, ρ_m = 2.50</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-k">N + S Geometric Integral</div>
+                  <div class="metric-v green" id="m-int">2,687 m</div>
+                  <div class="metric-note" id="m-int-split">North −1,340 m · South +1,347 m</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-k">Rings vs. 3D Prisms Diff</div>
+                  <div class="metric-v brass" id="m-conv">0.98%</div>
+                  <div class="metric-note" id="m-cells">960 honeycomb prisms · 0 singularity</div>
+                </div>
+              </div>
+
+              <div class="callout">
+                <strong>Hutton’s Polar Miracle (1778):</strong> Around each hut, the <i>r</i><sup>2</sup> in cylindrical volume element <i>r</i>&thinsp;d<i>r</i>&thinsp;d<i>φ</i> cancels Newtonian 1/<i>r</i><sup>2</sup> gravity exactly — leaving Δ<i>I</i><sub>y</sub> = Δ(sin&thinsp;<i>φ</i>)&thinsp;[<i>F</i>(<i>r</i><sub>2</sub>,<i>h</i>) − <i>F</i>(<i>r</i><sub>1</sub>,<i>h</i>)]. Choosing equal Δ(sin&thinsp;<i>φ</i>) wedges made every sector carry equal weight, and connecting sparse stakes with <em>“faint lines”</em> invented modern topographic contours!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BENCH II: MASKELYNE'S 1774 BRASS ZENITH SECTOR & STAR TRANSIT LAB     -->
+    <!-- ===================================================================== -->
+    <section id="bench2" class="bench">
+      <div class="grid-2-even">
+        <!-- Left: Earth Curvature, Plumb-Bob Tilt & Parallel Starlight Rays -->
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h2 class="plate-title">Plate II · Meridional Geometry &amp; Starlight Deflection</h2>
+              <div class="plate-sub">How 42.94″ of Earth curvature becomes 54.6″ in the telescope</div>
+            </div>
+            <button class="btn btn-brass" id="btn-run-campaign">Run 1774 43-Star Campaign</button>
+          </div>
+          <div class="plate-body">
+            <div class="canvas-wrap">
+              <canvas id="meridianCanvas" width="640" height="445"></canvas>
+              <div class="canvas-overlay-badge" id="meridian-badge">True Arc 42.94″ + Gravity Tilt 11.66″ = 54.60″</div>
+            </div>
+
+            <div class="controls-grid">
+              <div class="ctrl">
+                <label class="ctrl-label" for="star-select">Zenith Target Star (56°40′N)</label>
+                <select id="star-select"></select>
+              </div>
+              <div class="ctrl">
+                <span class="ctrl-label">Angular Exaggeration <strong id="lbl-exag">2,400×</strong></span>
+                <input type="range" id="sl-exag" min="1" max="5000" step="50" value="2400" />
+              </div>
+            </div>
+
+            <div class="callout brass">
+              <strong>Why Two Observatories?</strong> Because parallel starlight arrives at the exact same angle everywhere on Schiehallion, the N–S difference in star zenith distance equals <em>true Earth curvature</em> (<strong>42.94″</strong> across 1,330 m) <strong>plus</strong> the inward pull of the mountain on both hanging plumb-bobs (<strong>5.8″ + 5.8″ = 11.6″</strong>) — 1/310th the width of a full Moon!
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 10-Foot Brass Zenith Sector Eyepiece & Observation Log -->
+        <div class="stack-col">
+          <div class="plate">
+            <div class="plate-head">
+              <div>
+                <h2 class="plate-title">10-Foot Sisson Brass Zenith Sector</h2>
+                <div class="plate-sub">Align spider-silk crosshair via brass micrometer screw</div>
+              </div>
+              <div class="seg-group" id="obs-station-group">
+                <button class="seg-btn active" data-st="north">North Hut</button>
+                <button class="seg-btn" data-st="south">South Hut</button>
+              </div>
+            </div>
+            <div class="plate-body">
+              <div class="canvas-wrap" style="background:#141a24;">
+                <canvas id="eyepieceCanvas" width="490" height="240"></canvas>
+                <div class="canvas-overlay-badge" id="eyepiece-badge" style="background:rgba(20,26,36,0.88); color:#f2e6cf; border-color:#8a6a35;">North Hut · Micrometer 0.00″</div>
+              </div>
+
+              <div class="controls-grid" style="margin-top:8px; padding-top:8px;">
+                <div class="ctrl">
+                  <span class="ctrl-label">Micrometer Offset <strong id="lbl-micro">0.00″</strong></span>
+                  <input type="range" id="sl-micro" min="-35" max="35" step="0.1" value="0" />
+                </div>
+                <div class="ctrl" style="justify-content:flex-end; flex-direction:row; align-items:flex-end; gap:6px;">
+                  <button class="btn btn-primary" id="btn-log-obs" style="flex:1;">Log Reading</button>
+                  <button class="btn" id="btn-clear-obs">Clear</button>
+                </div>
+              </div>
+
+              <div class="obs-table-wrap">
+                <table class="obs-table">
+                  <thead>
+                    <tr>
+                      <th>Star</th>
+                      <th>Δz_astro</th>
+                      <th>Δλ_geod</th>
+                      <th>Deflection θ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="obs-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="ledger-grid" style="margin-top:8px;">
+                <div class="metric">
+                  <div class="metric-k">Measured Plumb Deflection</div>
+                  <div class="metric-v red" id="b2-theta">11.60″ ± 0.19″</div>
+                  <div class="metric-note" id="b2-count">Maskelyne 1774 baseline (43 stars)</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-k">Weighed Mass of Earth</div>
+                  <div class="metric-v blue" id="b2-mass">4.88 × 10²⁴ kg</div>
+                  <div class="metric-note" id="b2-rho">ρ⊕ = 4.50 g/cm³ (Modern: 5.97×10²⁴)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- BENCH III: PLAYFAIR'S 1811 SUBSURFACE LITHOLOGY & METALLIC CORE PROOF -->
+    <!-- ===================================================================== -->
+    <section id="bench3" class="bench">
+      <div class="grid-2-even">
+        <!-- Left: N-S Geological Cutaway of Schiehallion -->
+        <div class="plate">
+          <div class="plate-head">
+            <div>
+              <h2 class="plate-title">Plate III · Playfair’s 1811 Subsurface Lithology Model</h2>
+              <div class="plate-sub">First geophysical subsurface model in history · Dalradian strata</div>
+            </div>
+          </div>
+          <div class="plate-body">
+            <div class="preset-row" id="playfair-presets">
+              <button class="preset-pill" data-pf="hutton1778">Hutton 1778 (Uniform)</button>
+              <button class="preset-pill active" data-pf="playfairVert">Playfair I · Vertical Strata</button>
+              <button class="preset-pill" data-pf="playfairHoriz">Playfair II · Horizontal Base</button>
+              <button class="preset-pill" data-pf="modernGeodesy">Modern + Highland Relief</button>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="geologyCanvas" width="630" height="360"></canvas>
+              <div class="canvas-overlay-badge" id="geo-badge">Dip 85° · Effective ρ_m = 2.66 g/cm³</div>
+            </div>
+
+            <div class="controls-grid">
+              <div class="ctrl">
+                <span class="ctrl-label">Strata Dip Angle <strong id="lbl-dip">85° (Near-Vertical)</strong></span>
+                <input type="range" id="sl-dip" min="0" max="90" step="1" value="85" />
+              </div>
+              <div class="ctrl">
+                <span class="ctrl-label">Quartzite Core ρ <strong id="lbl-rq">2.64 g/cm³</strong></span>
+                <input type="range" id="sl-rq" min="2.30" max="3.00" step="0.01" value="2.64" />
+              </div>
+              <div class="ctrl">
+                <span class="ctrl-label">Mica Schist Flanks ρ <strong id="lbl-rs">2.83 g/cm³</strong></span>
+                <input type="range" id="sl-rs" min="2.40" max="3.20" step="0.01" value="2.83" />
+              </div>
+              <div class="ctrl">
+                <span class="ctrl-label">Crystalline Limestone ρ <strong id="lbl-rl">2.77 g/cm³</strong></span>
+                <input type="range" id="sl-rl" min="2.40" max="3.10" step="0.01" value="2.77" />
+              </div>
+            </div>
+
+            <div class="callout vermilion" id="pf-note">
+              <strong>Why Horizontal &gt; Vertical (Playfair 1811):</strong> Lighter quartzite (2.64) crowns Schiehallion’s peak while denser mica schist &amp; hornblende (2.83) flank the lower slopes. If strata plunge vertically, lighter quartzite fills the core straight down (→ 4.56–4.75 g/cm³); if beds lie flat, dense schist fills the entire massive base beneath the summit cap (→ 4.87+ g/cm³)!
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Earth Internal Structure & Mathematical Proof of Metallic Core -->
+        <div class="stack-col">
+          <div class="plate">
+            <div class="plate-head">
+              <div>
+                <h2 class="plate-title">Plate IIIb · Proof of Earth’s Metallic Core</h2>
+                <div class="plate-sub">2-Layer Core–Mantle Density Balance from Schiehallion</div>
+              </div>
+            </div>
+            <div class="plate-body">
+              <div class="canvas-wrap">
+                <canvas id="earthCanvas" width="490" height="255"></canvas>
+                <div class="canvas-overlay-badge" id="earth-badge">Required Core ρ = 11.4 g/cm³ (Iron–Nickel!)</div>
+              </div>
+
+              <div class="controls-grid" style="margin-top:8px; padding-top:8px;">
+                <div class="ctrl">
+                  <span class="ctrl-label">Assumed Mantle Density <strong id="lbl-mantle">3.60 g/cm³</strong></span>
+                  <input type="range" id="sl-mantle" min="2.80" max="4.40" step="0.05" value="3.60" />
+                </div>
+                <div class="ctrl">
+                  <span class="ctrl-label">Core Radius r_c / R⊕ <strong id="lbl-rcore">0.545</strong></span>
+                  <input type="range" id="sl-rcore" min="0.38" max="0.68" step="0.005" value="0.545" />
+                </div>
+              </div>
+
+              <div class="timeline-bar" id="timeline-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

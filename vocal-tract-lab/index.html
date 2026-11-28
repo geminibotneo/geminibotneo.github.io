@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vocal Tract &amp; Kempelen's 1791 Machine — Acoustic Atelier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23191310' stroke='%23d8a75c' stroke-width='2.5'/><path d='M10 24 Q11 11 23 15' fill='none' stroke='%23e05a47' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="title-block">
+        <a class="back-link" href="../index.html">← INTERACTIVE LABS HUB</a>
+        <h1>Vocal Tract &amp; Kempelen's 1791 Machine <span class="accent">Atelier</span></h1>
+        <p class="subtitle">
+          Physical-modeling acoustic waveguide (Kelly &amp; Lochbaum 1962) meets Wolfgang von Kempelen's leather-and-ivory <em>Sprachmaschine</em> (1791) — sculpt formants, open the nostrils, and hear why coarticulation makes speech human.
+        </p>
+      </div>
+
+      <div class="master-bar" role="region" aria-label="Voice & Bellows Controls">
+        <button id="btn-voice" class="btn-voice" type="button" title="Toggle continuous phonation (or press Space)">
+          <span class="voice-dot"></span>
+          <span id="btn-voice-label">Bellows: Off (Space)</span>
+        </button>
+
+        <div class="source-toggle" role="group" aria-label="Excitation Source">
+          <button class="seg-btn active" data-source="human" type="button">Human Glottis</button>
+          <button class="seg-btn" data-source="kempelen" type="button">1791 Ivory Reed</button>
+        </div>
+
+        <label class="mini-ctrl">
+          <span>Pitch <em>f</em><sub>0</sub></span>
+          <input id="sl-pitch" type="range" min="75" max="340" step="1" value="140">
+          <output id="out-pitch" class="mono">140 Hz</output>
+        </label>
+
+        <label class="mini-ctrl vol-ctrl">
+          <span>Vol</span>
+          <input id="sl-vol" type="range" min="0" max="1" step="0.02" value="0.62">
+        </label>
+      </div>
+    </header>
+
+    <nav class="bench-tabs" role="tablist">
+      <button class="bench-tab active" data-bench="tract" role="tab" aria-selected="true" type="button">
+        <span class="tab-kicker">BENCH I · KELLY–LOCHBAUM 1962</span>
+        <span class="tab-title">Anatomical Tract &amp; Formant Space</span>
+        <span class="tab-desc">Drag tongue, lips &amp; velum · live standing waves, |H(f)| &amp; IPA vowel map</span>
+      </button>
+      <button class="bench-tab" data-bench="kempelen" role="tab" aria-selected="false" type="button">
+        <span class="tab-kicker">BENCH II · VIENNA 1791</span>
+        <span class="tab-title">Kempelen's Sprachmaschine</span>
+        <span class="tab-desc">Leather bellows, ivory reed, hand-cupped funnel, nostrils &amp; R-trill wire</span>
+      </button>
+      <button class="bench-tab" data-bench="coart" role="tab" aria-selected="false" type="button">
+        <span class="tab-kicker">BENCH III · COARTICULATION &amp; 1961 DAISY</span>
+        <span class="tab-title">Coarticulation &amp; Formant Trajectories</span>
+        <span class="tab-desc">Chopped static phonemes vs. physical glides · Mama/Papa, Mariana &amp; Daisy Bell</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- BENCH I: ANATOMICAL VOCAL TRACT & KELLY-LOCHBAUM WAVEGUIDE       -->
+    <!-- ================================================================ -->
+    <section id="bench-tract" class="bench active">
+      <div class="grid-tract">
+        <div class="card tract-stage-card">
+          <div class="card-head">
+            <div>
+              <h2>Midsagittal Acoustic Waveguide <span class="muted-tag">44 Oral + 28 Nasal Sections</span></h2>
+              <p class="card-hint">Drag the <strong>Tongue</strong>, <strong>Lips</strong>, or <strong>Velum</strong> handles directly inside the cross-section — click anywhere along the roof to pinch consonants.</p>
+            </div>
+            <div class="pill-row">
+              <span id="pill-phoneme" class="badge badge-brass">/ə/ Schwa</span>
+              <span id="pill-nasal" class="badge badge-teal">Oral 100%</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap tract-canvas-wrap">
+            <canvas id="cv-tract" width="680" height="420"></canvas>
+          </div>
+
+          <div class="phoneme-rack">
+            <div class="rack-group">
+              <span class="rack-label">Cardinal Vowels</span>
+              <div class="chip-row" id="chips-vowels"></div>
+            </div>
+            <div class="rack-group">
+              <span class="rack-label">Nasals &amp; Consonants</span>
+              <div class="chip-row" id="chips-consonants"></div>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <label class="ctrl-row">
+              <span>Tract Length <em>L</em></span>
+              <input id="sl-length" type="range" min="13.5" max="21.0" step="0.1" value="17.5">
+              <output id="out-length" class="mono">17.5 cm</output>
+            </label>
+            <label class="ctrl-row">
+              <span>Velum (Nasal Port)</span>
+              <input id="sl-velum" type="range" min="0" max="1.8" step="0.02" value="0">
+              <output id="out-velum" class="mono">0.00 cm</output>
+            </label>
+            <label class="ctrl-row">
+              <span>Lip Rounding</span>
+              <input id="sl-round" type="range" min="0" max="1" step="0.02" value="0">
+              <output id="out-round" class="mono">0%</output>
+            </label>
+            <label class="ctrl-row">
+              <span>Glottal Tenseness</span>
+              <input id="sl-tense" type="range" min="0.15" max="0.95" step="0.02" value="0.68">
+              <output id="out-tense" class="mono">68%</output>
+            </label>
+            <label class="ctrl-row">
+              <span>Jaw Opening</span>
+              <input id="sl-jaw" type="range" min="0.1" max="1.0" step="0.02" value="0.50">
+              <output id="out-jaw" class="mono">50%</output>
+            </label>
+            <div class="ctrl-row ctrl-actions">
+              <button id="btn-trill-hold" class="mini-toggle" type="button">R-Trill Wire: Off</button>
+              <button id="btn-tip-clear" class="mini-toggle" type="button">Release Tip</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="card">
+            <div class="card-head compact">
+              <h2>Transfer Function |<em>H</em>(<em>f</em>)| <span class="muted-tag">Exact Waveguide FFT</span></h2>
+              <div class="formant-readout mono" id="readout-formants">
+                <span class="f1">F1 500</span>
+                <span class="f2">F2 1500</span>
+                <span class="f3">F3 2500</span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cv-spectrum" width="520" height="205"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head compact">
+              <h2>IPA (<em>F</em><sub>1</sub>, <em>F</em><sub>2</sub>) Vowel Quadrilateral</h2>
+              <span class="card-hint-inline">Click or drag to target vowels</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cv-quad" width="520" height="252"></canvas>
+            </div>
+            <div class="physics-footnote" id="tract-note">
+              Uniform 17.5 cm tube (c = 350 m/s in 37 °C moist air): odd quarter-wave resonances at <em>c/4L</em> = 500 Hz, 3<em>c/4L</em> = 1500 Hz, 5<em>c/4L</em> = 2500 Hz.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH II: WOLFGANG VON KEMPELEN'S 1791 SPRACHMASCHINE            -->
+    <!-- ================================================================ -->
+    <section id="bench-kempelen" class="bench">
+      <div class="grid-kempelen">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Wolfgang von Kempelen's <em>Sprachmaschine</em> <span class="muted-tag">Vienna, 1791</span></h2>
+              <p class="card-hint">Hold/drag the <strong>Bellows</strong> to pump subglottal pressure, move your <strong>Left Hand</strong> across the rubber oral bell to sculpt vowels, and operate the <strong>Nostrils</strong>, <strong>Whistles</strong> &amp; <strong>R-Wire</strong>.</p>
+            </div>
+            <span id="pill-kemp-status" class="badge badge-brass">Ivory Reed Ready</span>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="cv-kempelen" width="720" height="430"></canvas>
+          </div>
+
+          <div class="kemp-keys-bar">
+            <button id="kbtn-bellows" class="mech-key key-bellows" type="button">
+              <span class="key-cap">HOLD</span>
+              <span class="key-name">Pump Bellows</span>
+            </button>
+            <button id="kbtn-nostril" class="mech-key" type="button">
+              <span class="key-cap">VALVE N</span>
+              <span class="key-name">Open Nostrils (M/N)</span>
+            </button>
+            <button id="kbtn-trill" class="mech-key" type="button">
+              <span class="key-cap">WIRE R</span>
+              <span class="key-name">Drop R-Trill Wire</span>
+            </button>
+            <button id="kbtn-s" class="mech-key" type="button">
+              <span class="key-cap">PIPE S</span>
+              <span class="key-name">Whistle /s/</span>
+            </button>
+            <button id="kbtn-sh" class="mech-key" type="button">
+              <span class="key-cap">PIPE ʃ</span>
+              <span class="key-name">Whistle /ʃ/</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="card">
+            <div class="card-head compact">
+              <h2>1791 Vienna Demonstrations</h2>
+              <span class="muted-tag">Auto-Perform on Machine</span>
+            </div>
+            <div class="demo-list">
+              <button class="demo-btn" data-demo="mama_papa" type="button">
+                <strong>"Ma-ma … Pa-pa"</strong>
+                <span>Watch nostrils open for /m/ then seal tight for /p/ bilabial bursts</span>
+              </button>
+              <button class="demo-btn" data-demo="mariana" type="button">
+                <strong>"Ma-ri-a-na"</strong>
+                <span>Kempelen's court showcase: nostrils + bouncing R-wire + front-back vowels</span>
+              </button>
+              <button class="demo-btn" data-demo="vowels" type="button">
+                <strong>Single-Hand Funnel Sweep (i–e–a–o–u)</strong>
+                <span>Cupping &amp; uncovering the rubber bell tunes the front acoustic cavity</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head compact">
+              <h2>Manual Funnel &amp; Reed Controls</h2>
+            </div>
+            <div class="sliders-col">
+              <label class="ctrl-row">
+                <span>Bellows Air Pressure</span>
+                <input id="sl-kbellows" type="range" min="0" max="1" step="0.02" value="0">
+                <output id="out-kbellows" class="mono">0%</output>
+              </label>
+              <label class="ctrl-row">
+                <span>Left-Hand Bell Cover</span>
+                <input id="sl-kcover" type="range" min="0" max="1" step="0.01" value="0.22">
+                <output id="out-kcover" class="mono">22%</output>
+              </label>
+              <label class="ctrl-row">
+                <span>Funnel Tube Squeeze</span>
+                <input id="sl-ksqueeze" type="range" min="0" max="1" step="0.01" value="0.35">
+                <output id="out-ksqueeze" class="mono">35%</output>
+              </label>
+            </div>
+
+            <div class="history-box">
+              <h3>Twenty Years After the Turk</h3>
+              <p>
+                Infamous for his 1769 chess-playing hoax, Kempelen spent <strong>20 years</strong> building a genuinely working speaking apparatus in Vienna (<em>Mechanismus der menschlichen Sprache</em>, 1791). A <strong>0.4 mm ivory reed</strong> lined with leather buzzed inside a wooden <em>Windlade</em>; squeezing a rubberized leather funnel with one hand shifted formants, while side tubes served as nostrils and fricative whistles.
+              </p>
+              <p>
+                Sir Charles Wheatstone rebuilt it in 1826—and a teenage <strong>Alexander Graham Bell</strong> built his own replica with his brother Melville, sparking a lifetime in speech acoustics.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH III: COARTICULATION & 1961 BELL LABS DAISY BELL            -->
+    <!-- ================================================================ -->
+    <section id="bench-coart" class="bench">
+      <div class="card coart-controls-card">
+        <div class="coart-top-row">
+          <div class="coart-phrase-select">
+            <span class="rack-label">Historic &amp; Phonetic Sequences</span>
+            <div class="chip-row" id="coart-phrase-chips"></div>
+          </div>
+
+          <div class="coart-ab-group">
+            <span class="rack-label">Kempelen's 1791 Hypothesis — A/B Comparison</span>
+            <div class="ab-row">
+              <div class="source-toggle" role="group" aria-label="Coarticulation Mode">
+                <button class="seg-btn active" data-coart="coarticulated" type="button">Physical Coarticulation</button>
+                <button class="seg-btn" data-coart="chopped" type="button">Chopped Static Phonemes</button>
+              </div>
+              <button id="btn-play-phrase" class="btn-play-phrase" type="button">▶ Speak / Sing Phrase</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="coart-meta-bar">
+          <div>
+            <strong id="coart-title">Kempelen 1791: "Ma-ma ... Pa-pa"</strong>
+            <span id="coart-subtitle" class="muted-inline">Identical lip closures — distinguished solely by velum timing &amp; voice-onset time (VOT)</span>
+          </div>
+          <div class="coart-sliders">
+            <label class="mini-ctrl">
+              <span>Glide</span>
+              <input id="sl-glide" type="range" min="25" max="150" step="5" value="85">
+              <output id="out-glide" class="mono">85 ms</output>
+            </label>
+            <label class="mini-ctrl">
+              <span>Speed</span>
+              <input id="sl-speed" type="range" min="0.65" max="1.45" step="0.05" value="1.00">
+              <output id="out-speed" class="mono">1.00×</output>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card coart-stage-card">
+        <div class="card-head compact">
+          <h2>Formant Trajectory Spectrogram &amp; Articulatory Kinematics</h2>
+          <div class="legend-inline">
+            <span class="leg f1">● F1</span>
+            <span class="leg f2">● F2</span>
+            <span class="leg f3">● F3</span>
+            <span class="leg lips">━ Lip Aperture</span>
+            <span class="leg velum">━ Velum (Nasal)</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="cv-coart" width="1200" height="350"></canvas>
+        </div>
+      </div>
+
+      <div class="card composer-card">
+        <div class="card-head compact">
+          <div>
+            <h2>Custom Syllable Composer</h2>
+            <p class="card-hint">Click phonemes to chain your own word, then toggle <strong>Chopped</strong> vs. <strong>Coarticulated</strong> to hear how locus transitions glue speech together.</p>
+          </div>
+          <div class="composer-actions">
+            <button id="btn-custom-play" class="mini-toggle active-brass" type="button">▶ Play Custom</button>
+            <button id="btn-custom-clear" class="mini-toggle" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="composer-row">
+          <div class="chip-row" id="composer-palette"></div>
+          <div class="custom-tape mono" id="custom-tape">Click tiles to build a sequence (e.g. m · a · m · a)</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Physics: 44-section Kelly–Lochbaum digital waveguide + 28-section velopharyngeal nasal branch · <em>c</em> = 350 m/s · zero samples, 100% real-time synthesis.</span>
+      <span>Sources: Kempelen (1791) · Chiba &amp; Kajiyama (1941) · Fant (1960) · Kelly &amp; Lochbaum (1962)</span>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antikythera ~150 BCE — Epicyclic Bronze Astronomical Computer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110c'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23cfa15a' stroke-width='3.5' stroke-dasharray='5 3'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%2354b296' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23ecc784'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <a class="back-link" href="../index.html" title="Back to Interactive Labs Hub">← Labs</a>
+        <div class="title-block">
+          <h1>ANTIKYTHERA <span class="era">~150 BCE</span></h1>
+          <p class="subtitle">Hellenistic Epicyclic Bronze Computer · Exact CT-Scanned Gear Ratios &amp; Pin-in-Slot Lunar Anomaly</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Mechanism Views">
+        <button class="tab-btn active" data-view="front" role="tab" aria-selected="true">
+          <span class="tab-greek">ΠΡΟΣΘΙΟΝ</span> Front Cosmos
+        </button>
+        <button class="tab-btn" data-view="back" role="tab" aria-selected="false">
+          <span class="tab-greek">ΟΠΙΣΘΙΟΝ</span> Back Spirals
+        </button>
+        <button class="tab-btn" data-view="xray" role="tab" aria-selected="false">
+          <span class="tab-greek">ΜΗΧΑΝΙΣΜΟΣ</span> X-Ray Pin &amp; Slot
+        </button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-panel">
+        <div class="stage-header">
+          <div class="epoch-pill">
+            <span class="pill-label">EPOCH</span>
+            <strong id="readout-date">205 BCE</strong>
+            <span class="sep">·</span>
+            <span id="readout-day">Day 0.0</span>
+          </div>
+          <div class="eclipse-banner" id="eclipse-banner" aria-live="polite">
+            <span class="eclipse-dot"></span>
+            <span id="eclipse-banner-text">Saros Month 1 · No Eclipse</span>
+          </div>
+          <div class="stage-toggles">
+            <button id="btn-audio" class="mini-toggle" title="Toggle procedural bronze gear ticks">🔇 Sound Off</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="mechanism-canvas" width="900" height="720"></canvas>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">Presets:</span>
+          <button class="preset-btn" data-preset="epoch205">205 BCE Epoch</button>
+          <button class="preset-btn" data-preset="nextEclipse">⚡ Next Eclipse</button>
+          <button class="preset-btn" data-preset="perigeeSprint">Lunar Perigee Sprint</button>
+          <button class="preset-btn" data-preset="olympia">Olympia Year 1</button>
+          <button class="preset-btn" data-preset="metonic19">19-Yr Metonic Return</button>
+        </div>
+      </section>
+
+      <aside class="console-panel">
+        <!-- Interactive Hand Crank & Transport -->
+        <div class="card crank-card">
+          <div class="card-head">
+            <h2>Hand Crank &amp; Time Drive</h2>
+            <span class="badge-surviving">b1 = 224t</span>
+          </div>
+          <div class="crank-row">
+            <div class="crank-wheel-wrap">
+              <canvas id="crank-canvas" width="128" height="128" title="Drag circularly to turn the bronze hand crank"></canvas>
+              <div class="crank-hint">Drag Crank</div>
+            </div>
+            <div class="transport-col">
+              <div class="transport-buttons">
+                <button id="btn-rev" class="ctrl-btn" title="Reverse">◀</button>
+                <button id="btn-play" class="ctrl-btn primary" title="Play / Pause (Space)">▶ Run</button>
+                <button id="btn-fwd" class="ctrl-btn" title="Forward">▶</button>
+              </div>
+              <div class="step-buttons">
+                <button id="btn-prev-ecl" class="step-btn">← Eclipse</button>
+                <button id="btn-next-ecl" class="step-btn">Eclipse →</button>
+              </div>
+              <div class="step-buttons">
+                <button id="btn-minus-mo" class="step-btn">−1 Month</button>
+                <button id="btn-plus-mo" class="step-btn">+1 Month</button>
+              </div>
+              <label class="slider-row">
+                <span>Drive Speed <strong id="speed-label">15 d/s</strong></span>
+                <input id="speed-slider" type="range" min="0" max="5" step="1" value="2" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- View-specific Historical & Mechanical Options -->
+        <div class="card options-card">
+          <div class="card-head">
+            <h2>Archaeological Controls</h2>
+            <span class="badge-debate">2021–2025</span>
+          </div>
+
+          <div class="opt-group">
+            <div class="opt-label">Front Calendar Ring Debate</div>
+            <div class="seg-control" id="ring-mode">
+              <button class="seg-btn active" data-ring="365">365d Egyptian</button>
+              <button class="seg-btn" data-ring="354">354d Lunar (2024)</button>
+            </div>
+            <p class="opt-note" id="ring-note">Classical Freeth/Wright reconstruction: 12 × 30d Egyptian months + 5 epagomenal days.</p>
+          </div>
+
+          <div class="opt-group toggle-row">
+            <label class="check-label">
+              <input type="checkbox" id="chk-planets" checked />
+              <span>5 Classical Planets <em class="tag-recon">Freeth 2021 Reconstructed</em></span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="chk-ghost-gear" checked />
+              <span>Show Main Wheel <code>b1</code> Ghost &amp; Mean Moon</span>
+            </label>
+          </div>
+
+          <div class="opt-group">
+            <label class="slider-row">
+              <span>Pin-and-Slot Offset <code>b</code> <strong id="offset-label">1.10 mm</strong></span>
+              <input id="offset-slider" type="range" min="0" max="2.6" step="0.05" value="1.10" />
+            </label>
+            <div class="mini-metrics">
+              <span>Ratio <code>e=b/r</code>: <strong id="readout-e">0.1146</strong></span>
+              <span>vs Kepler RMS: <strong id="readout-rms">0.23°</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Astronomical & Dial Telemetry -->
+        <div class="card telemetry-card">
+          <div class="card-head">
+            <h2>Live Ephemeris &amp; Dials</h2>
+            <span class="badge-surviving">Exact Ratios</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="tel-item">
+              <span class="tel-k">Mean Sun (b1)</span>
+              <strong class="tel-v" id="tel-sun">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">True Moon (b3)</span>
+              <strong class="tel-v" id="tel-moon">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Lunar Anomaly (k1/k2)</span>
+              <strong class="tel-v" id="tel-anom">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Moon Phase (r)</span>
+              <strong class="tel-v" id="tel-phase">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Calendar Ring</span>
+              <strong class="tel-v" id="tel-cal">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Metonic Spiral (235 mo)</span>
+              <strong class="tel-v" id="tel-metonic">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Saros Eclipse (223 mo)</span>
+              <strong class="tel-v" id="tel-saros">—</strong>
+            </div>
+            <div class="tel-item">
+              <span class="tel-k">Games (CCW) · Exeligmos</span>
+              <strong class="tel-v" id="tel-games">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plain-English Craft Note -->
+        <div class="card note-card">
+          <h3>Why Prime <code>53</code> Exists in Bronze</h3>
+          <p>
+            CT scans of corroded Fragment A revealed bizarre prime tooth counts: <code>127</code>, <code>223</code>, and <code>53</code>.
+            They aren't accidents — they encode Babylonian astronomy directly in brass:
+            <code>254×223 − 235×239 = 477 = 9×53</code>. That single subtraction makes the 223-tooth Saros wheel
+            precess once every <strong>8.88 years</strong>, driving the eccentric <code>k1/k2</code> pin-and-slot
+            at the Moon's exact anomalistic month (<strong>27.553 d</strong>) and reproducing Kepler's Second Law
+            to within <strong>0.23° RMS</strong> — 1,750 years before Kepler.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

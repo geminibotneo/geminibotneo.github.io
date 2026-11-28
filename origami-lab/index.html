@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Origami Mechanics Atelier — Rigid Foldability &amp; Metamaterials</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F6F2E8'/%3E%3Cpolygon points='16,4 28,16 16,28 4,16' fill='%23FBF8F1' stroke='%231A1D24' stroke-width='1.8'/%3E%3Cline x1='4' y1='16' x2='28' y2='16' stroke='%23C83E2B' stroke-width='1.8'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23215596' stroke-width='1.6' stroke-dasharray='3,2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="atelier-shell">
+    <header class="masthead">
+      <div class="masthead-left">
+        <a class="back-link" href="../index.html">← Labs Hub</a>
+        <div class="title-block">
+          <span class="kicker">COMPUTATIONAL ORIGAMI · RIGID KINEMATICS · METAMATERIALS</span>
+          <h1>Origami Mechanics Atelier</h1>
+        </div>
+      </div>
+      <nav class="tab-bar" role="tablist" aria-label="Atelier views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="metamaterials">
+          <span class="tab-num">I</span> Rigid Metamaterials
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="vertex">
+          <span class="tab-num">II</span> Single-Vertex Theorems
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="foldcut">
+          <span class="tab-num">III</span> Fold-and-Cut Theater
+        </button>
+      </nav>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TAB I: 3D RIGID METAMATERIALS (MIURA-ORI, EGGBOX, WATERBOMB)        -->
+    <!-- =================================================================== -->
+    <main id="panel-metamaterials" class="view-panel active">
+      <div class="meta-grid">
+        <section class="stage-card">
+          <div class="stage-topbar">
+            <div class="stage-legend">
+              <span class="pill-legend"><i class="swatch-m"></i> Mountain</span>
+              <span class="pill-legend"><i class="swatch-v"></i> Valley</span>
+              <span class="pill-legend"><i class="swatch-front"></i> Washi Front</span>
+              <span class="pill-legend"><i class="swatch-back"></i> Indigo Back</span>
+            </div>
+            <div class="stage-badges">
+              <span class="badge-rigid" id="meta-stretch-badge">Edge Stretch: 0.0000%</span>
+              <button class="icon-btn" id="btn-reset-cam" title="Reset 3D camera">Reset View</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="meta-canvas" width="960" height="620" aria-label="Interactive 3D rigid origami tessellation"></canvas>
+            <div class="canvas-hint">Drag to orbit 3D · Scroll to zoom</div>
+          </div>
+          <div class="stage-caption" id="meta-caption">
+            <strong>Miura-ori (Koryo Miura, 1970 · JAXA Space Flyer Unit, 1995):</strong>
+            Every parallelogram stays strictly rigid (zero stretching). Pulling horizontally expands the sheet vertically too — an <em>auxetic</em> metamaterial with negative Poisson's ratio <code>ν = −cos²θ·tan²α &lt; 0</code>.
+          </div>
+        </section>
+
+        <aside class="control-col">
+          <div class="card">
+            <div class="card-title">Tessellation Mechanism</div>
+            <div class="seg-group" id="meta-model-btns">
+              <button class="seg-btn active" data-model="miura">
+                <strong>Miura-ori</strong>
+                <small>Auxetic · ν &lt; 0</small>
+              </button>
+              <button class="seg-btn" data-model="eggbox">
+                <strong>Eggbox</strong>
+                <small>Non-Euclidean · ν &gt; 0</small>
+              </button>
+              <button class="seg-btn" data-model="waterbomb">
+                <strong>Waterbomb</strong>
+                <small>6-Vertex Actuator</small>
+              </button>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="sl-fold" id="lbl-fold">Deployment Fold θ</label>
+                <span class="mono-val" id="val-fold">40.0°</span>
+              </div>
+              <input id="sl-fold" type="range" min="0" max="85" step="0.5" value="40" />
+            </div>
+
+            <div class="slider-block" id="alpha-block">
+              <div class="slider-head">
+                <label for="sl-alpha">Facet Sector Angle α</label>
+                <span class="mono-val" id="val-alpha">60°</span>
+              </div>
+              <input id="sl-alpha" type="range" min="40" max="76" step="1" value="60" />
+            </div>
+
+            <div class="row-controls">
+              <div class="mini-field">
+                <span>Grid</span>
+                <div class="chip-row" id="grid-size-btns">
+                  <button class="chip-btn" data-grid="4">4×4</button>
+                  <button class="chip-btn active" data-grid="6">6×6</button>
+                  <button class="chip-btn" data-grid="8">8×6</button>
+                </div>
+              </div>
+              <div class="mini-field">
+                <span>Overlay</span>
+                <label class="toggle-inline">
+                  <input type="checkbox" id="chk-cp-inset" checked />
+                  <span>2D Crease Map</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="primary-btn" id="btn-animate-meta">▶ Animate 1-DOF Fold</button>
+              <button class="ghost-btn" id="btn-flatten-meta">Flat</button>
+              <button class="ghost-btn" id="btn-stow-meta">Stow</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <span class="card-title">In-Plane Poisson's Ratio <span class="no-upper">ν</span></span>
+              <span class="mono-pill" id="nu-live-pill">ν = −1.76</span>
+            </div>
+            <canvas id="poisson-canvas" width="380" height="160" aria-label="Poisson ratio curve"></canvas>
+            <div class="telemetry-grid">
+              <div class="stat-box">
+                <span class="stat-label">Footprint Area</span>
+                <span class="stat-val" id="stat-area">61.6%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Fold Height H</span>
+                <span class="stat-val" id="stat-height">0.56 a</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">X Span / Flat</span>
+                <span class="stat-val" id="stat-x">83.1%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Y Span / Flat</span>
+                <span class="stat-val" id="stat-y">74.2%</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB II: SINGLE-VERTEX FLAT-FOLDABILITY LAB                          -->
+    <!-- =================================================================== -->
+    <main id="panel-vertex" class="view-panel">
+      <div class="vertex-toolbar card">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Presets:</span>
+          <button class="chip-btn active" data-vpreset="miura60">Miura 60°/120°</button>
+          <button class="chip-btn" data-vpreset="asym">Asymmetric 50°/75°</button>
+          <button class="chip-btn" data-vpreset="waterbomb6">Waterbomb 6-Crease</button>
+          <button class="chip-btn" data-vpreset="badKawasaki">Kawasaki Broken</button>
+          <button class="chip-btn" data-vpreset="badBLB">Big–Little–Big Clash</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="ghost-btn" id="btn-snap-kawasaki">Snap to Kawasaki</button>
+          <button class="ghost-btn" id="btn-flip-all-mv">Invert All M↔V</button>
+        </div>
+      </div>
+
+      <div class="vertex-split">
+        <section class="card vertex-stage-card">
+          <div class="card-title-row">
+            <span class="card-title">2D Crease Disk · Drag Handles or Click M↔V</span>
+            <span class="mono-pill" id="vertex-status-pill">FLAT-FOLDABLE</span>
+          </div>
+          <canvas id="vertex-2d-canvas" width="520" height="420" aria-label="Interactive 2D single-vertex crease disk"></canvas>
+          <div class="vertex-2d-foot" id="vertex-sectors-readout">
+            Sectors: α₁=60° · α₂=120° · α₃=120° · α₄=60°
+          </div>
+        </section>
+
+        <section class="card vertex-stage-card">
+          <div class="card-title-row">
+            <span class="card-title">Exact 3D Rigid Folding (Huffman–Tachi–Evans)</span>
+            <span class="mono-pill" id="vertex-loop-pill">‖Π R − I‖ = 0.0e+0</span>
+          </div>
+          <canvas id="vertex-3d-canvas" width="520" height="360" aria-label="3D rigid folding preview of degree-4 vertex"></canvas>
+          <div class="vertex-3d-controls">
+            <div class="slider-block compact">
+              <div class="slider-head">
+                <label for="sl-gamma1">Drive Fold Angle γ₁</label>
+                <span class="mono-val" id="val-gamma1">85°</span>
+              </div>
+              <input id="sl-gamma1" type="range" min="0" max="172" step="1" value="85" />
+            </div>
+            <div class="mode-row">
+              <span>Kinematic Branch:</span>
+              <button class="chip-btn" id="btn-mode-1">Mode 1 (γ₃ = −γ₁)</button>
+              <button class="chip-btn active" id="btn-mode-2">Mode 2 (γ₃ = +γ₁)</button>
+              <span class="mono-val small" id="val-gammas">γ = [85°, −48°, 85°, 48°]</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="theorem-strip">
+        <article class="theorem-card" id="thm-kawasaki">
+          <div class="thm-head">
+            <h3>Kawasaki–Justin Theorem</h3>
+            <span class="thm-badge pass" id="badge-kawasaki">PASS</span>
+          </div>
+          <p class="thm-math" id="math-kawasaki">Σ(−1)ⁱ αᵢ = 0.0° · Odd = 180.0°, Even = 180.0°</p>
+          <p class="thm-note">Husimi ~1979 · Justin 1986 · Kawasaki 1989. Alternate angles around an even flat-foldable vertex must sum to 180°.</p>
+        </article>
+
+        <article class="theorem-card" id="thm-maekawa">
+          <div class="thm-head">
+            <h3>Maekawa–Justin Theorem</h3>
+            <span class="thm-badge pass" id="badge-maekawa">PASS</span>
+          </div>
+          <p class="thm-math" id="math-maekawa">M = 3, V = 1 · |M − V| = 2</p>
+          <p class="thm-note">Maekawa ~1979 · Justin 1986. Walking a loop around a flat-folded vertex turns ±360°, forcing Mountain and Valley counts to differ by 2.</p>
+        </article>
+
+        <article class="theorem-card" id="thm-blb">
+          <div class="thm-head">
+            <h3>Justin's Big–Little–Big Lemma</h3>
+            <span class="thm-badge pass" id="badge-blb">PASS</span>
+          </div>
+          <p class="thm-math" id="math-blb">No self-intersecting local minimum wedges</p>
+          <p class="thm-note">Justin 1986. Any sector strictly smaller than both neighbors must be bounded by opposite M/V creases. Globally, multi-vertex foldability is NP-complete (Bern &amp; Hayes 1996).</p>
+        </article>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB III: FOLD-AND-CUT THEATER (ONE STRAIGHT CUT)                    -->
+    <!-- =================================================================== -->
+    <main id="panel-foldcut" class="view-panel">
+      <div class="vertex-toolbar card">
+        <div class="toolbar-group" id="fc-preset-btns">
+          <span class="toolbar-label">Historical Shapes:</span>
+          <button class="chip-btn active" data-fc="star5">5-Point Star (1776 · Houdini)</button>
+          <button class="chip-btn" data-fc="sangaibisi">Sangaibisi (1721)</button>
+          <button class="chip-btn" data-fc="cross">Greek Cross (Straight Skeleton)</button>
+          <button class="chip-btn" data-fc="star8">8-Point Compass</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="primary-btn" id="btn-fc-play">✂ Fold, Cut &amp; Unfold</button>
+          <button class="ghost-btn" id="btn-fc-reset">Reset Sheet</button>
+        </div>
+      </div>
+
+      <div class="fc-stage-grid">
+        <section class="card fc-canvas-card">
+          <div class="card-title-row">
+            <span class="card-title" id="fc-left-title">1 · Flat Sheet &amp; Straight-Skeleton Crease Pattern</span>
+            <span class="mono-pill" id="fc-year-pill">1776 · 1922</span>
+          </div>
+          <canvas id="fc-sheet-canvas" width="520" height="440" aria-label="Fold-and-cut crease pattern and unfolded cut result"></canvas>
+        </section>
+
+        <section class="card fc-canvas-card">
+          <div class="card-title-row">
+            <span class="card-title" id="fc-right-title">2 · Folded Packet · All Target Edges Collinear</span>
+            <span class="mono-pill" id="fc-stage-pill">READY TO FOLD</span>
+          </div>
+          <canvas id="fc-folded-canvas" width="520" height="440" aria-label="Folded fundamental wedge and single straight scissor cut"></canvas>
+        </section>
+      </div>
+
+      <section class="card fc-scrub-card">
+        <div class="fc-steps-row">
+          <button class="step-pill active" data-phase="0">① Crease Pattern</button>
+          <button class="step-pill" data-phase="1">② Fold Flat onto Cut Line</button>
+          <button class="step-pill" data-phase="2">③ One Straight Scissor Cut</button>
+          <button class="step-pill" data-phase="3">④ Unfold Cut-Out!</button>
+        </div>
+        <div class="slider-block compact">
+          <div class="slider-head">
+            <label for="sl-fc-progress">Sequence Timeline (Fold → Cut → Unfold)</label>
+            <span class="mono-val" id="val-fc-progress">0% · Inspecting Crease Pattern</span>
+          </div>
+          <input id="sl-fc-progress" type="range" min="0" max="300" step="1" value="0" />
+        </div>
+        <p class="fc-desc" id="fc-desc"></p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

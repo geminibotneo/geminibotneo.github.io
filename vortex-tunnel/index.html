@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vortex Wind Tunnel — Real-Time 2D Fluid Dynamics Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Cpath d='M10 24c10 0 12-8 22-8s12 16 22 16M10 40c10 0 12 8 22 8s12-16 22-16' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='32' r='6' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-panel: #0d1424;
+      --bg-card: #121b30;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 0%, #0e1a33 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+    }
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--cyan-soft);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      display: inline-block;
+    }
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+    .pill.live strong { color: var(--emerald); }
+    .pill.regime { border-color: rgba(56, 189, 248, 0.3); color: var(--cyan); }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 22px 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* Stage Column */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tunnel-frame {
+      position: relative;
+      background: #050810;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .tunnel-labels {
+      position: absolute;
+      inset: 10px 14px auto 14px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.52);
+    }
+
+    #tunnelCanvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 320 / 144;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .pause-banner {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(7, 11, 20, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 6;
+      cursor: pointer;
+    }
+    .pause-banner.visible { display: flex; }
+    .pause-chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(13, 20, 36, 0.94);
+      border: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--cyan);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Toolbar beneath canvas */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover {
+      border-color: rgba(148, 163, 184, 0.38);
+      background: #17233d;
+    }
+    .btn.active {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2);
+    }
+    .btn.amber.active, .btn.amber:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #fef3c7;
+    }
+    .btn.danger:hover {
+      border-color: var(--rose);
+      color: #ffe4e6;
+    }
+
+    .mode-pills {
+      display: flex;
+      background: #090f1d;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover { color: var(--text); }
+    .mode-pill.active {
+      background: var(--bg-card);
+      color: var(--cyan);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Contextual Special Cards (Airfoil / Tesla) */
+    .context-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(18, 27, 48, 0.96), rgba(11, 18, 34, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .context-card.visible { display: block; }
+    .context-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .context-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .airfoil-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .airfoil-grid { grid-template-columns: 1fr; }
+    }
+
+    .tesla-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .tesla-stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    .tesla-stat {
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 9px;
+    }
+    .tesla-stat span { color: var(--muted); font-size: 0.7rem; display: block; }
+    .tesla-stat strong { color: var(--text); font-size: 0.92rem; }
+    .tesla-stat.di strong { color: var(--emerald); }
+
+    /* Plain-English Story Card */
+    .story-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 680px) {
+      .story-card { grid-template-columns: 1fr; }
+    }
+    .story-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+    .story-main {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .story-sub {
+      margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .shortcut-hint {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+    kbd {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+    }
+
+    /* Right Sidebar */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .panel-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Preset Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .preset-btn {
+      appearance: none;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-1px);
+    }
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(18, 27, 48, 0.95));
+      border-color: var(--cyan);
+    }
+    .preset-cat {
+      display: block;
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .preset-btn.active .preset-cat { color: var(--cyan); }
+    .preset-name {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Telemetry Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .metric {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .metric-label {
+      font-size: 0.69rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-val.cyan { color: var(--cyan); }
+    .metric-val.amber { color: var(--amber); }
+    .metric-val.emerald { color: var(--emerald); }
+    .metric-val.violet { color: var(--violet); }
+
+    /* Oscilloscope */
+    .scope-wrap {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .scope-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+    #scopeCanvas {
+      display: block;
+      width: 100%;
+      height: 76px;
+    }
+
+    /* Strouhal Bar */
+    .strouhal-box {
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .st-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
+    }
+    .st-nums {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .st-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: #141f36;
+      overflow: visible;
+    }
+    .st-marker {
+      position: absolute;
+      top: -3px;
+      width: 4px;
+      height: 14px;
+      border-radius: 2px;
+      transform: translateX(-50%);
+      transition: left 0.25s ease;
+    }
+    .st-marker.theory { background: rgba(251, 191, 36, 0.85); }
+    .st-marker.meas { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .st-foot {
+      margin-top: 5px;
+      font-size: 0.67rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Sliders */
+    .control-row {
+      margin-bottom: 11px;
+    }
+    .control-row:last-child { margin-bottom: 0; }
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      margin-bottom: 5px;
+    }
+    .control-head label { color: var(--muted); }
+    .control-head span {
+      font-family: var(--mono);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 5px;
+    }
+    .inline-range {
+      width: 72px !important;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../index.html">← All Labs</a>
+      <div>
+        <h1><span class="dot"></span> Vortex Wind Tunnel</h1>
+        <div class="subtitle">Real-time 2D Navier–Stokes Fluid Dynamics • D2Q9 TRT Lattice Boltzmann</div>
+      </div>
+    </div>
+    <div class="status-strip">
+      <div class="pill live" id="fpsPill"><strong>60</strong> FPS</div>
+      <div class="pill" id="rePill">Re <strong>150</strong></div>
+      <div class="pill regime" id="regimePill">Vortex Shedding</div>
+      <div class="pill" id="stepPill">Step <strong>0</strong></div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Main Wind Tunnel Column -->
+    <section class="stage-col">
+      <div class="tunnel-frame">
+        <div class="tunnel-labels">
+          <span>→ Wind Inlet (U₀)</span>
+          <span id="tunnelBadge">Kármán Vortex Street</span>
+          <span>Non-Reflecting Outlet →</span>
+        </div>
+        <canvas id="tunnelCanvas" width="320" height="144"></canvas>
+        <div class="pause-banner" id="pauseBanner" title="Click to resume">
+          <div class="pause-chip">▶ Simulation Paused — Click or Press Space to Resume</div>
+        </div>
+      </div>
+
+      <!-- Tool & Color Mode Bar -->
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="btn active" data-tool="paint" title="Draw solid obstacles">✎ Paint Solid</button>
+          <button class="btn" data-tool="erase" title="Carve holes in obstacles">⌫ Erase</button>
+          <button class="btn amber" data-tool="smoke" title="Release glowing smoke anywhere">✦ Smoke Wand</button>
+          <label style="font-size:0.74rem;color:var(--muted);margin-left:4px;">
+            Brush
+            <input type="range" id="brushRange" class="inline-range" min="2" max="14" value="6" />
+          </label>
+        </div>
+
+        <div class="mode-pills" role="group" aria-label="Visualization mode">
+          <button class="mode-pill active" data-mode="hybrid">Smoke + Glow</button>
+          <button class="mode-pill" data-mode="smoke">Pure Smoke</button>
+          <button class="mode-pill" data-mode="vorticity">Vorticity</button>
+          <button class="mode-pill" data-mode="pressure">Bernoulli P</button>
+          <button class="mode-pill" data-mode="speed">Speed</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="btn" id="vectorsBtn" title="Overlay live velocity arrows">↗ Vectors</button>
+          <button class="btn" id="pauseBtn" title="Space">⏸ Pause</button>
+          <button class="btn" id="resetBtn" title="R">↺ Reset Wind</button>
+          <button class="btn danger" id="clearBtn" title="Remove all solid obstacles">✕ Clear</button>
+        </div>
+      </div>
+
+      <!-- Contextual NACA 4-Digit Airfoil Wing Controls -->
+      <div class="context-card" id="airfoilCard">
+        <div class="context-header">
+          <div class="context-title">✈ Live NACA 4-Digit Airplane Wing Sculptor</div>
+          <div style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);">
+            Profile: <strong id="nacaCode" style="color:var(--text);">NACA 2412</strong>
+            &nbsp;•&nbsp;
+            <span id="stallStatus" style="color:var(--emerald);">Smooth Attached Lift</span>
+          </div>
+        </div>
+        <div class="airfoil-grid">
+          <div class="control-row" style="margin:0;">
+            <div class="control-head">
+              <label for="alphaRange">Angle of Attack (α)</label>
+              <span id="alphaVal">8°</span>
+            </div>
+            <input type="range" id="alphaRange" min="-15" max="28" step="1" value="8" />
+          </div>
+          <div class="control-row" style="margin:0;">
+            <div class="control-head">
+              <label for="camberRange">Wing Curve (Camber)</label>
+              <span id="camberVal">2%</span>
+            </div>
+            <input type="range" id="camberRange" min="0" max="6" step="1" value="2" />
+          </div>
+          <div class="control-row" style="margin:0;">
+            <div class="control-head">
+              <label for="thickRange">Wing Thickness</label>
+              <span id="thickVal">12%</span>
+            </div>
+            <input type="range" id="thickRange" min="8" max="24" step="1" value="12" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Nikola Tesla 1920 Valvular Conduit Lab -->
+      <div class="context-card" id="teslaCard">
+        <div class="context-header">
+          <div class="context-title">⚡ Nikola Tesla One-Way Valve Experiment (US Patent 1,329,559)</div>
+          <span id="teslaDirBadge" style="font-family:var(--mono);font-size:0.78rem;color:var(--emerald);font-weight:700;">
+            FORWARD (Easy Flow →)
+          </span>
+        </div>
+        <div class="tesla-bar">
+          <button class="btn active" id="teslaFlipBtn" style="padding:9px 14px;font-weight:600;">
+            ⇄ Flip Valve Direction (Forward ↔ Reverse)
+          </button>
+          <div class="tesla-stats">
+            <div class="tesla-stat">
+              <span>Forward ΔP (Easy)</span>
+              <strong id="teslaFwdVal">—</strong>
+            </div>
+            <div class="tesla-stat">
+              <span>Reverse ΔP (Blocked)</span>
+              <strong id="teslaRevVal">—</strong>
+            </div>
+            <div class="tesla-stat di">
+              <span>Diodicity (Di = Rev/Fwd)</span>
+              <strong id="teslaDiVal">Flip to measure</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-English Phenomenon Explainer -->
+      <div class="story-card">
+        <div>
+          <div class="story-kicker" id="storyKicker">What You're Watching • Classic Wake</div>
+          <p class="story-main" id="storyMain"></p>
+          <p class="story-sub" id="storySub"></p>
+        </div>
+        <div class="shortcut-hint">
+          <kbd>Space</kbd> Pause / Play<br />
+          <kbd>R</kbd> Reset Wind<br />
+          <kbd>1</kbd>–<kbd>8</kbd> Switch Presets<br />
+          <kbd>V</kbd> Toggle Vectors
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Presets, Aerodynamics & Fluid Controls -->
+    <aside class="side-col">
+      <!-- Presets -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Wind Tunnel Experiments</span>
+          <span style="font-family:var(--mono);font-size:0.68rem;">8 Presets</span>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <!-- Live Force Telemetry & Oscilloscope -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Live Aerodynamic Forces</span>
+          <span style="font-family:var(--mono);font-size:0.66rem;color:var(--cyan);">Momentum Exchange</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-label"><span>Lift Coeff</span><span>C_L</span></div>
+            <div class="metric-val cyan" id="clVal">0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label"><span>Drag Coeff</span><span>C_D</span></div>
+            <div class="metric-val amber" id="cdVal">0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label"><span>Glide Ratio</span><span>L / D</span></div>
+            <div class="metric-val emerald" id="ldVal">0.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label"><span>Pressure Drop</span><span>ΔP (mP)</span></div>
+            <div class="metric-val violet" id="dpVal">0.0</div>
+          </div>
+        </div>
+
+        <div class="scope-wrap">
+          <div class="scope-legend">
+            <span><i class="legend-dot" style="background:var(--cyan);"></i>Lift C_L(t)</span>
+            <span><i class="legend-dot" style="background:var(--amber);"></i>Drag C_D(t)</span>
+          </div>
+          <canvas id="scopeCanvas" width="300" height="76"></canvas>
+        </div>
+
+        <div class="strouhal-box">
+          <div class="st-row">
+            <span style="color:var(--muted);">Vortex Shedding (Strouhal)</span>
+            <span class="st-nums">
+              <strong style="color:var(--cyan);" id="stMeasVal">measuring…</strong>
+              <span style="color:var(--muted);"> / </span>
+              <span style="color:var(--amber);" id="stTheoryVal">0.17</span>
+            </span>
+          </div>
+          <div class="st-track">
+            <div class="st-marker theory" id="stTheoryMark" style="left:50%;" title="Roshko-Williamson theoretical St(Re)"></div>
+            <div class="st-marker meas" id="stMeasMark" style="left:0%;opacity:0;" title="Live measured Strouhal number"></div>
+          </div>
+          <div class="st-foot">
+            <span>St = f·D / U</span>
+            <span>Amber = 1954 Roshko Law</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fluid & Wind Controls -->
+      <div class="panel">
+        <div class="panel-title"><span>Wind &amp; Fluid Physics</span></div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="windRange">Wind Speed (U₀)</label>
+            <span id="windVal">0.105</span>
+          </div>
+          <input type="range" id="windRange" min="0.030" max="0.140" step="0.005" value="0.105" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="viscRange">Fluid Viscosity (ν)</label>
+            <span id="viscVal">0.0155</span>
+          </div>
+          <input type="range" id="viscRange" min="0.0070" max="0.0600" step="0.0005" value="0.0155" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="speedRange">Steps per Frame</label>
+            <span id="speedVal">8×</span>
+          </div>
+          <input type="range" id="speedRange" min="2" max="14" step="1" value="8" />
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import { WindTunnelEngine, PRESETS, roshkoStrouhal } from './engine.js';
+
+    const W = 320;
+    const H = 144;
+    const sim = new WindTunnelEngine(W, H);
+
+    // Offscreen ImageData buffer for crisp pixel rendering, then blitted + vector overlay
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W;
+    offscreen.height = H;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx.createImageData(W, H);
+
+    const canvas = document.getElementById('tunnelCanvas');
+    const ctx = canvas.getContext('2d');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+
+    // Hi-res display canvas backing store (2x for silky vectors & cursor)
+    canvas.width = W * 2;
+    canvas.height = H * 2;
+
+    // UI state
+    let visualMode = 'hybrid';
+    let activeTool = 'paint';
+    let brushRadius = 6;
+    let showVectors = false;
+    let stepsPerFrame = 8;
+    let paused = false;
+    let idleTimer = null;
+    let pointerDown = false;
+    let pointerPos = null;
+    let smokeChannelToggle = 0;
+
+    // Airfoil & Tesla state
+    let airfoilState = { alpha: 8, camber: 2, thickness: 12 };
+    let teslaReverse = false;
+    let teslaFwdDp = null;
+    let teslaRevDp = null;
+
+    // Elements
+    const fpsPill = document.getElementById('fpsPill');
+    const rePill = document.getElementById('rePill');
+    const regimePill = document.getElementById('regimePill');
+    const stepPill = document.getElementById('stepPill');
+    const tunnelBadge = document.getElementById('tunnelBadge');
+    const pauseBanner = document.getElementById('pauseBanner');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const vectorsBtn = document.getElementById('vectorsBtn');
+    const airfoilCard = document.getElementById('airfoilCard');
+    const teslaCard = document.getElementById('teslaCard');
+
+    const windRange = document.getElementById('windRange');
+    const windVal = document.getElementById('windVal');
+    const viscRange = document.getElementById('viscRange');
+    const viscVal = document.getElementById('viscVal');
+    const speedRange = document.getElementById('speedRange');
+    const speedVal = document.getElementById('speedVal');
+
+    const alphaRange = document.getElementById('alphaRange');
+    const alphaVal = document.getElementById('alphaVal');
+    const camberRange = document.getElementById('camberRange');
+    const camberVal = document.getElementById('camberVal');
+    const thickRange = document.getElementById('thickRange');
+    const thickVal = document.getElementById('thickVal');
+    const nacaCode = document.getElementById('nacaCode');
+    const stallStatus = document.getElementById('stallStatus');
+
+    const clVal = document.getElementById('clVal');
+    const cdVal = document.getElementById('cdVal');
+    const ldVal = document.getElementById('ldVal');
+    const dpVal = document.getElementById('dpVal');
+    const stMeasVal = document.getElementById('stMeasVal');
+    const stTheoryVal = document.getElementById('stTheoryVal');
+    const stTheoryMark = document.getElementById('stTheoryMark');
+    const stMeasMark = document.getElementById('stMeasMark');
+
+    // Build preset buttons
+    const presetGrid = document.getElementById('presetGrid');
+    for (let i = 0; i < PRESETS.length; i++) {
+      const p = PRESETS[i];
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn';
+      btn.dataset.preset = p.id;
+      btn.innerHTML = `<span class="preset-cat">${i + 1} · ${p.category}</span><span class="preset-name">${p.shortName}</span>`;
+      btn.addEventListener('click', () => selectPreset(p.id));
+      presetGrid.appendChild(btn);
+    }
+
+    function updateAirfoilReadout() {
+      const { alpha, camber, thickness } = airfoilState;
+      alphaRange.value = alpha;
+      alphaVal.textContent = `${alpha}°`;
+      camberRange.value = camber;
+      camberVal.textContent = `${camber}%`;
+      thickRange.value = thickness;
+      thickVal.textContent = `${thickness}%`;
+      const tStr = String(thickness).padStart(2, '0');
+      nacaCode.textContent = `NACA ${camber}${camber > 0 ? 4 : 0}${tStr}`;
+      if (Math.abs(alpha) >= 17) {
+        stallStatus.textContent = 'Stalled — Separated Vortex Wake!';
+        stallStatus.style.color = 'var(--rose)';
+      } else if (Math.abs(alpha) >= 12) {
+        stallStatus.textContent = 'High Lift — Approaching Stall';
+        stallStatus.style.color = 'var(--amber)';
+      } else {
+        stallStatus.textContent = 'Smooth Attached Lift';
+        stallStatus.style.color = 'var(--emerald)';
+      }
+    }
+
+    function updateTeslaReadout() {
+      const dirBadge = document.getElementById('teslaDirBadge');
+      if (teslaReverse) {
+        dirBadge.textContent = 'REVERSE (Head-On Loops ⇄)';
+        dirBadge.style.color = 'var(--amber)';
+      } else {
+        dirBadge.textContent = 'FORWARD (Easy Flow →)';
+        dirBadge.style.color = 'var(--emerald)';
+      }
+      document.getElementById('teslaFwdVal').textContent =
+        teslaFwdDp !== null ? `${teslaFwdDp.toFixed(1)} mP` : '…';
+      document.getElementById('teslaRevVal').textContent =
+        teslaRevDp !== null ? `${teslaRevDp.toFixed(1)} mP` : '…';
+      if (teslaFwdDp !== null && teslaRevDp !== null && teslaFwdDp > 1) {
+        const di = teslaRevDp / teslaFwdDp;
+        document.getElementById('teslaDiVal').textContent = `${di.toFixed(2)}× resistance`;
+      } else {
+        document.getElementById('teslaDiVal').textContent = 'Flip to measure';
+      }
+    }
+
+    function syncPhysicsSliders() {
+      windRange.value = sim.u0.toFixed(3);
+      windVal.textContent = sim.u0.toFixed(3);
+      viscRange.value = sim.nu.toFixed(4);
+      viscVal.textContent = sim.nu.toFixed(4);
+      speedRange.value = stepsPerFrame;
+      speedVal.textContent = `${stepsPerFrame}×`;
+    }
+
+    function selectPreset(id) {
+      const preset = PRESETS.find((p) => p.id === id) || PRESETS[0];
+      stepsPerFrame = preset.stepsPerFrame;
+
+      const opts = {};
+      if (preset.hasAirfoil && preset.airfoilDefaults) {
+        airfoilState = { ...preset.airfoilDefaults };
+        Object.assign(opts, airfoilState);
+      }
+      if (preset.hasTeslaFlip) {
+        teslaReverse = false;
+        teslaFwdDp = null;
+        teslaRevDp = null;
+        opts.teslaReverse = false;
+      }
+
+      sim.loadPreset(id, opts);
+      // Warm up 120 steps immediately so smoke ribbons & flow already look alive on frame 1!
+      sim.stepMany(120, { advectSmoke: true });
+
+      // Update UI cards
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === id);
+      });
+      tunnelBadge.textContent = preset.name;
+      document.getElementById('storyKicker').textContent = `What You're Watching • ${preset.category}`;
+      document.getElementById('storyMain').textContent = preset.summary;
+      document.getElementById('storySub').textContent = preset.physicsNote;
+
+      airfoilCard.classList.toggle('visible', Boolean(preset.hasAirfoil));
+      teslaCard.classList.toggle('visible', Boolean(preset.hasTeslaFlip));
+      if (preset.hasAirfoil) updateAirfoilReadout();
+      if (preset.hasTeslaFlip) updateTeslaReadout();
+
+      syncPhysicsSliders();
+      setPaused(false);
+      pokeActivity();
+    }
+
+    // Tool selection
+    document.querySelectorAll('[data-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTool = btn.dataset.tool;
+        document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('active', b === btn));
+        pokeActivity();
+      });
+    });
+
+    // Visual mode selection
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        visualMode = btn.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+        pokeActivity();
+      });
+    });
+
+    document.getElementById('brushRange').addEventListener('input', (e) => {
+      brushRadius = Number(e.target.value);
+      pokeActivity();
+    });
+
+    vectorsBtn.addEventListener('click', () => {
+      showVectors = !showVectors;
+      vectorsBtn.classList.toggle('active', showVectors);
+      pokeActivity();
+    });
+
+    function setPaused(next) {
+      paused = next;
+      pauseBanner.classList.toggle('visible', paused);
+      pauseBtn.textContent = paused ? '▶ Play' : '⏸ Pause';
+      pauseBtn.classList.toggle('active', paused);
+    }
+
+    pauseBtn.addEventListener('click', () => {
+      setPaused(!paused);
+      pokeActivity();
+    });
+    pauseBanner.addEventListener('click', () => {
+      setPaused(false);
+      pokeActivity();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      sim.resetFlow({ perturb: true });
+      sim.stepMany(80, { advectSmoke: true });
+      pokeActivity();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      sim.clearObstacles();
+      pokeActivity();
+    });
+
+    // Airfoil live sliders
+    function onAirfoilChange() {
+      airfoilState.alpha = Number(alphaRange.value);
+      airfoilState.camber = Number(camberRange.value);
+      airfoilState.thickness = Number(thickRange.value);
+      updateAirfoilReadout();
+      sim.updatePresetGeometry(sim.presetId, airfoilState);
+      pokeActivity();
+    }
+    alphaRange.addEventListener('input', onAirfoilChange);
+    camberRange.addEventListener('input', onAirfoilChange);
+    thickRange.addEventListener('input', onAirfoilChange);
+
+    // Tesla Valve flip button
+    document.getElementById('teslaFlipBtn').addEventListener('click', () => {
+      // Snapshot current steady pressure drop before flipping
+      if (sim.stepCount > 200) {
+        if (teslaReverse) teslaRevDp = sim.deltaP;
+        else teslaFwdDp = sim.deltaP;
+      }
+      teslaReverse = !teslaReverse;
+      sim.loadPreset('tesla', { teslaReverse });
+      sim.stepMany(160, { advectSmoke: true });
+      updateTeslaReadout();
+      pokeActivity();
+    });
+
+    // Wind & Viscosity sliders
+    windRange.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      sim.setParameters({ u0: v });
+      windVal.textContent = v.toFixed(3);
+      pokeActivity();
+    });
+    viscRange.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      sim.setParameters({ nu: v });
+      viscVal.textContent = v.toFixed(4);
+      pokeActivity();
+    });
+    speedRange.addEventListener('input', (e) => {
+      stepsPerFrame = Number(e.target.value);
+      speedVal.textContent = `${stepsPerFrame}×`;
+      pokeActivity();
+    });
+
+    // Canvas drawing interaction
+    function canvasToGrid(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const gx = ((clientX - rect.left) / rect.width) * W;
+      const gy = ((clientY - rect.top) / rect.height) * H;
+      return { gx, gy };
+    }
+
+    function applyToolAt(gx, gy) {
+      if (activeTool === 'paint') {
+        sim.paintSolid(gx, gy, brushRadius, true);
+      } else if (activeTool === 'erase') {
+        sim.paintSolid(gx, gy, brushRadius, false);
+      } else if (activeTool === 'smoke') {
+        sim.injectSmokePuff(gx, gy, brushRadius + 2, smokeChannelToggle);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pointerDown = true;
+      smokeChannelToggle = 1 - smokeChannelToggle;
+      const pos = canvasToGrid(e.clientX, e.clientY);
+      pointerPos = pos;
+      applyToolAt(pos.gx, pos.gy);
+      pokeActivity();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = canvasToGrid(e.clientX, e.clientY);
+      pointerPos = pos;
+      if (pointerDown) {
+        applyToolAt(pos.gx, pos.gy);
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => { pointerDown = false; });
+    canvas.addEventListener('pointerleave', () => { pointerDown = false; pointerPos = null; });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setPaused(!paused);
+      } else if (e.key === 'r' || e.key === 'R') {
+        sim.resetFlow({ perturb: true });
+        sim.stepMany(80, { advectSmoke: true });
+      } else if (e.key === 'v' || e.key === 'V') {
+        showVectors = !showVectors;
+        vectorsBtn.classList.toggle('active', showVectors);
+      } else if (e.key >= '1' && e.key <= '8') {
+        const idx = Number(e.key) - 1;
+        if (PRESETS[idx]) selectPreset(PRESETS[idx].id);
+      }
+      pokeActivity();
+    });
+
+    // Battery-friendly idle auto-pause (5 minutes) & hidden-tab pause
+    function pokeActivity() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => setPaused(true), 5 * 60 * 1000);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) setPaused(true);
+    });
+
+    // Render Force Oscilloscope
+    function drawScope() {
+      const sw = scopeCanvas.width;
+      const sh = scopeCanvas.height;
+      scopeCtx.clearRect(0, 0, sw, sh);
+
+      // Subtle grid + zero line
+      const midY = sh * 0.54;
+      scopeCtx.strokeStyle = 'rgba(148,163,184,0.16)';
+      scopeCtx.lineWidth = 1;
+      scopeCtx.setLineDash([3, 3]);
+      scopeCtx.beginPath();
+      scopeCtx.moveTo(0, midY);
+      scopeCtx.lineTo(sw, midY);
+      scopeCtx.stroke();
+      scopeCtx.setLineDash([]);
+
+      const N = sim.histFilled;
+      if (N < 2) return;
+      const start = (sim.histIdx - N + sim.historyLen) % sim.historyLen;
+
+      // Auto-range cleanly for both external airfoils (|C| ~ 1-3) and enclosed valves (|C| ~ 40)
+      let maxAbs = 1.5;
+      for (let i = 0; i < N; i++) {
+        const idx = (start + i) % sim.historyLen;
+        const a = Math.max(Math.abs(sim.clHistory[idx]), Math.abs(sim.cdHistory[idx]));
+        if (Number.isFinite(a) && a > maxAbs && a < 500) maxAbs = a;
+      }
+      const scaleY = (sh * 0.42) / maxAbs;
+
+      // Draw C_D (amber)
+      scopeCtx.strokeStyle = '#fbbf24';
+      scopeCtx.lineWidth = 1.5;
+      scopeCtx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const idx = (start + i) % sim.historyLen;
+        const x = (i / (sim.historyLen - 1)) * sw;
+        const y = Math.max(3, Math.min(sh - 3, midY - sim.cdHistory[idx] * scaleY));
+        if (i === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+
+      // Draw C_L (cyan)
+      scopeCtx.strokeStyle = '#38bdf8';
+      scopeCtx.lineWidth = 1.8;
+      scopeCtx.beginPath();
+      for (let i = 0; i < N; i++) {
+        const idx = (start + i) % sim.historyLen;
+        const x = (i / (sim.historyLen - 1)) * sw;
+        const y = Math.max(3, Math.min(sh - 3, midY - sim.clHistory[idx] * scaleY));
+        if (i === 0) scopeCtx.moveTo(x, y);
+        else scopeCtx.lineTo(x, y);
+      }
+      scopeCtx.stroke();
+    }
+
+    // Render Velocity Vector Arrows Overlay
+    function drawVectorsOverlay() {
+      const stride = 12;
+      const scaleX = canvas.width / W;
+      const scaleY = canvas.height / H;
+      const vecGain = 14 / Math.max(0.03, sim.u0);
+
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+
+      for (let y = 6; y < H - 5; y += stride) {
+        const row = y * W;
+        for (let x = 8; x < W - 6; x += stride) {
+          const idx = row + x;
+          if (sim.solid[idx]) continue;
+          const vx = sim.ux[idx];
+          const vy = sim.uy[idx];
+          const mag = Math.hypot(vx, vy);
+          if (mag < 0.002) continue;
+
+          const x0 = x * scaleX;
+          const y0 = y * scaleY;
+          // Cap arrow length so high-speed throats stay tidy
+          const rawLen = mag * vecGain;
+          const drawLen = Math.min(22, rawLen);
+          const dx = (vx / mag) * drawLen;
+          const dy = (vy / mag) * drawLen;
+          const x1 = x0 + dx;
+          const y1 = y0 + dy;
+
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+
+          // Crisp mini arrowhead
+          if (drawLen > 4) {
+            const ux = dx / drawLen;
+            const uy = dy / drawLen;
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 - ux * 4.0 - uy * 2.5, y1 - uy * 4.0 + ux * 2.5);
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x1 - ux * 4.0 + uy * 2.5, y1 - uy * 4.0 - ux * 2.5);
+          }
+        }
+      }
+      ctx.stroke();
+    }
+
+    function renderFrame() {
+      sim.renderToRGBA(imgData.data, visualMode);
+      offCtx.putImageData(imgData, 0, 0);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+
+      if (showVectors) drawVectorsOverlay();
+
+      // Draw interactive brush cursor preview
+      if (pointerPos) {
+        const sx = (pointerPos.gx / W) * canvas.width;
+        const sy = (pointerPos.gy / H) * canvas.height;
+        const sr = (brushRadius / W) * canvas.width;
+        ctx.save();
+        ctx.strokeStyle =
+          activeTool === 'smoke'
+            ? 'rgba(251, 191, 36, 0.85)'
+            : activeTool === 'erase'
+              ? 'rgba(251, 113, 133, 0.85)'
+              : 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Telemetry refresh (~12 Hz to keep DOM crisp and fast)
+    let lastHudUpdate = 0;
+    let frameCount = 0;
+    let fpsClock = performance.now();
+    let currentFps = 60;
+
+    function updateTelemetry(now) {
+      if (now - lastHudUpdate < 90) return;
+      lastHudUpdate = now;
+
+      const re = sim.reynolds;
+      rePill.innerHTML = `Re <strong>${Math.round(re)}</strong>`;
+      stepPill.innerHTML = `Step <strong>${sim.stepCount.toLocaleString()}</strong>`;
+
+      let regime = 'Laminar Steady';
+      if (re < 25) regime = 'Creeping Viscous';
+      else if (re < 52) regime = 'Laminar Attached';
+      else if (re < 260) regime = 'Vortex Shedding';
+      else regime = 'Energetic Wake';
+      regimePill.textContent = regime;
+
+      clVal.textContent = `${sim.cl >= 0 ? '+' : ''}${sim.cl.toFixed(2)}`;
+      cdVal.textContent = sim.cd.toFixed(2);
+      const ld = Math.abs(sim.cd) > 0.05 ? sim.cl / sim.cd : 0;
+      ldVal.textContent = `${ld >= 0 ? '+' : ''}${ld.toFixed(2)}`;
+      dpVal.textContent = sim.deltaP.toFixed(1);
+
+      // Update Tesla live diodicity capture once flow settles
+      if (sim.presetId === 'tesla' && sim.stepCount > 500) {
+        if (teslaReverse) teslaRevDp = sim.deltaP;
+        else teslaFwdDp = sim.deltaP;
+        updateTeslaReadout();
+      }
+
+      // Strouhal meter (scale 0.05 -> 0.30)
+      const stTh = roshkoStrouhal(re);
+      stTheoryVal.textContent = stTh > 0 ? stTh.toFixed(3) : '—';
+      const toPct = (v) => `${Math.max(2, Math.min(98, ((v - 0.05) / 0.25) * 100))}%`;
+      stTheoryMark.style.opacity = stTh > 0 ? '1' : '0';
+      if (stTh > 0) stTheoryMark.style.left = toPct(stTh);
+
+      if (sim.strouhal > 0.05) {
+        stMeasVal.textContent = sim.strouhal.toFixed(3);
+        stMeasMark.style.opacity = '1';
+        stMeasMark.style.left = toPct(sim.strouhal);
+      } else {
+        stMeasVal.textContent = sim.stepCount < 800 ? 'locking…' : 'steady';
+        stMeasMark.style.opacity = '0';
+      }
+
+      drawScope();
+    }
+
+    // Main loop
+    function loop(now) {
+      if (!paused) {
+        sim.stepMany(stepsPerFrame, { advectSmoke: true });
+      }
+      renderFrame();
+      updateTelemetry(now);
+
+      frameCount++;
+      if (now - fpsClock >= 500) {
+        currentFps = Math.round((frameCount * 1000) / (now - fpsClock));
+        fpsPill.innerHTML = `<strong>${paused ? 0 : currentFps}</strong> FPS`;
+        frameCount = 0;
+        fpsClock = now;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // Initialize default Kármán Vortex Street preset
+    selectPreset('karman');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

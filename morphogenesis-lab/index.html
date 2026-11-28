@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Morphogenesis Lab — Turing Reaction-Diffusion &amp; Living Coral Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080d16'/%3E%3Ccircle cx='12' cy='13' r='6' fill='none' stroke='%232dd4bf' stroke-width='2.4'/%3E%3Ccircle cx='20' cy='19' r='5.5' fill='none' stroke='%23fb7185' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23fef3c7'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #070b13;
+    --bg-elev: #0f1624;
+    --bg-card: #141e30;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hi: rgba(148, 163, 184, 0.34);
+    --text: #e8eef8;
+    --soft: #cbd5e1;
+    --muted: #8fa1b9;
+    --teal: #2dd4bf;
+    --cyan: #38bdf8;
+    --coral: #fb7185;
+    --gold: #fbbf24;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(900px 480px at 14% -5%, rgba(45, 212, 191, 0.10), transparent 55%),
+      radial-gradient(820px 440px at 90% 8%, rgba(251, 113, 133, 0.09), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 20px 56px;
+  }
+
+  /* Header */
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 22px;
+    border-radius: 16px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--soft);
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .hub-link:hover { color: #fff; border-color: var(--teal); text-decoration: none; }
+  h1 {
+    margin: 0;
+    font-size: clamp(20px, 2.4vw, 27px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  h1 .accent {
+    background: linear-gradient(90deg, var(--teal), var(--cyan), var(--coral));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    margin: 3px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  button.btn {
+    appearance: none;
+    background: rgba(30, 41, 59, 0.88);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button.btn:hover {
+    background: rgba(51, 65, 85, 0.96);
+    border-color: rgba(148, 163, 184, 0.58);
+  }
+  button.btn:active { transform: translateY(1px); }
+  button.btn.primary {
+    background: linear-gradient(135deg, rgba(45, 212, 191, 0.24), rgba(56, 189, 248, 0.24));
+    border-color: rgba(45, 212, 191, 0.58);
+    color: #fff;
+  }
+  button.btn.active {
+    background: rgba(45, 212, 191, 0.20);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  button.btn.coral-active {
+    background: rgba(251, 113, 133, 0.20);
+    border-color: var(--coral);
+    color: #fff;
+  }
+  button.btn.sm {
+    padding: 5px 9px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Main Workspace Grid */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.92fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .studio-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  /* Petri Dish Stage */
+  .stage-shell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 700px;
+    background: #04070d;
+    border-radius: 13px;
+    border: 1px solid var(--border-hi);
+    overflow: hidden;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+  }
+  canvas#dishCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .hud-pill {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text);
+    background: rgba(7, 11, 19, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-hi);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .hud-tl { top: 10px; left: 10px; }
+  .hud-tr { top: 10px; right: 10px; color: var(--teal); }
+  .hud-bl { bottom: 10px; left: 10px; color: var(--soft); max-width: calc(100% - 20px); }
+  .pause-banner {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(7, 11, 19, 0.42);
+    cursor: pointer;
+  }
+  .pause-banner.show { display: flex; }
+  .pause-chip {
+    background: rgba(15, 22, 36, 0.94);
+    border: 1px solid var(--teal);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Toolbar under Dish */
+  .dish-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tool-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+
+  /* Live Metrics Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .stat-box .k {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .stat-box .v {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--text);
+  }
+
+  /* Right Controls Column */
+  .panel-section {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sec-title {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .sec-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Presets Grid */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .preset-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .preset-btn:hover {
+    border-color: var(--border-hi);
+    background: rgba(30, 41, 59, 0.85);
+  }
+  .preset-btn.active {
+    border-color: var(--teal);
+    background: rgba(45, 212, 191, 0.12);
+  }
+  .preset-btn .p-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .preset-btn .p-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .preset-btn .p-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--teal);
+    background: rgba(45, 212, 191, 0.10);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .preset-btn .p-coords {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .preset-blurb {
+    margin: 9px 0 0;
+    font-size: 12.8px;
+    color: var(--soft);
+    background: rgba(45, 212, 191, 0.06);
+    border-left: 3px solid var(--teal);
+    padding: 7px 10px;
+    border-radius: 7px;
+  }
+
+  /* Interactive Atlas & Dispersion Canvases */
+  .mini-canvas-wrap {
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  canvas.mini-plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Sliders */
+  .slider-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    margin-top: 10px;
+  }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--soft);
+    margin-bottom: 3px;
+  }
+  .ctrl-label .val {
+    font-family: var(--mono);
+    color: var(--text);
+    font-weight: 600;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+    cursor: pointer;
+    height: 5px;
+  }
+  input[type="range"].coral { accent-color: var(--coral); }
+  input[type="range"].gold { accent-color: var(--gold); }
+  input[type="range"].violet { accent-color: var(--violet); }
+
+  /* Palette chips */
+  .palette-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--soft);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .pal-btn.active {
+    border-color: var(--teal);
+    color: #fff;
+    background: rgba(45, 212, 191, 0.14);
+  }
+  .pal-swatch {
+    width: 18px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Plain-English Explainer Card */
+  section.explainer {
+    margin-top: 18px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+  section.explainer h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    letter-spacing: -0.015em;
+  }
+  .exp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) {
+    .exp-grid { grid-template-columns: 1fr; }
+  }
+  .exp-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .exp-box h3 {
+    margin: 0 0 5px;
+    font-size: 14.5px;
+    color: var(--teal);
+  }
+  .exp-box p {
+    margin: 0;
+    font-size: 13.2px;
+    color: var(--soft);
+    line-height: 1.55;
+  }
+  .regime-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--soft);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  footer {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <div class="brand-row">
+        <a class="hub-link" href="/projects/index.html">&larr; All Labs</a>
+        <h1><span class="accent">Morphogenesis Lab</span> &mdash; Turing Reaction-Diffusion</h1>
+      </div>
+      <p class="subtitle">Two blind chemicals diffusing at different speeds paint living coral, dividing cells, fingerprints &amp; spiral waves. Draw directly on the dish!</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="btnPlayPause">Pause</button>
+      <button class="btn active" id="btnRelief">3D Wet Relief: ON</button>
+      <button class="btn" id="btnReseed">Reseed Dish</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+  </header>
+
+  <div class="studio-grid">
+    <!-- LEFT: LIVE PETRI DISH -->
+    <div class="card">
+      <div class="stage-shell" id="stageShell">
+        <canvas id="dishCanvas" width="256" height="256" aria-label="Interactive Gray-Scott Reaction-Diffusion Dish"></canvas>
+        <div class="hud-pill hud-tl" id="hudMode">Brain Coral &bull; F=0.0545, k=0.0620</div>
+        <div class="hud-pill hud-tr" id="hudFps">60 FPS</div>
+        <div class="hud-pill hud-bl" id="hudHint">Left-drag: paint activator V &bull; Right-drag: erase channel</div>
+        <div class="pause-banner" id="pauseBanner">
+          <div class="pause-chip" id="pauseChip">Paused &mdash; Click to Resume</div>
+        </div>
+      </div>
+
+      <div class="dish-toolbar">
+        <div class="tool-group">
+          <span class="tool-label">Brush:</span>
+          <button class="btn sm active" id="toolPaint">Paint Life (V)</button>
+          <button class="btn sm" id="toolErase">Carve Gap (U)</button>
+        </div>
+        <div class="tool-group">
+          <span class="tool-label">Seed:</span>
+          <button class="btn sm" data-seed="cluster">Cluster</button>
+          <button class="btn sm" data-seed="ring">Ring</button>
+          <button class="btn sm" data-seed="spores">Spores</button>
+          <button class="btn sm" data-seed="cross">Cross</button>
+          <button class="btn sm" data-seed="grid">Atlas Grid</button>
+        </div>
+      </div>
+
+      <div class="dish-toolbar" style="margin-top:10px;">
+        <div class="palette-row" id="paletteRow">
+          <button class="pal-btn active" data-pal="coral">
+            <span class="pal-swatch" style="background:linear-gradient(90deg,#0b152a,#14b8a6,#fb7185,#fff1f2);"></span>Coral
+          </button>
+          <button class="pal-btn" data-pal="tidepool">
+            <span class="pal-swatch" style="background:linear-gradient(90deg,#071324,#0284c7,#2dd4bf,#ecfeff);"></span>Tidepool
+          </button>
+          <button class="pal-btn" data-pal="silver">
+            <span class="pal-swatch" style="background:linear-gradient(90deg,#090d14,#475569,#cbd5e1,#ffffff);"></span>Electron SEM
+          </button>
+          <button class="pal-btn" data-pal="zebra">
+            <span class="pal-swatch" style="background:linear-gradient(90deg,#f5f0e6,#94a3b8,#1e293b,#090d16);"></span>Zebra Ink
+          </button>
+          <button class="pal-btn" data-pal="ember">
+            <span class="pal-swatch" style="background:linear-gradient(90deg,#0f090c,#b91c1c,#f97316,#fef08a);"></span>Ember
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="k">Sim Steps</div>
+          <div class="v" id="statSteps">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Active Area</div>
+          <div class="v" id="statActive" style="color:var(--teal);">0.0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Measured Scale</div>
+          <div class="v" id="statLambda" style="color:var(--cyan);">&mdash;</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">Turing Predict</div>
+          <div class="v" id="statPredict" style="color:var(--gold);">&mdash;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: PRESETS, PEARSON PHASE ATLAS & TURING DISPERSION -->
+    <div class="card">
+      <div class="panel-section">
+        <div class="sec-head">
+          <span class="sec-title">1. Living Presets</span>
+          <span class="sec-hint">Click to morph or reseed</span>
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+        <div class="preset-blurb" id="presetBlurb"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-head">
+          <span class="sec-title">2. Pearson (F, k) Phase Atlas</span>
+          <span class="sec-hint">Click/drag to morph live!</span>
+        </div>
+        <div class="mini-canvas-wrap">
+          <canvas id="atlasCanvas" class="mini-plot" width="380" height="220"></canvas>
+        </div>
+
+        <div class="slider-grid">
+          <div>
+            <div class="ctrl-label"><span>Feed rate <strong>F</strong></span><span class="val" id="valF">0.0545</span></div>
+            <input type="range" id="sliderF" min="0.008" max="0.082" step="0.0005" value="0.0545" />
+          </div>
+          <div>
+            <div class="ctrl-label"><span>Kill rate <strong>k</strong></span><span class="val" id="valK">0.0620</span></div>
+            <input type="range" class="coral" id="sliderK" min="0.040" max="0.069" step="0.0002" value="0.0620" />
+          </div>
+          <div>
+            <div class="ctrl-label"><span>Grain Anisotropy</span><span class="val" id="valAniso">0.00</span></div>
+            <input type="range" class="gold" id="sliderAniso" min="-0.45" max="0.45" step="0.01" value="0.00" />
+          </div>
+          <div>
+            <div class="ctrl-label"><span>Steps / Frame</span><span class="val" id="valSpeed">10</span></div>
+            <input type="range" class="violet" id="sliderSpeed" min="2" max="20" step="1" value="10" />
+          </div>
+          <div>
+            <div class="ctrl-label"><span>Brush Radius</span><span class="val" id="valBrush">7 px</span></div>
+            <input type="range" id="sliderBrush" min="2" max="22" step="1" value="7" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn sm" id="btnAtlasToggle" style="width:100%;">Spatial Atlas Mode: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="sec-head">
+          <span class="sec-title">3. Turing Instability Spectrum &lambda;(q)</span>
+          <span class="sec-hint">Exact Jacobian eigenvalues</span>
+        </div>
+        <div class="mini-canvas-wrap">
+          <canvas id="dispCanvas" class="mini-plot" width="380" height="122" style="cursor:default;"></canvas>
+        </div>
+        <div class="regime-pill" id="regimeText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAIN ENGLISH EXPLAINER -->
+  <section class="explainer">
+    <h2>How Two Simple Chemicals Paint Coral, Dividing Cells &amp; Zebra Stripes</h2>
+    <div class="exp-grid">
+      <div class="exp-box">
+        <h3>1. Food (U) Meets Activator (V)</h3>
+        <p>
+          Imagine a petri dish full of invisible nutrient <strong>U</strong>. Whenever two molecules of activator <strong>V</strong> meet one <strong>U</strong>, they convert it into more <strong>V</strong> (<code>U + 2V &rarr; 3V</code>).
+          Fresh food <strong>U</strong> constantly trickles in at rate <strong>F</strong> (Feed), while spent <strong>V</strong> slowly fades out at rate <strong>k</strong> (Kill).
+        </p>
+      </div>
+      <div class="exp-box">
+        <h3>2. The 2-to-1 Diffusion Trick</h3>
+        <p>
+          Alan Turing discovered in 1952 that diffusion doesn't always blur things out! Because nutrient <strong>U</strong> spreads <strong>twice as fast</strong> as activator <strong>V</strong> (<code>D<sub>u</sub> = 2 D<sub>v</sub></code>), a growing spot greedily drains food from its neighbors, starving out rivals nearby and locking in a natural spacing — coral branches, leopard spots, or fingerprint ridges.
+        </p>
+      </div>
+      <div class="exp-box">
+        <h3>3. Life Beyond the Fold (Try Living Atlas!)</h3>
+        <p>
+          Right above the dashed gold <strong>saddle-node curve</strong> on the Phase Atlas, uniform life is mathematically impossible — yet localized droplets survive and pinch in half (<strong>Cell Mitosis</strong>) purely by sipping food sideways! Click <strong>Living Phase Atlas</strong> to watch all regimes grow side-by-side, and <strong>double-click any region</strong> on the dish to zoom into its exact recipe.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Gray-Scott PDE on a 256&times;256 Float32 grid &bull; 9-point isotropic Laplacian (<code>D<sub>u</sub>=1.0, D<sub>v</sub>=0.5</code>) &bull; Zero dependencies &bull; Auto-pauses when hidden or idle.</div>
+    <div><a href="/projects/index.html">&larr; Back to Interactive Labs Hub</a></div>
+  </footer>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(() => {
+  const {
+    PRESETS,
+    ATLAS_BOUNDS,
+    saddleNodeK,
+    hopfK,
+    dispersionCurve,
+    GrayScottEngine
+  } = window.MorphogenesisEngine;
+
+  // =========================================================================
+  // 1. COLOR PALETTE LUTs (256-entry RGB ramps)
+  // =========================================================================
+  const PALETTE_STOPS = {
+    coral: [
+      [0.00, [8, 14, 28]],
+      [0.18, [13, 46, 72]],
+      [0.36, [20, 148, 142]],
+      [0.58, [94, 234, 212]],
+      [0.80, [251, 113, 133]],
+      [1.00, [255, 241, 242]]
+    ],
+    tidepool: [
+      [0.00, [6, 15, 30]],
+      [0.20, [12, 74, 110]],
+      [0.45, [14, 165, 233]],
+      [0.72, [45, 212, 191]],
+      [0.92, [186, 250, 242]],
+      [1.00, [245, 255, 254]]
+    ],
+    silver: [
+      [0.00, [9, 13, 20]],
+      [0.25, [40, 52, 68]],
+      [0.52, [118, 136, 158]],
+      [0.78, [206, 218, 232]],
+      [1.00, [252, 254, 255]]
+    ],
+    zebra: [
+      [0.00, [244, 239, 228]],
+      [0.28, [224, 216, 202]],
+      [0.48, [118, 126, 138]],
+      [0.72, [30, 38, 52]],
+      [1.00, [10, 14, 22]]
+    ],
+    ember: [
+      [0.00, [12, 8, 14]],
+      [0.22, [88, 16, 36]],
+      [0.46, [196, 38, 38]],
+      [0.70, [249, 115, 22]],
+      [0.90, [253, 224, 71]],
+      [1.00, [255, 252, 224]]
+    ]
+  };
+
+  function buildLUT(stops) {
+    const lut = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255;
+      let j = 0;
+      while (j < stops.length - 2 && t > stops[j + 1][0]) j++;
+      const [t0, c0] = stops[j];
+      const [t1, c1] = stops[j + 1];
+      const f = t1 > t0 ? Math.max(0, Math.min(1, (t - t0) / (t1 - t0))) : 0;
+      lut[i * 3] = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+      lut[i * 3 + 1] = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+      lut[i * 3 + 2] = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+    }
+    return lut;
+  }
+
+  const LUTS = {};
+  for (const [k, stops] of Object.entries(PALETTE_STOPS)) LUTS[k] = buildLUT(stops);
+
+  // =========================================================================
+  // 2. SIMULATION & UI STATE
+  // =========================================================================
+  const GRID = 256;
+  const sim = new GrayScottEngine(GRID, GRID, { F: 0.0545, k: 0.0620 });
+
+  const ui = {
+    presetId: 'coral',
+    palette: 'coral',
+    relief3D: true,
+    running: true,
+    idlePaused: false,
+    stepsPerFrame: 10,
+    brushRadius: 7,
+    eraseTool: false,
+    lastActivity: performance.now(),
+    frameCount: 0,
+    fpsLastTime: performance.now(),
+    fps: 60,
+    lastDiagTime: 0
+  };
+
+  // DOM refs
+  const dishCanvas = document.getElementById('dishCanvas');
+  const dishCtx = dishCanvas.getContext('2d', { alpha: false });
+  const dishImg = dishCtx.createImageData(GRID, GRID);
+  const dishPixels = dishImg.data;
+
+  const atlasCanvas = document.getElementById('atlasCanvas');
+  const atlasCtx = atlasCanvas.getContext('2d');
+  const dispCanvas = document.getElementById('dispCanvas');
+  const dispCtx = dispCanvas.getContext('2d');
+
+  const hudMode = document.getElementById('hudMode');
+  const hudFps = document.getElementById('hudFps');
+  const hudHint = document.getElementById('hudHint');
+  const pauseBanner = document.getElementById('pauseBanner');
+  const pauseChip = document.getElementById('pauseChip');
+
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnRelief = document.getElementById('btnRelief');
+  const btnReseed = document.getElementById('btnReseed');
+  const btnClear = document.getElementById('btnClear');
+  const toolPaint = document.getElementById('toolPaint');
+  const toolErase = document.getElementById('toolErase');
+  const btnAtlasToggle = document.getElementById('btnAtlasToggle');
+
+  const sliderF = document.getElementById('sliderF');
+  const sliderK = document.getElementById('sliderK');
+  const sliderAniso = document.getElementById('sliderAniso');
+  const sliderSpeed = document.getElementById('sliderSpeed');
+  const sliderBrush = document.getElementById('sliderBrush');
+  const valF = document.getElementById('valF');
+  const valK = document.getElementById('valK');
+  const valAniso = document.getElementById('valAniso');
+  const valSpeed = document.getElementById('valSpeed');
+  const valBrush = document.getElementById('valBrush');
+
+  const presetGrid = document.getElementById('presetGrid');
+  const presetBlurb = document.getElementById('presetBlurb');
+  const regimeText = document.getElementById('regimeText');
+
+  const statSteps = document.getElementById('statSteps');
+  const statActive = document.getElementById('statActive');
+  const statLambda = document.getElementById('statLambda');
+  const statPredict = document.getElementById('statPredict');
+
+  function touchActivity() {
+    ui.lastActivity = performance.now();
+    if (ui.idlePaused) {
+      ui.idlePaused = false;
+      setRunning(true);
+    }
+  }
+
+  function setRunning(flag, reason = '') {
+    ui.running = flag;
+    btnPlayPause.textContent = flag ? 'Pause' : 'Play';
+    btnPlayPause.classList.toggle('primary', flag);
+    if (!flag) {
+      pauseChip.textContent = reason || 'Paused — Click to Resume';
+      pauseBanner.classList.add('show');
+    } else {
+      pauseBanner.classList.remove('show');
+      ui.idlePaused = false;
+      ui.lastActivity = performance.now();
+    }
+  }
+
+  // =========================================================================
+  // 3. 3D PHONG RELIEF + LUT RENDERER
+  // =========================================================================
+  function renderDish() {
+    const v = sim.v;
+    const W = GRID;
+    const H = GRID;
+    const lut = LUTS[ui.palette] || LUTS.coral;
+    const px = dishPixels;
+    const relief = ui.relief3D;
+    const isZebra = ui.palette === 'zebra';
+
+    // Directional light from top-left + half-vector for wet specular glint
+    const lx = -0.58, ly = -0.58, lz = 0.57;
+    const hx = -0.34, hy = -0.34, hz = 0.88;
+    const bumpScale = isZebra ? 10.0 : 15.0;
+
+    for (let y = 0; y < H; y++) {
+      const yUp = y === 0 ? H - 1 : y - 1;
+      const yDn = y === H - 1 ? 0 : y + 1;
+      const row = y * W;
+      const rowUp = yUp * W;
+      const rowDn = yDn * W;
+
+      for (let x = 0; x < W; x++) {
+        const i = row + x;
+        const vc = v[i];
+        // Map typical Gray-Scott v in [0, 0.48] gracefully across the full [0, 255] LUT
+        let normV = vc * 2.25;
+        if (normV > 1.0) normV = 1.0;
+        else if (normV < 0.0) normV = 0.0;
+
+        const lutIdx = ((normV * 255) | 0) * 3;
+        let r = lut[lutIdx];
+        let g = lut[lutIdx + 1];
+        let b = lut[lutIdx + 2];
+
+        if (relief) {
+          const xL = x === 0 ? W - 1 : x - 1;
+          const xR = x === W - 1 ? 0 : x + 1;
+          const gx = (v[row + xR] - v[row + xL]) * bumpScale;
+          const gy = (v[rowDn + x] - v[rowUp + x]) * bumpScale;
+          const invLen = 1.0 / Math.sqrt(gx * gx + gy * gy + 1.0);
+          const nx = -gx * invLen;
+          const ny = -gy * invLen;
+          const nz = invLen;
+
+          let ndl = nx * lx + ny * ly + nz * lz;
+          if (ndl < 0) ndl = 0;
+          const shade = isZebra ? (0.76 + 0.34 * ndl) : (0.58 + 0.62 * ndl);
+
+          let ndh = nx * hx + ny * hy + nz * hz;
+          if (ndh < 0) ndh = 0;
+          // Fast pow(ndh, 16) via squaring 4 times
+          let spec = ndh * ndh;
+          spec *= spec;
+          spec *= spec;
+          spec *= spec;
+          const specBoost = (isZebra ? 16 : 62) * spec * Math.min(1, vc * 4.5);
+
+          r = Math.min(255, Math.max(0, (r * shade + specBoost) | 0));
+          g = Math.min(255, Math.max(0, (g * shade + specBoost) | 0));
+          b = Math.min(255, Math.max(0, (b * shade + specBoost) | 0));
+        }
+
+        const o = i << 2;
+        px[o] = r;
+        px[o + 1] = g;
+        px[o + 2] = b;
+        px[o + 3] = 255;
+      }
+    }
+
+    dishCtx.putImageData(dishImg, 0, 0);
+
+    // In Living Atlas mode, overlay subtle crisp axis ticks & saddle-node guide directly on the dish!
+    if (sim.atlasMode) {
+      dishCtx.save();
+      dishCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      dishCtx.lineWidth = 1;
+      dishCtx.setLineDash([4, 3]);
+      dishCtx.beginPath();
+      let started = false;
+      const { fMin, fMax, kMin, kMax } = ATLAS_BOUNDS;
+      for (let py = 0; py < GRID; py += 2) {
+        const F = fMin + (1 - py / (GRID - 1)) * (fMax - fMin);
+        const kSn = saddleNodeK(F);
+        if (kSn >= kMin && kSn <= kMax) {
+          const pxPos = ((kSn - kMin) / (kMax - kMin)) * (GRID - 1);
+          if (!started) { dishCtx.moveTo(pxPos, py); started = true; }
+          else dishCtx.lineTo(pxPos, py);
+        }
+      }
+      dishCtx.stroke();
+      dishCtx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 4. INTERACTIVE PEARSON (F, k) PHASE ATLAS PLOT
+  // =========================================================================
+  const AP = { l: 42, r: 14, t: 14, b: 30 };
+  const atlasOff = document.createElement('canvas');
+  atlasOff.width = atlasCanvas.width;
+  atlasOff.height = atlasCanvas.height;
+
+  function kToX(k) {
+    const pw = atlasCanvas.width - AP.l - AP.r;
+    return AP.l + ((k - ATLAS_BOUNDS.kMin) / (ATLAS_BOUNDS.kMax - ATLAS_BOUNDS.kMin)) * pw;
+  }
+  function fToY(F) {
+    const ph = atlasCanvas.height - AP.t - AP.b;
+    return AP.t + ((ATLAS_BOUNDS.fMax - F) / (ATLAS_BOUNDS.fMax - ATLAS_BOUNDS.fMin)) * ph;
+  }
+
+  function buildAtlasBackground() {
+    const ctx = atlasOff.getContext('2d');
+    const W = atlasOff.width, H = atlasOff.height;
+    const pw = W - AP.l - AP.r, ph = H - AP.t - AP.b;
+    ctx.fillStyle = '#060a12';
+    ctx.fillRect(0, 0, W, H);
+
+    // Shade analytical regions pixel-by-pixel inside plot box
+    const img = ctx.createImageData(pw, ph);
+    const d = img.data;
+    const { fMin, fMax, kMin, kMax } = ATLAS_BOUNDS;
+    for (let py = 0; py < ph; py++) {
+      const F = fMax - (py / (ph - 1)) * (fMax - fMin);
+      const kSn = saddleNodeK(F);
+      const kH = hopfK(F);
+      for (let px = 0; px < pw; px++) {
+        const k = kMin + (px / (pw - 1)) * (kMax - kMin);
+        let r = 10, g = 14, b = 24;
+        if (k > kSn) {
+          const dist = k - kSn;
+          if (F >= 0.012 && F <= 0.078 && dist <= 0.0085) {
+            // Subcritical pulse/mitosis/maze corridor!
+            const glow = Math.exp(-Math.pow((dist - 0.0032) / 0.0035, 2));
+            r = Math.round(14 + 34 * glow);
+            g = Math.round(28 + 68 * glow);
+            b = Math.round(38 + 56 * glow);
+          } else {
+            // Extinction zone
+            r = 14; g = 12; b = 22;
+          }
+        } else if (kH !== null && k > kH) {
+          // Hopf / Turing-Hopf active wave zone
+          r = 16; g = 42; b = 64;
+        } else {
+          // Uniform active / stable branch
+          r = 14; g = 26; b = 46;
+        }
+        const idx = (py * pw + px) * 4;
+        d[idx] = r; d[idx + 1] = g; d[idx + 2] = b; d[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, AP.l, AP.t);
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1;
+    [0.045, 0.050, 0.055, 0.060, 0.065].forEach(k => {
+      const x = kToX(k);
+      ctx.beginPath(); ctx.moveTo(x, AP.t); ctx.lineTo(x, AP.t + ph); ctx.stroke();
+      ctx.fillStyle = '#8fa1b9';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(k.toFixed(3), x, H - 14);
+    });
+    [0.02, 0.04, 0.06, 0.08].forEach(F => {
+      const y = fToY(F);
+      ctx.beginPath(); ctx.moveTo(AP.l, y); ctx.lineTo(AP.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#8fa1b9';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(F.toFixed(2), AP.l - 5, y + 3);
+    });
+
+    // Saddle-node fold curve k_sn(F)
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 140; i++) {
+      const F = fMin + (i / 140) * (fMax - fMin);
+      const k = saddleNodeK(F);
+      if (k < kMin || k > kMax) continue;
+      const x = kToX(k), y = fToY(F);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Hopf curve k_hopf(F)
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    started = false;
+    for (let i = 0; i <= 140; i++) {
+      const F = fMin + (i / 140) * (0.0625 - fMin);
+      const k = hopfK(F);
+      if (k === null || k < kMin || k > kMax) continue;
+      const x = kToX(k), y = fToY(F);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Border & axis titles
+    ctx.strokeStyle = 'rgba(148,163,184,0.32)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(AP.l, AP.t, pw, ph);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '10.5px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Kill rate k', AP.l + pw * 0.5, H - 3);
+    ctx.save();
+    ctx.translate(11, AP.t + ph * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Feed F', 0, 0);
+    ctx.restore();
+
+    // Region legend labels
+    ctx.font = 'bold 9.5px ui-monospace, monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'left';
+    ctx.fillText('Saddle-Node Fold', AP.l + 6, AP.t + 13);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('Hopf Curve', AP.l + 6, AP.t + 25);
+    ctx.fillStyle = 'rgba(45,212,191,0.9)';
+    ctx.textAlign = 'right';
+    ctx.fillText('Mitosis/Spots', AP.l + pw - 6, AP.t + ph - 10);
+    ctx.fillStyle = 'rgba(251,113,133,0.72)';
+    ctx.fillText('Extinction', AP.l + pw - 6, AP.t + 15);
+  }
+  buildAtlasBackground();
+
+  function renderAtlasOverlay() {
+    atlasCtx.drawImage(atlasOff, 0, 0);
+    // Draw preset pins
+    for (const p of PRESETS) {
+      if (p.atlasMode) continue;
+      const x = kToX(p.k), y = fToY(p.F);
+      const isCur = p.id === ui.presetId && !sim.atlasMode;
+      atlasCtx.fillStyle = isCur ? '#2dd4bf' : 'rgba(226,232,240,0.68)';
+      atlasCtx.beginPath();
+      atlasCtx.arc(x, y, isCur ? 4.2 : 2.8, 0, Math.PI * 2);
+      atlasCtx.fill();
+    }
+
+    if (sim.atlasMode) {
+      atlasCtx.strokeStyle = 'rgba(45, 212, 191, 0.85)';
+      atlasCtx.lineWidth = 2;
+      atlasCtx.strokeRect(AP.l + 1, AP.t + 1, atlasCanvas.width - AP.l - AP.r - 2, atlasCanvas.height - AP.t - AP.b - 2);
+    } else {
+      const cx = kToX(sim.k), cy = fToY(sim.F);
+      atlasCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+      atlasCtx.lineWidth = 1;
+      atlasCtx.beginPath();
+      atlasCtx.moveTo(AP.l, cy); atlasCtx.lineTo(atlasCanvas.width - AP.r, cy);
+      atlasCtx.moveTo(cx, AP.t); atlasCtx.lineTo(cx, atlasCanvas.height - AP.b);
+      atlasCtx.stroke();
+
+      atlasCtx.fillStyle = '#fb7185';
+      atlasCtx.beginPath(); atlasCtx.arc(cx, cy, 5.5, 0, Math.PI * 2); atlasCtx.fill();
+      atlasCtx.strokeStyle = '#ffffff';
+      atlasCtx.lineWidth = 1.8;
+      atlasCtx.stroke();
+    }
+  }
+
+  // =========================================================================
+  // 5. TURING DISPERSION SPECTRUM PLOT Re(lambda(q))
+  // =========================================================================
+  function renderDispersion() {
+    const ctx = dispCtx;
+    const W = dispCanvas.width, H = dispCanvas.height;
+    const P = { l: 42, r: 14, t: 14, b: 24 };
+    const pw = W - P.l - P.r, ph = H - P.t - P.b;
+
+    ctx.fillStyle = '#060a12';
+    ctx.fillRect(0, 0, W, H);
+
+    if (sim.atlasMode) {
+      ctx.fillStyle = '#8fa1b9';
+      ctx.font = '12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Living Atlas Mode: every (F, k) point runs simultaneously!', W / 2, H / 2 - 4);
+      ctx.fillStyle = '#2dd4bf';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText('Double-click anywhere on the dish to inspect its dispersion curve', W / 2, H / 2 + 14);
+      statPredict.textContent = 'All scales';
+      regimeText.textContent = 'Spatial Atlas: F varies vertically [0.008..0.082], k horizontally [0.040..0.069].';
+      return;
+    }
+
+    const d = dispersionCurve(sim.F, sim.k, sim.Du, sim.Dv, 1.4, 84);
+    if (!d.hasNontrivial) {
+      // Draw zero axis & explain Subcritical Corridor vs Extinction cleanly
+      const y0 = P.t + ph * 0.5;
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.beginPath(); ctx.moveTo(P.l, y0); ctx.lineTo(P.l + pw, y0); ctx.stroke();
+
+      const isSub = d.regime.includes('Subcritical');
+      ctx.fillStyle = isSub ? '#2dd4bf' : '#fb7185';
+      ctx.font = 'bold 11.5px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        isSub ? 'Subcritical Pulse Corridor (above saddle-node fold)' : 'Extinction Zone (too far above fold)',
+        W / 2,
+        y0 - 8
+      );
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10.5px ui-monospace, monospace';
+      ctx.fillText(
+        isSub
+          ? 'No uniform life state exists — localized seeds survive via Du = 2 Dv!'
+          : 'Seeds decay back to dead state (u=1, v=0); lower k or raise F.',
+        W / 2,
+        y0 + 14
+      );
+      statPredict.textContent = isSub ? 'Subcritical' : 'Decays';
+      regimeText.textContent = d.regime + ` (k − k_sn = +${(d.aboveFold || 0).toFixed(4)})`;
+      return;
+    }
+
+    // Plot Re(lambda(q)) and Im(lambda(q))
+    const qMax = 1.4;
+    const minY = -0.06, maxY = Math.max(0.032, d.peakRe * 1.35);
+    const qx = q => P.l + (q / qMax) * pw;
+    const ly = val => P.t + ((maxY - Math.max(minY, Math.min(maxY, val))) / (maxY - minY)) * ph;
+
+    // Zero growth line
+    const yZero = ly(0);
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.08)';
+    ctx.fillRect(P.l, P.t, pw, Math.max(0, yZero - P.t));
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(P.l, yZero); ctx.lineTo(P.l + pw, yZero); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Shaded positive Turing band under curve
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.22)';
+    ctx.beginPath();
+    let inPos = false;
+    for (const pt of d.points) {
+      const x = qx(pt.q), y = ly(pt.re);
+      if (pt.re > 0) {
+        if (!inPos) { ctx.moveTo(x, yZero); inPos = true; }
+        ctx.lineTo(x, y);
+      } else if (inPos) {
+        ctx.lineTo(x, yZero);
+        inPos = false;
+      }
+    }
+    if (inPos) ctx.lineTo(qx(qMax), yZero);
+    ctx.closePath();
+    ctx.fill();
+
+    // Imaginary frequency curve (dashed cyan) if nonzero
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    d.points.forEach((pt, idx) => {
+      const x = qx(pt.q), y = ly(pt.im);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Real growth curve Re(lambda(q))
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    d.points.forEach((pt, idx) => {
+      const x = qx(pt.q), y = ly(pt.re);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Peak marker
+    if (d.peakRe > 0) {
+      const px = qx(d.peakQ), py = ly(d.peakRe);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(px, py, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 10px ui-monospace, monospace';
+      ctx.textAlign = px > P.l + pw * 0.65 ? 'right' : 'left';
+      const label = d.wavelengthPx ? `q*=${d.peakQ.toFixed(2)} (Λ≈${d.wavelengthPx.toFixed(1)}px)` : `Hopf q=0`;
+      ctx.fillText(label, px + (px > P.l + pw * 0.65 ? -7 : 7), Math.max(P.t + 11, py - 4));
+    }
+
+    // Axes labels
+    ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+    ctx.strokeRect(P.l, P.t, pw, ph);
+    ctx.fillStyle = '#8fa1b9';
+    ctx.font = '9.5px ui-monospace, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('0', P.l - 5, yZero + 3);
+    ctx.fillText('+' + maxY.toFixed(2), P.l - 5, P.t + 8);
+    ctx.textAlign = 'center';
+    ctx.fillText('Spatial wavenumber q (rad/px) — green=Re(λ), dashed=Im(λ)', P.l + pw * 0.5, H - 6);
+
+    statPredict.textContent = d.wavelengthPx ? `~${d.wavelengthPx.toFixed(1)} px` : 'Hopf wave';
+    regimeText.textContent = `${d.regime} • Steady u+=${d.steady.upper.u.toFixed(2)}, v+=${d.steady.upper.v.toFixed(2)}`;
+  }
+
+  // =========================================================================
+  // 6. UI SYNC & PRESET LOADING
+  // =========================================================================
+  function syncUI() {
+    sliderF.value = sim.F.toFixed(4);
+    sliderK.value = sim.k.toFixed(4);
+    sliderAniso.value = sim.anisotropy.toFixed(2);
+    valF.textContent = sim.F.toFixed(4);
+    valK.textContent = sim.k.toFixed(4);
+    valAniso.textContent = sim.anisotropy.toFixed(2);
+    valSpeed.textContent = String(ui.stepsPerFrame);
+    valBrush.textContent = `${ui.brushRadius} px`;
+
+    btnAtlasToggle.textContent = `Spatial Atlas Mode: ${sim.atlasMode ? 'ON' : 'OFF'}`;
+    btnAtlasToggle.classList.toggle('active', sim.atlasMode);
+
+    const pObj = PRESETS.find(p => p.id === ui.presetId);
+    if (sim.atlasMode) {
+      hudMode.textContent = 'Living Phase Atlas • F ∈ [0.008..0.082], k ∈ [0.040..0.069]';
+      hudHint.textContent = 'Hover to read (F, k) • Double-click any spot to zoom into that regime • Drag to paint';
+    } else {
+      const label = pObj ? pObj.name : 'Custom Regime';
+      hudMode.textContent = `${label} • F=${sim.F.toFixed(4)}, k=${sim.k.toFixed(4)}`;
+      hudHint.textContent = 'Left-drag: paint activator V • Right-drag: erase channel • Click Phase Atlas to morph live';
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === ui.presetId);
+    });
+    document.querySelectorAll('.pal-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.pal === ui.palette);
+    });
+
+    renderAtlasOverlay();
+    renderDispersion();
+  }
+
+  function loadPreset(id, warmSteps = 520) {
+    const p = PRESETS.find(x => x.id === id) || PRESETS[0];
+    ui.presetId = p.id;
+    sim.F = p.F;
+    sim.k = p.k;
+    sim.atlasMode = Boolean(p.atlasMode);
+    if (p.palette) ui.palette = p.palette;
+    sim.seedPattern(p.seed, 2026);
+    if (warmSteps > 0) sim.step(warmSteps);
+    presetBlurb.textContent = p.blurb;
+    touchActivity();
+    syncUI();
+    renderDish();
+    updateDiagnostics(true);
+  }
+
+  // Build preset buttons
+  presetGrid.innerHTML = PRESETS.map(p => `
+    <button class="preset-btn" data-preset="${p.id}">
+      <div class="p-top">
+        <span class="p-name">${p.name}</span>
+        <span class="p-tag">${p.tag}</span>
+      </div>
+      <div class="p-coords">${p.atlasMode ? 'Full 2D (F, k) Map' : `F=${p.F.toFixed(4)}  k=${p.k.toFixed(4)}`}</div>
+    </button>
+  `).join('');
+
+  presetGrid.addEventListener('click', e => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    loadPreset(btn.dataset.preset, 520);
+  });
+
+  // =========================================================================
+  // 7. INTERACTIVE CONTROLS (DISH PAINT, ATLAS CLICK, SLIDERS, BUTTONS)
+  // =========================================================================
+  let painting = false;
+  let paintErase = false;
+  let lastPt = null;
+
+  function dishCoords(e) {
+    const rect = dishCanvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * GRID,
+      y: ((e.clientY - rect.top) / rect.height) * GRID
+    };
+  }
+
+  function paintSegment(a, b, erase) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(dist / 2));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      sim.paintDisk(a.x + dx * t, a.y + dy * t, ui.brushRadius, erase);
+    }
+  }
+
+  dishCanvas.addEventListener('contextmenu', e => e.preventDefault());
+  dishCanvas.addEventListener('pointerdown', e => {
+    touchActivity();
+    painting = true;
+    paintErase = ui.eraseTool || e.button === 2;
+    dishCanvas.setPointerCapture(e.pointerId);
+    const pt = dishCoords(e);
+    lastPt = pt;
+    sim.paintDisk(pt.x, pt.y, ui.brushRadius, paintErase);
+    renderDish();
+  });
+  dishCanvas.addEventListener('pointermove', e => {
+    const pt = dishCoords(e);
+    if (sim.atlasMode && pt.x >= 0 && pt.x < GRID && pt.y >= 0 && pt.y < GRID) {
+      const xi = Math.min(GRID - 1, Math.max(0, Math.floor(pt.x)));
+      const yi = Math.min(GRID - 1, Math.max(0, Math.floor(pt.y)));
+      hudHint.textContent = `Cursor at F=${sim.fRow[yi].toFixed(4)}, k=${sim.kCol[xi].toFixed(4)} • Double-click to zoom into this regime!`;
+    }
+    if (!painting) return;
+    touchActivity();
+    paintSegment(lastPt || pt, pt, paintErase);
+    lastPt = pt;
+    if (!ui.running) renderDish();
+  });
+  dishCanvas.addEventListener('pointerup', () => { painting = false; lastPt = null; });
+  dishCanvas.addEventListener('pointercancel', () => { painting = false; lastPt = null; });
+
+  // Double-click in Living Atlas zooms straight into that exact (F, k) regime!
+  dishCanvas.addEventListener('dblclick', e => {
+    if (!sim.atlasMode) return;
+    const pt = dishCoords(e);
+    const xi = Math.min(GRID - 1, Math.max(0, Math.floor(pt.x)));
+    const yi = Math.min(GRID - 1, Math.max(0, Math.floor(pt.y)));
+    sim.F = sim.fRow[yi];
+    sim.k = sim.kCol[xi];
+    sim.atlasMode = false;
+    ui.presetId = 'custom';
+    presetBlurb.textContent = `Zoomed into Living Atlas point F=${sim.F.toFixed(4)}, k=${sim.k.toFixed(4)}!`;
+    sim.seedPattern('cluster', (Date.now() & 0xffff));
+    sim.step(380);
+    touchActivity();
+    syncUI();
+    renderDish();
+    updateDiagnostics(true);
+  });
+
+  // Atlas canvas click/drag live morphing
+  let draggingAtlas = false;
+  function pickAtlasPoint(e) {
+    const rect = atlasCanvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (atlasCanvas.width / rect.width);
+    const py = (e.clientY - rect.top) * (atlasCanvas.height / rect.height);
+    const pw = atlasCanvas.width - AP.l - AP.r;
+    const ph = atlasCanvas.height - AP.t - AP.b;
+    const tx = Math.max(0, Math.min(1, (px - AP.l) / pw));
+    const ty = Math.max(0, Math.min(1, (py - AP.t) / ph));
+    sim.k = ATLAS_BOUNDS.kMin + tx * (ATLAS_BOUNDS.kMax - ATLAS_BOUNDS.kMin);
+    sim.F = ATLAS_BOUNDS.fMax - ty * (ATLAS_BOUNDS.fMax - ATLAS_BOUNDS.fMin);
+    sim.atlasMode = false;
+    ui.presetId = 'custom';
+    presetBlurb.textContent = `Live morphing at F=${sim.F.toFixed(4)}, k=${sim.k.toFixed(4)} — watch existing shapes adapt!`;
+    touchActivity();
+    syncUI();
+  }
+  atlasCanvas.addEventListener('pointerdown', e => {
+    draggingAtlas = true;
+    atlasCanvas.setPointerCapture(e.pointerId);
+    pickAtlasPoint(e);
+  });
+  atlasCanvas.addEventListener('pointermove', e => { if (draggingAtlas) pickAtlasPoint(e); });
+  atlasCanvas.addEventListener('pointerup', () => { draggingAtlas = false; });
+  atlasCanvas.addEventListener('pointercancel', () => { draggingAtlas = false; });
+
+  // Sliders
+  sliderF.addEventListener('input', () => {
+    sim.F = parseFloat(sliderF.value);
+    sim.atlasMode = false;
+    ui.presetId = 'custom';
+    touchActivity();
+    syncUI();
+  });
+  sliderK.addEventListener('input', () => {
+    sim.k = parseFloat(sliderK.value);
+    sim.atlasMode = false;
+    ui.presetId = 'custom';
+    touchActivity();
+    syncUI();
+  });
+  sliderAniso.addEventListener('input', () => {
+    sim.anisotropy = parseFloat(sliderAniso.value);
+    touchActivity();
+    syncUI();
+  });
+  sliderSpeed.addEventListener('input', () => {
+    ui.stepsPerFrame = parseInt(sliderSpeed.value, 10);
+    touchActivity();
+    syncUI();
+  });
+  sliderBrush.addEventListener('input', () => {
+    ui.brushRadius = parseInt(sliderBrush.value, 10);
+    touchActivity();
+    syncUI();
+  });
+
+  // Top & toolbar buttons
+  btnPlayPause.addEventListener('click', () => setRunning(!ui.running));
+  pauseBanner.addEventListener('click', () => setRunning(true));
+  btnRelief.addEventListener('click', () => {
+    ui.relief3D = !ui.relief3D;
+    btnRelief.textContent = `3D Wet Relief: ${ui.relief3D ? 'ON' : 'OFF'}`;
+    btnRelief.classList.toggle('active', ui.relief3D);
+    touchActivity();
+    renderDish();
+  });
+  btnReseed.addEventListener('click', () => {
+    const p = PRESETS.find(x => x.id === ui.presetId);
+    sim.seedPattern(p ? p.seed : 'cluster', (Date.now() & 0xffff));
+    sim.step(260);
+    touchActivity();
+    renderDish();
+    updateDiagnostics(true);
+  });
+  btnClear.addEventListener('click', () => {
+    sim.clear();
+    touchActivity();
+    renderDish();
+    updateDiagnostics(true);
+  });
+  toolPaint.addEventListener('click', () => {
+    ui.eraseTool = false;
+    toolPaint.classList.add('active');
+    toolErase.classList.remove('coral-active');
+    touchActivity();
+  });
+  toolErase.addEventListener('click', () => {
+    ui.eraseTool = true;
+    toolErase.classList.add('coral-active');
+    toolPaint.classList.remove('active');
+    touchActivity();
+  });
+  document.querySelectorAll('[data-seed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sim.seedPattern(btn.dataset.seed, (Date.now() & 0xffff));
+      sim.step(180);
+      touchActivity();
+      renderDish();
+      updateDiagnostics(true);
+    });
+  });
+  document.getElementById('paletteRow').addEventListener('click', e => {
+    const btn = e.target.closest('.pal-btn');
+    if (!btn) return;
+    ui.palette = btn.dataset.pal;
+    touchActivity();
+    syncUI();
+    renderDish();
+  });
+  btnAtlasToggle.addEventListener('click', () => {
+    sim.atlasMode = !sim.atlasMode;
+    if (sim.atlasMode) {
+      ui.presetId = 'atlas';
+      sim.seedPattern('grid', 2026);
+      sim.step(480);
+      presetBlurb.textContent = PRESETS.find(p => p.id === 'atlas').blurb;
+    } else {
+      ui.presetId = 'custom';
+    }
+    touchActivity();
+    syncUI();
+    renderDish();
+    updateDiagnostics(true);
+  });
+
+  // =========================================================================
+  // 8. DIAGNOSTICS & POLITE ANIMATION LOOP (AUTO-PAUSE ON HIDDEN / 90s IDLE)
+  // =========================================================================
+  function updateDiagnostics(force = false) {
+    const now = performance.now();
+    if (!force && now - ui.lastDiagTime < 400) return;
+    ui.lastDiagTime = now;
+    const diag = sim.diagnostics();
+    statSteps.textContent = diag.steps.toLocaleString();
+    statActive.textContent = `${diag.activePct.toFixed(1)}%`;
+    statLambda.textContent = diag.measuredWavelength ? `${diag.measuredWavelength.toFixed(1)} px` : '—';
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && ui.running) {
+      setRunning(false, 'Paused while tab hidden — Click to Resume');
+    }
+  });
+
+  function frame(now) {
+    if (ui.running && !document.hidden) {
+      if (now - ui.lastActivity > 90000) {
+        ui.idlePaused = true;
+        setRunning(false, 'Auto-paused after 90s idle — Click to Resume');
+      } else {
+        sim.step(ui.stepsPerFrame);
+        renderDish();
+        updateDiagnostics(false);
+        ui.frameCount++;
+        if (now - ui.fpsLastTime >= 500) {
+          ui.fps = Math.round((ui.frameCount * 1000) / (now - ui.fpsLastTime));
+          ui.frameCount = 0;
+          ui.fpsLastTime = now;
+          hudFps.textContent = `${ui.fps} FPS • ${ui.stepsPerFrame}×/f`;
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Boot directly into lush Brain Coral!
+  loadPreset('coral', 750);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

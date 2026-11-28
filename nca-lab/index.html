@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Morphogenesis &amp; Regeneration — Growing Neural Cellular Automata</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0d13'/%3E%3Cpath d='M9 6 C8 11 10 14 12 15 C9 16 7 19 8 23 C9 26 12 27 16 27 C20 27 23 26 24 23 C25 19 23 16 20 15 C22 14 24 11 23 6 C21 9 20 12 18 13 L14 13 C12 12 11 9 9 6 Z' fill='%23ece7db'/%3E%3Ccircle cx='12.5' cy='20.5' r='2.1' fill='%230a0d13'/%3E%3Ccircle cx='19.5' cy='20.5' r='2.1' fill='%230a0d13'/%3E%3Cpolygon points='16,13.8 17.8,16 16,18.2 14.2,16' fill='%2372d6ff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0a0d13;
+    --bg-panel: #101520;
+    --bg-inset: #080b10;
+    --border: #232c3d;
+    --border-hi: #364561;
+    --ink: #eee9dc;
+    --ink-dim: #9aa6bb;
+    --ink-faint: #66738a;
+    --soul: #72d6ff;
+    --mint: #56e3ad;
+    --amber: #e8ab54;
+    --rose: #eb6f7e;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(114, 214, 255, 0.08), transparent 70%),
+      radial-gradient(ellipse 60% 35% at 90% 100%, rgba(86, 227, 173, 0.05), transparent 70%);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 20px 22px 44px;
+  }
+
+  header.mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .title-block .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--soul);
+    margin-bottom: 4px;
+  }
+
+  .title-block h1 {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+
+  .title-block p {
+    margin: 0;
+    color: var(--ink-dim);
+    font-size: 13.5px;
+    max-width: 720px;
+  }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .pill.gpu b { color: var(--mint); }
+  .back-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--soul);
+    text-decoration: none;
+    border: 1px solid rgba(114, 214, 255, 0.32);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .back-link:hover { background: rgba(114, 214, 255, 0.1); }
+
+  /* Tabs */
+  nav.benches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  nav.benches button {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-dim);
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  nav.benches button:hover { border-color: var(--border-hi); color: var(--ink); }
+  nav.benches button.active {
+    background: rgba(114, 214, 255, 0.11);
+    border-color: rgba(114, 214, 255, 0.55);
+    color: var(--ink);
+  }
+  nav.benches button .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--soul);
+    margin-right: 6px;
+  }
+
+  .bench { display: none; }
+  .bench.active { display: block; }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+
+  .tool-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+  }
+  .tool-group:last-child { border-right: none; padding-right: 0; }
+  .tool-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-right: 3px;
+    white-space: nowrap;
+  }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-dim);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s ease;
+  }
+  .btn:hover { border-color: var(--border-hi); color: var(--ink); }
+  .btn.active {
+    background: rgba(114, 214, 255, 0.14);
+    border-color: var(--soul);
+    color: var(--ink);
+  }
+  .btn.amber.active, .btn.amber:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .btn.amber.active { background: rgba(232, 171, 84, 0.14); }
+  .btn.mint.active, .btn.mint:hover {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+  .btn.mint.active { background: rgba(86, 227, 173, 0.14); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  select.sel {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+
+  /* Bench I Layout */
+  .dish-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 290px;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 1060px) {
+    .dish-grid { grid-template-columns: 1fr 1fr; }
+    .side-col { grid-column: 1 / -1; }
+  }
+  @media (max-width: 720px) {
+    .dish-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .card-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+
+  .canvas-frame {
+    position: relative;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    user-select: none;
+  }
+
+  canvas.dish {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    cursor: crosshair;
+  }
+
+  .dish-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat-box .k {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+  }
+  .stat-box .v {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .stat-box .v.soul { color: var(--soul); }
+  .stat-box .v.mint { color: var(--mint); }
+  .stat-box .v.amber { color: var(--amber); }
+
+  .spark-wrap {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+  .spark-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-dim);
+    margin-bottom: 5px;
+  }
+  canvas.spark {
+    display: block;
+    width: 100%;
+    height: 92px;
+  }
+
+  .note-box {
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    background: rgba(114, 214, 255, 0.045);
+    border: 1px solid rgba(114, 214, 255, 0.16);
+    border-radius: 8px;
+    padding: 10px 11px;
+    line-height: 1.5;
+  }
+  .note-box b { color: var(--ink); }
+
+  .target-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  canvas.mini-target {
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-inset);
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+
+  /* Bench II — 3-Regime Duel */
+  .duel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 860px) {
+    .duel-grid { grid-template-columns: 1fr; }
+  }
+  .duel-badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .duel-badge.grow { color: var(--rose); border-color: rgba(235,111,126,0.45); background: rgba(235,111,126,0.09); }
+  .duel-badge.persist { color: var(--amber); border-color: rgba(232,171,84,0.45); background: rgba(232,171,84,0.09); }
+  .duel-badge.regen { color: var(--mint); border-color: rgba(86,227,173,0.45); background: rgba(86,227,173,0.09); }
+
+  .chart-card canvas {
+    display: block;
+    width: 100%;
+    height: 162px;
+  }
+
+  /* Bench III — Telemetry & 16-Channel Microscope */
+  .b3-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 960px) {
+    .b3-grid { grid-template-columns: 1fr; }
+  }
+  .ch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .ch-cell {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px;
+    text-align: center;
+  }
+  .ch-cell canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    image-rendering: pixelated;
+    border-radius: 4px;
+  }
+  .ch-cell .ch-lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+
+  table.metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    margin-top: 10px;
+  }
+  table.metrics th, table.metrics td {
+    text-align: right;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.metrics th:first-child, table.metrics td:first-child { text-align: left; }
+  table.metrics th { color: var(--ink-faint); font-weight: 500; }
+  table.metrics td.hi { color: var(--mint); font-weight: 600; }
+  table.metrics td.bad { color: var(--rose); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="title-block">
+      <div class="kicker">Differentiable Morphogenesis · Mordvintsev et al. 2020 · Colab Tesla T4</div>
+      <h1>Morphogenesis &amp; Regeneration Atelier</h1>
+      <p>Every cell runs the exact same <b>8,320-parameter</b> local neural rule with <b>zero global coordinates</b>, <b>zero blueprint</b>, and asynchronous random firing. Slice an organism in half with the scalpel and watch 12 hidden chemical morphogen channels coordinate full self-repair.</p>
+    </div>
+    <div class="meta-pills">
+      <span class="pill gpu">Trained on <b>NVIDIA Tesla T4</b></span>
+      <span class="pill"><b>48×48×16</b> · <b>8,320</b> float16 weights</span>
+      <a class="back-link" href="../index.html">← Labs Hub</a>
+    </div>
+  </header>
+
+  <nav class="benches" role="tablist">
+    <button class="active" data-bench="b1"><span class="num">I</span>Live Surgical Petri Dish</button>
+    <button data-bench="b2"><span class="num">II</span>Three-Regime Attractor Duel</button>
+    <button data-bench="b3"><span class="num">III</span>16-Channel Microscope &amp; T4 Curves</button>
+  </nav>
+
+  <!-- ==================== BENCH I ==================== -->
+  <section id="b1" class="bench active">
+    <div class="toolbar">
+      <div class="tool-group">
+        <span class="tool-label">Specimen</span>
+        <button class="btn active" data-spec="vessel">Pale Vessel Mask</button>
+        <button class="btn" data-spec="scarab">Pollia Jewel Scarab</button>
+        <button class="btn" data-spec="nautilus">Chambered Nautilus</button>
+      </div>
+      <div class="tool-group" id="regimeGroup">
+        <span class="tool-label">Regime</span>
+        <button class="btn mint active" data-regime="regen">Regenerating</button>
+        <button class="btn" data-regime="persist">Persistent</button>
+        <button class="btn" data-regime="grow">Growing Only</button>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">Pointer</span>
+        <button class="btn amber active" data-tool="scalpel">Scalpel</button>
+        <button class="btn" data-tool="seed">Plant Seed</button>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">Surgery</span>
+        <button class="btn amber" id="btnBisectL">Bisect Left</button>
+        <button class="btn amber" id="btnBisectB">Bisect Bottom</button>
+        <button class="btn amber" id="btnPunch">Punch Core</button>
+        <button class="btn" id="btnReset">1px Seed</button>
+      </div>
+      <div class="tool-group">
+        <button class="btn active" id="btnPlay1">Pause</button>
+        <button class="btn" id="btnStep1">+1</button>
+        <button class="btn" id="btnFireMode" title="Toggle asynchronous 50% cell firing vs synchronous 100%">Async 50%</button>
+      </div>
+    </div>
+
+    <div class="dish-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Living Specimen <span class="card-sub">(RGBA · Ch 0–3)</span></div>
+          <div class="card-sub" id="dishHint">Drag to slice with scalpel</div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="cOrg" class="dish" width="48" height="48"></canvas>
+        </div>
+        <div class="dish-caption">
+          <span id="capRule">Rule: vessel_regen (8,320 params)</span>
+          <span id="capCoords">48×48 · Sobel 3×3</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Hidden Morphogens</div>
+          <select id="selMorphView" class="sel">
+            <option value="rgb">RGB Projection (h4–h15)</option>
+            <option value="grad">Wound Gradient |∇h|</option>
+            <option value="c4">Channel h4 (single)</option>
+            <option value="c5">Channel h5 (single)</option>
+            <option value="c6">Channel h6 (single)</option>
+            <option value="c7">Channel h7 (single)</option>
+            <option value="c8">Channel h8 (single)</option>
+            <option value="c9">Channel h9 (single)</option>
+            <option value="c10">Channel h10 (single)</option>
+            <option value="c11">Channel h11 (single)</option>
+            <option value="c12">Channel h12 (single)</option>
+            <option value="c13">Channel h13 (single)</option>
+            <option value="c14">Channel h14 (single)</option>
+            <option value="c15">Channel h15 (single)</option>
+          </select>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="cMorph" class="dish" width="48" height="48"></canvas>
+        </div>
+        <div class="dish-caption">
+          <span>12-ch intracellular signaling</span>
+          <span id="capMorphLegend">3×4-ch chemical RGB</span>
+        </div>
+      </div>
+
+      <div class="card side-col">
+        <div class="card-head">
+          <div class="card-title">Telemetry &amp; Healing</div>
+          <span class="card-sub" id="simStatus">LIVE</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="k">CA Step t</div><div class="v soul" id="stStep">0</div></div>
+          <div class="stat-box"><div class="k">Fidelity PSNR</div><div class="v mint" id="stPsnr">0.0 dB</div></div>
+          <div class="stat-box"><div class="k">Alive Cells</div><div class="v" id="stAlive">1</div></div>
+          <div class="stat-box"><div class="k">Morphogen ||h||</div><div class="v amber" id="stHid">0.00</div></div>
+        </div>
+
+        <div class="spark-wrap">
+          <div class="spark-head">
+            <span>PSNR Trajectory (dB)</span>
+            <span style="color:var(--amber)">│ = wound</span>
+          </div>
+          <canvas id="cSpark" class="spark" width="260" height="92"></canvas>
+        </div>
+
+        <div class="note-box" id="specimenNote">
+          <b>Pale Vessel Mask (Regenerating):</b> Trained with a 1,024-state sample pool plus circular wounds and half-plane cuts. Slice off its entire left horn &amp; eye or bottom half — surviving cells re-establish chemical polarity and regrow the missing anatomy.
+        </div>
+
+        <div class="target-mini-row">
+          <canvas id="cTargetMini" class="mini-target" width="48" height="48"></canvas>
+          <div style="font-size:11.5px; color:var(--ink-dim);">
+            <b style="color:var(--ink);">Target Phenotype</b><br />
+            Never passed to the cells at runtime — exists only as an attractor carved into 8,320 weights.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH II ==================== -->
+  <section id="b2" class="bench">
+    <div class="toolbar">
+      <div class="tool-group">
+        <span class="tool-label">Experiment</span>
+        <button class="btn mint active" id="btnExpBisect">Bisection Race (cut @ t=80)</button>
+        <button class="btn amber" id="btnExpLong">Homeostasis Stress (t→400)</button>
+      </div>
+      <div class="tool-group">
+        <button class="btn" id="btnDuelCutNow">Bisect Now</button>
+        <button class="btn" id="btnDuelReset">Reset</button>
+        <button class="btn active" id="btnDuelPlay">Pause</button>
+      </div>
+      <div class="tool-group">
+        <span class="card-sub" id="duelClock">Step t = 0</span>
+      </div>
+    </div>
+
+    <div class="duel-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">I. Growing Only</div>
+          <span class="duel-badge grow">No Pool · No Damage</span>
+        </div>
+        <div class="canvas-frame" style="max-width:238px;">
+          <canvas id="cDuel0" class="dish" width="48" height="48"></canvas>
+        </div>
+        <div class="dish-caption">
+          <span>Trains t=0→80 only</span>
+          <span id="duelP0" style="color:var(--rose); font-weight:600;">— dB</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">II. Persistent</div>
+          <span class="duel-badge persist">Sample Pool (1,024)</span>
+        </div>
+        <div class="canvas-frame" style="max-width:238px;">
+          <canvas id="cDuel1" class="dish" width="48" height="48"></canvas>
+        </div>
+        <div class="dish-caption">
+          <span>Fixed-point homeostasis</span>
+          <span id="duelP1" style="color:var(--amber); font-weight:600;">— dB</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">III. Regenerating</div>
+          <span class="duel-badge regen">Pool + Wound Cuts</span>
+        </div>
+        <div class="canvas-frame" style="max-width:238px;">
+          <canvas id="cDuel2" class="dish" width="48" height="48"></canvas>
+        </div>
+        <div class="dish-caption">
+          <span>Full planarian self-repair</span>
+          <span id="duelP2" style="color:var(--mint); font-weight:600;">— dB</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-head">
+        <div class="card-title">Live Attractor Divergence &amp; Recovery Curves (PSNR dB vs Step t)</div>
+        <div class="card-sub">
+          <span style="color:var(--rose)">■ Growing Only</span> &nbsp;
+          <span style="color:var(--amber)">■ Persistent</span> &nbsp;
+          <span style="color:var(--mint)">■ Regenerating</span>
+        </div>
+      </div>
+      <canvas id="cDuelChart" width="1160" height="162"></canvas>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH III ==================== -->
+  <section id="b3" class="bench">
+    <div class="b3-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">16-Channel Live Cell State Microscope</div>
+          <button class="btn" id="btnSnap16">Capture Current Bench I State</button>
+        </div>
+        <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-dim);">
+          Each pixel holds 16 floats: premultiplied <b>R, G, B, α</b> plus <b>12 unconstrained hidden channels (h4–h15)</b>. With zero coordinate inputs, the network spontaneously invents smooth horizontal, vertical, and radial morphogen gradients to know which side is left, right, horn, or cloak.
+        </p>
+        <div class="ch-grid" id="chGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Colab Tesla T4 Training Telemetry</div>
+          <span class="card-sub" id="t4Meta">5 models · 1,112s total</span>
+        </div>
+        <canvas id="cT4Chart" width="560" height="220" style="width:100%; height:220px; background:var(--bg-inset); border:1px solid var(--border); border-radius:8px;"></canvas>
+        <table class="metrics" id="t4Table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Regime</th>
+              <th>t=80</th>
+              <th>t=400</th>
+              <th>Bisect L</th>
+              <th>Bisect B</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="note-box" style="margin-top:12px;">
+          <b>Architecture:</b> Fixed 3×3 Sobel filters (<code>id, dx/8, dy/8</code> → 48 features) → <code>Conv1×1(48→128)</code> + ReLU → zero-init <code>Conv1×1(128→16)</code> = <b>8,320 weights</b>. Trained with BPTT (64–96 steps), per-parameter gradient normalization, 50% stochastic fire rate, and pre/post <code>max_pool3×3(α &gt; 0.1)</code> alive masking. Exported to IEEE float16 with zero loss in visual fidelity.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="nca_models.js"></script>
+<script src="nca_engine.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const BUNDLE = window.NCA_BUNDLE;
+  const NCA = window.NCAEngine;
+  const SIZE = NCA.SIZE;
+  const CH = NCA.CH;
+
+  // Unpack all 5 T4-trained models and 3 targets once
+  const targets = {};
+  for (const [k, b64] of Object.entries(BUNDLE.targets_rgba_u8_b64)) {
+    targets[k] = NCA.decodeTargetRGBA(b64);
+  }
+  const models = {};
+  for (const [k, m] of Object.entries(BUNDLE.models)) {
+    models[k] = NCA.unpackModel(m);
+  }
+
+  const NOTES = {
+    vessel_regen: '<b>Pale Vessel Mask (Regenerating):</b> Trained with a 1,024-state sample pool plus circular wounds and half-plane cuts. Slice off its left horn &amp; eye or its bottom half — surviving cells re-establish chemical polarity and regrow the missing anatomy.',
+    vessel_persist: '<b>Pale Vessel Mask (Persistent):</b> Trained with a 1,024-state sample pool but <i>no wound damage</i>. Reaches razor-sharp <b>35.4 dB</b> long-term homeostasis, yet scars or warps when severely bisected.',
+    vessel_grow: '<b>Pale Vessel Mask (Growing Only):</b> Trained from a 1px seed for 64–96 steps with no sample pool. Grows cleanly by step 80, then <b>detonates into uncontrolled rainbow chaos</b> past step 150 because the target is not a fixed-point attractor!',
+    scarab_regen: '<b>Pollia Jewel Scarab (Regenerating):</b> Iridescent cobalt-cyan elytra, golden scutellum, teal pronotum, and all six golden legs grown from one cell. Chop the entire left half off and watch three brand-new legs sprout back (<b>24.2 dB</b> recovery).',
+    nautilus_regen: '<b>Chambered Nautilus (Regenerating):</b> Logarithmic golden-ratio spiral shell grown from a single central seed. High-frequency curved stripes are harder for a 3×3 local rule than bilateral symmetry, yet the spiral silhouette and umbilicus robustly self-repair.'
+  };
+
+  // ==================== SHARED RENDER HELPERS ====================
+  const BG = [0.06, 0.08, 0.115];
+
+  function drawOrganism(ctx, grid) {
+    const img = ctx.createImageData(SIZE, SIZE);
+    const d = img.data;
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const b = i * CH;
+      const a = Math.max(0, Math.min(1, grid[b + 3]));
+      const r = Math.max(0, Math.min(1, grid[b]))     + (1 - a) * BG[0];
+      const g = Math.max(0, Math.min(1, grid[b + 1])) + (1 - a) * BG[1];
+      const bl = Math.max(0, Math.min(1, grid[b + 2])) + (1 - a) * BG[2];
+      const o = i * 4;
+      d[o]     = Math.min(255, Math.max(0, Math.round(r * 255)));
+      d[o + 1] = Math.min(255, Math.max(0, Math.round(g * 255)));
+      d[o + 2] = Math.min(255, Math.max(0, Math.round(bl * 255)));
+      d[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function drawTarget(ctx, tgtRGBA) {
+    const img = ctx.createImageData(SIZE, SIZE);
+    const d = img.data;
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const tb = i * 4;
+      const a = tgtRGBA[tb + 3];
+      const r = tgtRGBA[tb]     + (1 - a) * BG[0];
+      const g = tgtRGBA[tb + 1] + (1 - a) * BG[1];
+      const bl = tgtRGBA[tb + 2] + (1 - a) * BG[2];
+      d[tb]     = Math.min(255, Math.round(r * 255));
+      d[tb + 1] = Math.min(255, Math.round(g * 255));
+      d[tb + 2] = Math.min(255, Math.round(bl * 255));
+      d[tb + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function drawMorphogens(ctx, grid, mode) {
+    const img = ctx.createImageData(SIZE, SIZE);
+    const d = img.data;
+    const bgR = 11, bgG = 14, bgB = 22;
+
+    if (mode === 'rgb') {
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const b = i * CH;
+        const a = Math.max(0, Math.min(1, grid[b + 3]));
+        let s1 = 0, s2 = 0, s3 = 0;
+        for (let c = 4; c < 8; c++) s1 += grid[b + c];
+        for (let c = 8; c < 12; c++) s2 += grid[b + c];
+        for (let c = 12; c < 16; c++) s3 += grid[b + c];
+        const r = (Math.tanh(s1 * 0.35) * 0.5 + 0.5) * 238;
+        const g = (Math.tanh(s2 * 0.35) * 0.5 + 0.5) * 232 + 12;
+        const bl = (Math.tanh(s3 * 0.35) * 0.5 + 0.5) * 245 + 10;
+        const o = i * 4;
+        const mix = Math.min(1, a * 1.15);
+        d[o]     = Math.round(r * mix + bgR * (1 - mix));
+        d[o + 1] = Math.round(g * mix + bgG * (1 - mix));
+        d[o + 2] = Math.round(bl * mix + bgB * (1 - mix));
+        d[o + 3] = 255;
+      }
+    } else if (mode === 'grad') {
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          const i = y * SIZE + x;
+          const b = i * CH;
+          const a = Math.max(0, Math.min(1, grid[b + 3]));
+          let e = 0;
+          if (x > 0 && x < SIZE - 1 && y > 0 && y < SIZE - 1 && a > 0.05) {
+            const bL = (y * SIZE + (x - 1)) * CH;
+            const bR = (y * SIZE + (x + 1)) * CH;
+            const bU = ((y - 1) * SIZE + x) * CH;
+            const bD = ((y + 1) * SIZE + x) * CH;
+            for (let c = 4; c < CH; c++) {
+              const gx = grid[bR + c] - grid[bL + c];
+              const gy = grid[bD + c] - grid[bU + c];
+              e += gx * gx + gy * gy;
+            }
+          }
+          const mag = Math.min(1, Math.sqrt(e) * 0.55);
+          // Bioluminescent indigo -> cyan -> amber-white fire
+          const r = Math.min(255, Math.round(bgR + mag * 140 + Math.max(0, mag - 0.5) * 240));
+          const g = Math.min(255, Math.round(bgG + mag * 215));
+          const bl = Math.min(255, Math.round(bgB + Math.sin(mag * Math.PI * 0.85) * 235 + mag * 40));
+          const o = i * 4;
+          d[o] = r; d[o + 1] = g; d[o + 2] = bl; d[o + 3] = 255;
+        }
+      }
+    } else {
+      const chIdx = parseInt(mode.slice(1), 10);
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const b = i * CH;
+        const a = Math.max(0, Math.min(1, grid[b + 3]));
+        const v = Math.tanh(grid[b + chIdx] * 1.15); // [-1, 1]
+        // Diverging palette: -1 cyan (#3cc8ff), 0 soft ivory-slate, +1 warm amber (#f0a442)
+        let r, g, bl;
+        if (v >= 0) {
+          r = 46 + v * 204;
+          g = 56 + v * 124;
+          bl = 76 - v * 22;
+        } else {
+          const u = -v;
+          r = 46 + u * 26;
+          g = 56 + u * 168;
+          bl = 76 + u * 179;
+        }
+        const mix = Math.min(1, a * 1.25);
+        const o = i * 4;
+        d[o]     = Math.round(r * mix + bgR * (1 - mix));
+        d[o + 1] = Math.round(g * mix + bgG * (1 - mix));
+        d[o + 2] = Math.round(bl * mix + bgB * (1 - mix));
+        d[o + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // ==================== BENCH I STATE ====================
+  let activeBench = 'b1';
+  let spec = 'vessel';
+  let regime = 'regen';
+  let pointerTool = 'scalpel';
+  let fireRate = 0.5;
+  let playing1 = true;
+  let morphView = 'rgb';
+
+  function currentModelKey() {
+    return spec === 'vessel' ? `vessel_${regime}` : `${spec}_regen`;
+  }
+
+  const sim1 = new NCA.NCASim(models.vessel_regen);
+  let sparkHistory = []; // { psnr, cut }
+
+  const cOrg = document.getElementById('cOrg');
+  const ctxOrg = cOrg.getContext('2d');
+  const cMorph = document.getElementById('cMorph');
+  const ctxMorph = cMorph.getContext('2d');
+  const cSpark = document.getElementById('cSpark');
+  const ctxSpark = cSpark.getContext('2d');
+  const cTargetMini = document.getElementById('cTargetMini');
+  const ctxTargetMini = cTargetMini.getContext('2d');
+
+  function syncBench1Meta() {
+    const key = currentModelKey();
+    document.getElementById('capRule').textContent = `Rule: ${key} (8,320 params)`;
+    document.getElementById('specimenNote').innerHTML = NOTES[key];
+    document.getElementById('regimeGroup').style.display = spec === 'vessel' ? 'flex' : 'none';
+    drawTarget(ctxTargetMini, targets[spec]);
+  }
+
+  function recordSpark(wasCut) {
+    const m = sim1.computeMetrics(targets[spec]);
+    sparkHistory.push({ psnr: Math.max(0, Math.min(40, m.psnr)), cut: !!wasCut });
+    if (sparkHistory.length > 180) sparkHistory.shift();
+    document.getElementById('stStep').textContent = sim1.stepCount;
+    document.getElementById('stPsnr').textContent = `${m.psnr.toFixed(1)} dB`;
+    document.getElementById('stAlive').textContent = m.alive;
+    document.getElementById('stHid').textContent = m.rmsHidden.toFixed(2);
+    drawSparkline();
+  }
+
+  function drawSparkline() {
+    const W = cSpark.width, H = cSpark.height;
+    ctxSpark.fillStyle = '#080b10';
+    ctxSpark.fillRect(0, 0, W, H);
+    // Horizontal grid at 10, 20, 30 dB
+    ctxSpark.strokeStyle = '#1b2434';
+    ctxSpark.lineWidth = 1;
+    ctxSpark.font = '9px ui-monospace, monospace';
+    ctxSpark.fillStyle = '#5a6780';
+    for (const db of [10, 20, 30]) {
+      const y = H - (db / 38) * (H - 12) - 6;
+      ctxSpark.beginPath(); ctxSpark.moveTo(0, y); ctxSpark.lineTo(W, y); ctxSpark.stroke();
+      ctxSpark.fillText(`${db}dB`, 3, y - 2);
+    }
+    if (sparkHistory.length < 2) return;
+    const dx = (W - 8) / Math.max(1, sparkHistory.length - 1);
+    for (let i = 0; i < sparkHistory.length; i++) {
+      if (sparkHistory[i].cut) {
+        const x = 4 + i * dx;
+        ctxSpark.strokeStyle = 'rgba(232,171,84,0.75)';
+        ctxSpark.beginPath(); ctxSpark.moveTo(x, 2); ctxSpark.lineTo(x, H - 2); ctxSpark.stroke();
+      }
+    }
+    ctxSpark.strokeStyle = '#56e3ad';
+    ctxSpark.lineWidth = 1.8;
+    ctxSpark.beginPath();
+    for (let i = 0; i < sparkHistory.length; i++) {
+      const x = 4 + i * dx;
+      const y = H - (sparkHistory[i].psnr / 38) * (H - 12) - 6;
+      if (i === 0) ctxSpark.moveTo(x, y); else ctxSpark.lineTo(x, y);
+    }
+    ctxSpark.stroke();
+  }
+
+  function renderBench1() {
+    drawOrganism(ctxOrg, sim1.grid);
+    drawMorphogens(ctxMorph, sim1.grid, morphView);
+  }
+
+  function switchSpecimen() {
+    const key = currentModelKey();
+    sim1.setModel(models[key], false);
+    sparkHistory = [];
+    syncBench1Meta();
+    // Pre-grow 1 step just to show initial seed cleanly
+    renderBench1();
+    recordSpark(false);
+  }
+
+  // Pointer interaction on Organism Dish (Scalpel / Seed)
+  let dragging = false;
+  function canvasCell(ev) {
+    const rect = cOrg.getBoundingClientRect();
+    const x = Math.floor(((ev.clientX - rect.left) / rect.width) * SIZE);
+    const y = Math.floor(((ev.clientY - rect.top) / rect.height) * SIZE);
+    return [Math.max(0, Math.min(SIZE - 1, x)), Math.max(0, Math.min(SIZE - 1, y))];
+  }
+  function applyPointer(ev, isDown) {
+    const [cx, cy] = canvasCell(ev);
+    if (pointerTool === 'scalpel') {
+      sim1.eraseCircle(cx, cy, 5.2);
+      if (isDown) recordSpark(true);
+    } else if (isDown) {
+      sim1.plantSeed(cx, cy);
+      recordSpark(false);
+    }
+    renderBench1();
+  }
+  cOrg.addEventListener('pointerdown', (ev) => {
+    dragging = true;
+    cOrg.setPointerCapture(ev.pointerId);
+    applyPointer(ev, true);
+  });
+  cOrg.addEventListener('pointermove', (ev) => {
+    if (!dragging || pointerTool !== 'scalpel') return;
+    applyPointer(ev, false);
+  });
+  cOrg.addEventListener('pointerup', () => { dragging = false; });
+  cOrg.addEventListener('pointercancel', () => { dragging = false; });
+
+  // Bench I Buttons
+  document.querySelectorAll('[data-spec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-spec]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      spec = btn.dataset.spec;
+      switchSpecimen();
+    });
+  });
+  document.querySelectorAll('[data-regime]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-regime]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      regime = btn.dataset.regime;
+      switchSpecimen();
+    });
+  });
+  document.querySelectorAll('[data-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-tool]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      pointerTool = btn.dataset.tool;
+      document.getElementById('dishHint').textContent =
+        pointerTool === 'scalpel' ? 'Drag to slice with scalpel' : 'Click anywhere to plant a new seed';
+    });
+  });
+  document.getElementById('btnBisectL').addEventListener('click', () => {
+    sim1.bisect('left'); renderBench1(); recordSpark(true);
+  });
+  document.getElementById('btnBisectB').addEventListener('click', () => {
+    sim1.bisect('bottom'); renderBench1(); recordSpark(true);
+  });
+  document.getElementById('btnPunch').addEventListener('click', () => {
+    sim1.eraseCircle(24, 24, 9.5); renderBench1(); recordSpark(true);
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    sim1.resetSeed(); sparkHistory = []; renderBench1(); recordSpark(false);
+  });
+  document.getElementById('btnPlay1').addEventListener('click', (e) => {
+    playing1 = !playing1;
+    e.target.textContent = playing1 ? 'Pause' : 'Play';
+    e.target.classList.toggle('active', playing1);
+    document.getElementById('simStatus').textContent = playing1 ? 'LIVE' : 'PAUSED';
+  });
+  document.getElementById('btnStep1').addEventListener('click', () => {
+    sim1.step(fireRate); renderBench1(); recordSpark(false);
+  });
+  document.getElementById('btnFireMode').addEventListener('click', (e) => {
+    fireRate = fireRate < 0.9 ? 1.0 : 0.5;
+    e.target.textContent = fireRate < 0.9 ? 'Async 50%' : 'Sync 100%';
+    e.target.classList.toggle('amber', fireRate >= 0.9);
+  });
+  document.getElementById('selMorphView').addEventListener('change', (e) => {
+    morphView = e.target.value;
+    document.getElementById('capMorphLegend').textContent =
+      morphView === 'rgb' ? '3×4-channel chemical projection'
+      : morphView === 'grad' ? 'Bright = steep signaling frontier'
+      : 'Cyan = − · Slate = 0 · Amber = +';
+    renderBench1();
+  });
+
+  // ==================== BENCH II — 3-REGIME DUEL ====================
+  const duelSims = [
+    new NCA.NCASim(models.vessel_grow, NCA.makeRng(11)),
+    new NCA.NCASim(models.vessel_persist, NCA.makeRng(11)),
+    new NCA.NCASim(models.vessel_regen, NCA.makeRng(11)),
+  ];
+  const duelCtxs = [0, 1, 2].map((i) => document.getElementById(`cDuel${i}`).getContext('2d'));
+  const cDuelChart = document.getElementById('cDuelChart');
+  const ctxDuelChart = cDuelChart.getContext('2d');
+  let duelPlaying = false;
+  let duelMode = 'bisect'; // 'bisect' or 'long'
+  let duelCutDone = false;
+  let duelSeries = [[], [], []];
+  let duelCutStep = null;
+
+  function resetDuel(mode) {
+    if (mode) duelMode = mode;
+    duelCutDone = false;
+    duelCutStep = null;
+    duelSeries = [[], [], []];
+    const seeds = [11, 11, 11];
+    for (let i = 0; i < 3; i++) {
+      duelSims[i].rng = NCA.makeRng(seeds[i]);
+      duelSims[i].resetSeed();
+    }
+    updateDuelUI();
+  }
+
+  function updateDuelUI() {
+    document.getElementById('duelClock').textContent =
+      `Step t = ${duelSims[0].stepCount} · ${duelMode === 'bisect' ? 'Bisection Race (cut @ t=80)' : 'Homeostasis Stress (t→400)'}`;
+    for (let i = 0; i < 3; i++) {
+      drawOrganism(duelCtxs[i], duelSims[i].grid);
+      const m = duelSims[i].computeMetrics(targets.vessel);
+      document.getElementById(`duelP${i}`).textContent = `${m.psnr.toFixed(1)} dB`;
+      duelSeries[i].push(Math.max(-2, Math.min(38, m.psnr)));
+    }
+    drawDuelChart();
+  }
+
+  function drawDuelChart() {
+    const W = cDuelChart.width, H = cDuelChart.height;
+    const padL = 42, padR = 14, padT = 14, padB = 24;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    ctxDuelChart.fillStyle = '#080b10';
+    ctxDuelChart.fillRect(0, 0, W, H);
+
+    const maxT = duelMode === 'bisect' ? 220 : 400;
+    const mapX = (t) => padL + (Math.min(t, maxT) / maxT) * pw;
+    const mapY = (db) => padT + (1 - (db + 2) / 40) * ph;
+
+    ctxDuelChart.strokeStyle = '#1b2434';
+    ctxDuelChart.lineWidth = 1;
+    ctxDuelChart.font = '11px ui-monospace, monospace';
+    ctxDuelChart.fillStyle = '#6c7a93';
+    for (const db of [0, 10, 20, 30]) {
+      const y = mapY(db);
+      ctxDuelChart.beginPath(); ctxDuelChart.moveTo(padL, y); ctxDuelChart.lineTo(W - padR, y); ctxDuelChart.stroke();
+      ctxDuelChart.fillText(`${db} dB`, 4, y + 4);
+    }
+    for (let t = 0; t <= maxT; t += (maxT === 220 ? 40 : 80)) {
+      const x = mapX(t);
+      ctxDuelChart.beginPath(); ctxDuelChart.moveTo(x, padT); ctxDuelChart.lineTo(x, H - padB); ctxDuelChart.stroke();
+      ctxDuelChart.fillText(`t=${t}`, x - 12, H - 6);
+    }
+
+    if (duelCutStep !== null) {
+      const cx = mapX(duelCutStep);
+      ctxDuelChart.strokeStyle = 'rgba(232,171,84,0.85)';
+      ctxDuelChart.setLineDash([4, 4]);
+      ctxDuelChart.beginPath(); ctxDuelChart.moveTo(cx, padT); ctxDuelChart.lineTo(cx, H - padB); ctxDuelChart.stroke();
+      ctxDuelChart.setLineDash([]);
+      ctxDuelChart.fillStyle = '#e8ab54';
+      ctxDuelChart.fillText('50% BISECTION', cx + 6, padT + 12);
+    }
+
+    const cols = ['#eb6f7e', '#e8ab54', '#56e3ad'];
+    for (let s = 0; s < 3; s++) {
+      const arr = duelSeries[s];
+      if (arr.length < 2) continue;
+      ctxDuelChart.strokeStyle = cols[s];
+      ctxDuelChart.lineWidth = 2.2;
+      ctxDuelChart.beginPath();
+      for (let i = 0; i < arr.length; i++) {
+        const x = mapX(i);
+        const y = mapY(arr[i]);
+        if (i === 0) ctxDuelChart.moveTo(x, y); else ctxDuelChart.lineTo(x, y);
+      }
+      ctxDuelChart.stroke();
+    }
+  }
+
+  document.getElementById('btnExpBisect').addEventListener('click', (e) => {
+    document.getElementById('btnExpLong').classList.remove('active');
+    e.target.classList.add('active');
+    resetDuel('bisect');
+    duelPlaying = true;
+    document.getElementById('btnDuelPlay').textContent = 'Pause';
+    document.getElementById('btnDuelPlay').classList.add('active');
+  });
+  document.getElementById('btnExpLong').addEventListener('click', (e) => {
+    document.getElementById('btnExpBisect').classList.remove('active');
+    e.target.classList.add('active');
+    resetDuel('long');
+    duelPlaying = true;
+    document.getElementById('btnDuelPlay').textContent = 'Pause';
+    document.getElementById('btnDuelPlay').classList.add('active');
+  });
+  document.getElementById('btnDuelCutNow').addEventListener('click', () => {
+    for (let i = 0; i < 3; i++) duelSims[i].bisect('bottom');
+    duelCutDone = true;
+    duelCutStep = duelSims[0].stepCount;
+    updateDuelUI();
+  });
+  document.getElementById('btnDuelReset').addEventListener('click', () => resetDuel());
+  document.getElementById('btnDuelPlay').addEventListener('click', (e) => {
+    duelPlaying = !duelPlaying;
+    e.target.textContent = duelPlaying ? 'Pause' : 'Play';
+    e.target.classList.toggle('active', duelPlaying);
+  });
+
+  // ==================== BENCH III — 16-CHANNEL MICROSCOPE & T4 CURVES ====================
+  const chGridEl = document.getElementById('chGrid');
+  const chCanvases = [];
+  const CH_NAMES = ['R (ch 0)', 'G (ch 1)', 'B (ch 2)', 'Alpha (ch 3)',
+    'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'h13', 'h14', 'h15'];
+  for (let c = 0; c < CH; c++) {
+    const cell = document.createElement('div');
+    cell.className = 'ch-cell';
+    const cv = document.createElement('canvas');
+    cv.width = SIZE; cv.height = SIZE;
+    const lbl = document.createElement('div');
+    lbl.className = 'ch-lbl';
+    lbl.textContent = CH_NAMES[c];
+    cell.appendChild(cv);
+    cell.appendChild(lbl);
+    chGridEl.appendChild(cell);
+    chCanvases.push(cv.getContext('2d'));
+  }
+
+  function render16Channels() {
+    const g = sim1.grid;
+    for (let c = 0; c < CH; c++) {
+      const ctx = chCanvases[c];
+      const img = ctx.createImageData(SIZE, SIZE);
+      const d = img.data;
+      for (let i = 0; i < SIZE * SIZE; i++) {
+        const b = i * CH;
+        const a = Math.max(0, Math.min(1, g[b + 3]));
+        const val = g[b + c];
+        const o = i * 4;
+        if (c < 4) {
+          const u = Math.max(0, Math.min(1, val));
+          d[o]     = Math.round((c === 0 || c === 3 ? u : 0.12 * u) * 245 + 10);
+          d[o + 1] = Math.round((c === 1 || c === 3 ? u : 0.12 * u) * 245 + 10);
+          d[o + 2] = Math.round((c === 2 || c === 3 ? u : 0.15 * u) * 245 + 10);
+          d[o + 3] = 255;
+        } else {
+          const v = Math.tanh(val * 1.15);
+          const mix = Math.min(1, a * 1.25);
+          let r, gr, bl;
+          if (v >= 0) { r = 46 + v * 204; gr = 56 + v * 124; bl = 76 - v * 22; }
+          else { const u = -v; r = 46 + u * 26; gr = 56 + u * 168; bl = 76 + u * 179; }
+          d[o]     = Math.round(r * mix + 11 * (1 - mix));
+          d[o + 1] = Math.round(gr * mix + 14 * (1 - mix));
+          d[o + 2] = Math.round(bl * mix + 22 * (1 - mix));
+          d[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+  }
+
+  function renderT4Telemetry() {
+    document.getElementById('t4Meta').textContent =
+      `${BUNDLE.meta.gpu} · ${BUNDLE.meta.total_seconds.toFixed(0)}s total · 5 models`;
+
+    const tbody = document.querySelector('#t4Table tbody');
+    tbody.innerHTML = '';
+    for (const [key, m] of Object.entries(BUNDLE.models)) {
+      const ev = m.eval_f16;
+      const tr = document.createElement('tr');
+      const cls400 = ev.psnr_t400 < 5 ? 'bad' : ev.psnr_t400 > 26 ? 'hi' : '';
+      const clsHeal = ev.psnr_bisect_bottom_healed > 22 ? 'hi' : ev.psnr_bisect_bottom_healed < 12 ? 'bad' : '';
+      tr.innerHTML = `
+        <td>${key}</td>
+        <td>${m.regime}</td>
+        <td>${ev.psnr_t80.toFixed(1)} dB</td>
+        <td class="${cls400}">${ev.psnr_t400.toFixed(1)} dB</td>
+        <td>${ev.psnr_bisect_left_healed.toFixed(1)} dB</td>
+        <td class="${clsHeal}">${ev.psnr_bisect_bottom_healed.toFixed(1)} dB</td>`;
+      tbody.appendChild(tr);
+    }
+
+    // Plot real Colab T4 training PSNR curves
+    const cv = document.getElementById('cT4Chart');
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const padL = 42, padR = 16, padT = 16, padB = 26;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    ctx.fillStyle = '#080b10';
+    ctx.fillRect(0, 0, W, H);
+
+    const mapX = (st) => padL + (st / 2500) * pw;
+    const mapY = (db) => padT + (1 - (db - 6) / 28) * ph;
+
+    ctx.strokeStyle = '#1b2434';
+    ctx.lineWidth = 1;
+    ctx.font = '10.5px ui-monospace, monospace';
+    ctx.fillStyle = '#6c7a93';
+    for (const db of [10, 15, 20, 25, 30]) {
+      const y = mapY(db);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(`${db}dB`, 4, y + 3);
+    }
+    for (const st of [0, 500, 1000, 1500, 2000, 2500]) {
+      const x = mapX(st);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      ctx.fillText(`${st}`, x - 10, H - 7);
+    }
+
+    const palette = {
+      vessel_grow: '#eb6f7e',
+      vessel_persist: '#e8ab54',
+      vessel_regen: '#56e3ad',
+      scarab_regen: '#72d6ff',
+      nautilus_regen: '#c59bf5',
+    };
+    let ly = padT + 10;
+    for (const [key, m] of Object.entries(BUNDLE.models)) {
+      const col = palette[key] || '#fff';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      m.loss_history.forEach(([st, mse], idx) => {
+        const db = -10 * Math.log10(Math.max(mse, 1e-10));
+        const x = mapX(st), y = mapY(Math.min(34, Math.max(6, db)));
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.fillRect(padL + 10, ly - 7, 10, 3);
+      ctx.fillStyle = '#cbd5e6';
+      ctx.fillText(key, padL + 25, ly - 2);
+      ly += 14;
+    }
+  }
+
+  document.getElementById('btnSnap16').addEventListener('click', render16Channels);
+
+  // ==================== TAB NAVIGATION ====================
+  document.querySelectorAll('nav.benches button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.benches button').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.bench').forEach((s) => s.classList.remove('active'));
+      btn.classList.add('active');
+      activeBench = btn.dataset.bench;
+      document.getElementById(activeBench).classList.add('active');
+      if (activeBench === 'b2' && duelSims[0].stepCount === 0) {
+        resetDuel('bisect');
+        duelPlaying = true;
+      }
+      if (activeBench === 'b3') {
+        render16Channels();
+      }
+    });
+  });
+
+  // ==================== ANIMATION LOOP (0% IDLE CPU WHEN HIDDEN/PAUSED) ====================
+  let lastFrame = 0;
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
+    if (ts - lastFrame < 32) return; // gentle ~30 fps cap
+    lastFrame = ts;
+
+    if (activeBench === 'b1' && playing1) {
+      sim1.step(fireRate);
+      sim1.step(fireRate);
+      renderBench1();
+      recordSpark(false);
+    } else if (activeBench === 'b2' && duelPlaying) {
+      const t = duelSims[0].stepCount;
+      const limit = duelMode === 'bisect' ? 220 : 400;
+      if (t >= limit) {
+        duelPlaying = false;
+        document.getElementById('btnDuelPlay').textContent = 'Play';
+        document.getElementById('btnDuelPlay').classList.remove('active');
+        return;
+      }
+      if (duelMode === 'bisect' && !duelCutDone && t === 80) {
+        for (let i = 0; i < 3; i++) duelSims[i].bisect('bottom');
+        duelCutDone = true;
+        duelCutStep = 80;
+      }
+      for (let i = 0; i < 3; i++) duelSims[i].step(0.5);
+      updateDuelUI();
+    }
+  }
+
+  // Initial boot: grow Pale Vessel Mask to step 72 so user sees it finish emerging live!
+  syncBench1Meta();
+  renderT4Telemetry();
+  for (let i = 0; i < 72; i++) {
+    sim1.step(0.5);
+    if (i % 2 === 0) {
+      const m = sim1.computeMetrics(targets.vessel);
+      sparkHistory.push({ psnr: Math.max(0, Math.min(40, m.psnr)), cut: false });
+    }
+  }
+  renderBench1();
+  recordSpark(false);
+  render16Channels();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

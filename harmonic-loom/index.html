@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harmonic Loom — Polyrhythm Pendulum Wave &amp; Euclidean Synth</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e17'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2352d1dc' stroke-width='2.5' opacity='0.75'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23f4c55c' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='10' r='4' fill='%23f4c55c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="back-link" href="../index.html">← All Labs</a>
+      <div class="title-block">
+        <h1>Harmonic Loom</h1>
+        <p class="subtitle">Pendulum Waves · Orbital Polyrhythms · Bjorklund Euclidean Geometry · Just Intonation Synth</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="playBtn" class="btn btn-primary" title="Play / Pause (Space)">⏸ Pause</button>
+      <button id="resetBtn" class="btn" title="Reset to Unison (R)">↺ Unison</button>
+      <button id="audioBtn" class="btn" title="Toggle Web Audio Synth (M)">🔇 Sound Off</button>
+    </div>
+  </header>
+
+  <nav id="presetStrip" class="preset-strip" aria-label="Presets"></nav>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div class="mode-bar">
+        <div class="segmented" role="tablist" aria-label="View mode">
+          <button class="seg-btn active" data-mode="pendulum" role="tab">Pendulum Wave</button>
+          <button class="seg-btn" data-mode="orbital" role="tab">Orbital Polyrhythm</button>
+          <button class="seg-btn" data-mode="euclidean" role="tab">Euclidean Wheel</button>
+        </div>
+        <div id="symmetryBadge" class="symmetry-badge">Unison Alignment (1 Wave)</div>
+      </div>
+
+      <div class="canvas-shell">
+        <canvas id="loomCanvas" aria-label="Interactive Harmonic Loom visualization"></canvas>
+        <div class="canvas-hud">
+          <span id="hudLeft" class="hud-pill">Click any bob or ring to pluck · Shift+click to mute</span>
+          <span id="hudRight" class="hud-pill">Cycle 0.0% · 0.0s / 60s</span>
+        </div>
+      </div>
+
+      <div id="scrubberCard" class="scrubber-card">
+        <div class="scrubber-head">
+          <span class="scrubber-title">Grand Cycle Phase &amp; Symmetry Landmarks</span>
+          <div class="bookmarks">
+            <button class="bm-btn" data-u="0">0 Unison</button>
+            <button class="bm-btn" data-u="0.2">1/5 Five-Strand</button>
+            <button class="bm-btn" data-u="0.25">1/4 Quad</button>
+            <button class="bm-btn" data-u="0.3333333333">1/3 Triple</button>
+            <button class="bm-btn" data-u="0.5">1/2 Dual</button>
+            <button class="bm-btn" data-u="0.6666666667">2/3 Triple</button>
+            <button class="bm-btn" data-u="0.75">3/4 Quad</button>
+          </div>
+        </div>
+        <input id="phaseScrubber" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Grand cycle phase scrubber" />
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>
+          <span id="presetTitle">Harvard Pendulum Wave</span>
+          <span id="presetTag" style="color: var(--cyan); font-size: 0.72rem;">Classic Physics</span>
+        </h2>
+        <p id="presetBlurb" class="blurb-text"></p>
+      </div>
+
+      <div id="orderCard" class="card">
+        <h2>
+          <span>Symmetry Spectrum</span>
+          <span style="color: var(--muted); font-size: 0.72rem;">Kuramoto Rₘ</span>
+        </h2>
+        <div class="order-grid">
+          <div class="order-bar-wrap">
+            <div class="order-bar-track"><div id="barR1" class="order-bar-fill" style="height: 100%"></div></div>
+            <div class="order-label">R₁ Unison</div>
+            <div id="valR1" class="order-val">1.00</div>
+          </div>
+          <div class="order-bar-wrap">
+            <div class="order-bar-track"><div id="barR2" class="order-bar-fill" style="height: 100%"></div></div>
+            <div class="order-label">R₂ Dual</div>
+            <div id="valR2" class="order-val">1.00</div>
+          </div>
+          <div class="order-bar-wrap">
+            <div class="order-bar-track"><div id="barR3" class="order-bar-fill" style="height: 100%"></div></div>
+            <div class="order-label">R₃ Triple</div>
+            <div id="valR3" class="order-val">1.00</div>
+          </div>
+          <div class="order-bar-wrap">
+            <div class="order-bar-track"><div id="barR4" class="order-bar-fill" style="height: 100%"></div></div>
+            <div class="order-label">R₄ Quad</div>
+            <div id="valR4" class="order-val">1.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="waveControlsCard" class="card">
+        <h2>Wave &amp; Ratio Engine</h2>
+        <div class="control-row">
+          <div class="control-label"><span>Voices (Pendulums / Rings)</span><strong id="countVal">15</strong></div>
+          <input id="countSlider" type="range" min="6" max="22" step="1" value="15" />
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Base Oscillations (M₀)</span><strong id="baseVal">15</strong></div>
+          <input id="baseSlider" type="range" min="4" max="32" step="1" value="15" />
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Playback Speed</span><strong id="speedVal">1.00×</strong></div>
+          <input id="speedSlider" type="range" min="0.2" max="3.0" step="0.05" value="1.0" />
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Frequency Law</span></div>
+          <select id="ratioSelect">
+            <option value="arithmetic">Arithmetic Pendulum Wave (M₀ + k)</option>
+            <option value="harmonic">Natural Harmonic Series (1 : 2 : 3 : …)</option>
+            <option value="prime">Prime-Number Polyrhythm (2, 3, 5, 7, …)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Strike Trigger</span></div>
+          <select id="triggerSelect">
+            <option value="cycle">Once per cycle (Rightward / 12 o’clock)</option>
+            <option value="half">Twice per cycle (Both crossings)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="euclidControlsCard" class="card hidden">
+        <h2>
+          <span>Euclidean Rhythm Rings</span>
+          <span id="lcmBadge" style="color: var(--cyan); font-size: 0.72rem;">LCM: 48 beats</span>
+        </h2>
+        <div class="control-row">
+          <div class="control-label"><span>Tempo</span><strong id="bpmVal">118 BPM</strong></div>
+          <input id="bpmSlider" type="range" min="50" max="200" step="1" value="118" />
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Clock Alignment</span></div>
+          <select id="euclidClockSelect">
+            <option value="polymeter">Shared Step Pulse (Polymeter · LCM cycles)</option>
+            <option value="polyrhythm">Shared Bar Sweep (Cross-Rhythm lock)</option>
+          </select>
+        </div>
+        <div id="euclidRingList" class="euclid-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Harmony &amp; Acoustic Synth</h2>
+        <div class="control-row">
+          <div class="control-label"><span>Instrument Timbre</span></div>
+          <select id="timbreSelect">
+            <option value="kalimba">Rosewood Kalimba / Marimba</option>
+            <option value="harp">Plucked Concert Harp</option>
+            <option value="glass">Crystalline Glass Bell</option>
+            <option value="pad">Warm Rhodes Bloom</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Musical Scale</span></div>
+          <select id="scaleSelect">
+            <option value="lydian_dream">Lydian Dream (C D E F♯ G A B)</option>
+            <option value="just_pentatonic">Warm Pentatonic (C D E G A)</option>
+            <option value="minor_pentatonic">Deep Minor Pentatonic (C E♭ F G B♭)</option>
+            <option value="harmonic_series">Natural Harmonic Overtones (H1..Hₙ)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Tuning System</span></div>
+          <select id="tuningSelect">
+            <option value="just">Just Intonation (Pure Integer Ratios)</option>
+            <option value="tet12">12-Tone Equal Temperament (Piano)</option>
+          </select>
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Master Volume</span><strong id="volVal">55%</strong></div>
+          <input id="volSlider" type="range" min="0" max="100" step="1" value="55" />
+        </div>
+        <div id="tuningDiff" class="tuning-diff">
+          Just major third (5/4) is <strong>13.7¢</strong> purer than 12-TET — zero acoustic beating in unison chords.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Shortcuts</h2>
+        <div class="kbd-hint">
+          <span><kbd>Space</kbd> Play/Pause</span>
+          <span><kbd>M</kbd> Sound</span>
+          <span><kbd>R</kbd> Unison</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Modes</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

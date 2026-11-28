@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caustics Optical Bench — Interactive Light &amp; Rainbow Physics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2305080f' stroke='%23f6c453' stroke-width='2'/%3E%3Cpath d='M6 16 Q16 5 26 16 Q16 27 6 16Z' fill='none' stroke='%235eead4' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff7df'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <a class="back-link" href="../index.html" title="Back to Interactive Labs Hub">&larr; Labs</a>
+        <div class="brand-text">
+          <h1>Caustics Optical Bench</h1>
+          <p class="tagline">Watch light bend, pile up, and paint luminous curves — exact Snell, Fresnel &amp; spectral dispersion.</p>
+        </div>
+      </div>
+      <div class="hud-pills" id="hudPills">
+        <span class="pill" id="statRays">0 rays</span>
+        <span class="pill accent" id="statSpecial">Nephroid Caustic</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-wrap">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="benchCanvas" width="960" height="620" aria-label="Interactive optical caustics canvas"></canvas>
+          <div class="canvas-badge" id="canvasBadge">Drag the glowing light source or optics</div>
+          <div class="focus-toast hidden" id="focusToast">&#9733; Exact Focus Lock</div>
+        </div>
+
+        <div class="story-card" id="storyCard">
+          <div class="story-header">
+            <span class="story-badge" id="storyBadge">Nephroid Caustic</span>
+            <h2 id="storyTitle">Morning Coffee Cup</h2>
+          </div>
+          <p class="story-body" id="storyBody"></p>
+          <p class="story-hint" id="storyHint"></p>
+        </div>
+      </section>
+
+      <aside class="controls-rail">
+        <div class="panel">
+          <div class="panel-title">Optical Experiments</div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Light &amp; Glass Controls</div>
+
+          <label class="slider-row">
+            <div class="slider-head">
+              <span>Ray Density</span>
+              <span class="val" id="valRays">260</span>
+            </div>
+            <input type="range" id="ctrlRays" min="60" max="420" step="10" value="260" />
+          </label>
+
+          <label class="slider-row">
+            <div class="slider-head">
+              <span>Rainbow Dispersion</span>
+              <span class="val" id="valDispersion">1.0&times;</span>
+            </div>
+            <input type="range" id="ctrlDispersion" min="0" max="2.5" step="0.05" value="1.0" />
+          </label>
+
+          <label class="slider-row">
+            <div class="slider-head">
+              <span>Max Light Bounces</span>
+              <span class="val" id="valBounces">3</span>
+            </div>
+            <input type="range" id="ctrlBounces" min="1" max="5" step="1" value="3" />
+          </label>
+
+          <label class="slider-row hidden" id="rowWaveAmp">
+            <div class="slider-head">
+              <span>Water Wave Height</span>
+              <span class="val" id="valWaveAmp">16 px</span>
+            </div>
+            <input type="range" id="ctrlWaveAmp" min="2" max="32" step="1" value="16" />
+          </label>
+
+          <div class="toggle-group">
+            <label class="toggle-row">
+              <input type="checkbox" id="ctrlEnvelope" />
+              <span class="toggle-label">
+                <strong>Envelope X-Ray</strong>
+                <small>Highlight the exact caustic curve</small>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="ctrlMono" />
+              <span class="toggle-label">
+                <strong>Warm Gold Beam</strong>
+                <small>Monochrome amber instead of 7-color spectrum</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary hidden" id="btnPlayPause" type="button">Pause Waves</button>
+            <button class="btn" id="btnReset" type="button">Reset Scene</button>
+          </div>
+        </div>
+
+        <div class="panel mini-notes">
+          <div class="panel-title">Bench Tips</div>
+          <ul>
+            <li><strong>Drag</strong> any glowing lamp, lens, prism, droplet, or mirror directly on the darkroom table.</li>
+            <li><strong>Scroll wheel</strong> over a lens, prism, or flat mirror to rotate it smoothly.</li>
+            <li><strong>Why caustics glow:</strong> Light concentrates wherever neighboring rays cross at the exact same angle — the bright fold edge of the ray family.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

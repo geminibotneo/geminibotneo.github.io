@@ -1,0 +1,864 @@
+/* Beyond the Straight Line — Archival Illustrated Monograph Design System */
+:root {
+  --paper: #f6f1e6;
+  --paper-deep: #ece4d3;
+  --paper-card: #fcf9f2;
+  --ink: #1e1915;
+  --ink-muted: #5a5045;
+  --ink-soft: #7b6f62;
+  --rule: #d8cdb8;
+  --rule-strong: #b9aa90;
+  --vermilion: #a83823;
+  --vermilion-soft: rgba(168, 56, 35, 0.11);
+  --verdigris: #266458;
+  --verdigris-soft: rgba(38, 100, 88, 0.11);
+  --indigo: #27446d;
+  --indigo-soft: rgba(39, 68, 109, 0.1);
+  --gold: #a47324;
+  --gold-soft: rgba(164, 115, 36, 0.12);
+  --obsidian: #15120f;
+  --obsidian-panel: #1f1a15;
+  --obsidian-text: #f0e6d2;
+  --obsidian-muted: #aba08e;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.72;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 8%, rgba(164, 115, 36, 0.07), transparent 42%),
+    radial-gradient(circle at 86% 24%, rgba(38, 100, 88, 0.05), transparent 45%),
+    var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Top Editorial Bar ───────────────────────────────────────── */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 28px;
+  background: rgba(246, 241, 230, 0.93);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.nav-back {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 5px 11px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.nav-back:hover {
+  background: var(--paper-deep);
+  border-color: var(--ink);
+}
+
+.nav-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.nav-chapters a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-chapters a:hover {
+  background: var(--paper-deep);
+  color: var(--vermilion);
+}
+
+.nav-tag {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Hero Title Block ────────────────────────────────────────── */
+.hero {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 66px 28px 42px;
+  text-align: center;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  margin: 0 auto 18px;
+  font-size: clamp(2.35rem, 5vw, 3.7rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+}
+
+.hero-sub {
+  margin: 0 auto 28px;
+  max-width: 60ch;
+  font-size: 1.22rem;
+  line-height: 1.56;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 22px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+.hero-meta span::before {
+  content: "◆ ";
+  color: var(--gold);
+  font-size: 9px;
+  vertical-align: 1px;
+}
+
+/* ── Main Essay Column & Marginalia Grid ─────────────────────── */
+.monograph {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 28px 96px;
+}
+
+.chapter {
+  margin: 56px 0 68px;
+  position: relative;
+}
+
+.prose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(220px, 280px);
+  gap: 44px;
+  align-items: start;
+  justify-content: center;
+}
+
+.prose {
+  min-width: 0;
+}
+
+.prose p {
+  margin: 0 0 1.2em;
+}
+
+.prose p.dropcap::first-letter {
+  float: left;
+  font-size: 3.7em;
+  line-height: 0.84;
+  padding: 6px 12px 0 0;
+  font-weight: 700;
+  color: var(--vermilion);
+}
+
+.chapter-header {
+  max-width: 680px;
+  margin: 0 auto 24px;
+  padding-top: 26px;
+  border-top: 2px solid var(--ink);
+}
+@media (min-width: 1020px) {
+  .chapter-header {
+    margin-left: calc((100% - 1004px) / 2);
+  }
+}
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vermilion);
+  margin-bottom: 6px;
+}
+
+.chapter-header h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.chapter-dek {
+  margin: 0;
+  font-size: 1.03rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* ── Marginalia / Receipt Sidenotes ──────────────────────────── */
+.sidenote {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  padding: 12px 14px;
+  border-left: 2px solid var(--gold);
+  background: rgba(252, 249, 242, 0.72);
+  border-radius: 0 6px 6px 0;
+  margin-top: 6px;
+}
+.sidenote strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+.sidenote code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--paper-deep);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.pullquote {
+  margin: 26px 0;
+  padding: 16px 22px;
+  border-left: 3px solid var(--vermilion);
+  background: var(--vermilion-soft);
+  font-style: italic;
+  font-size: 1.07rem;
+  color: var(--ink);
+  border-radius: 0 8px 8px 0;
+}
+.pullquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+/* ── Interactive Specimen Plates ─────────────────────────────── */
+.plate {
+  margin: 32px auto 36px;
+  max-width: 1004px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(30, 25, 21, 0.06);
+  overflow: hidden;
+}
+
+.plate.dark {
+  background: var(--obsidian);
+  border-color: #3a3127;
+  color: var(--obsidian-text);
+  box-shadow: 0 14px 36px rgba(15, 12, 9, 0.18);
+}
+
+.plate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-deep);
+  font-family: var(--font-sans);
+}
+.plate.dark .plate-head {
+  background: #1b1611;
+  border-bottom-color: #342c22;
+}
+
+.plate-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.plate-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--vermilion);
+  color: #fff;
+}
+.plate.dark .plate-badge {
+  background: #c88b32;
+  color: #15120f;
+}
+.plate-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.plate-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.plate.dark .plate-hint {
+  color: var(--obsidian-muted);
+}
+
+.plate-body {
+  padding: 20px;
+  font-family: var(--font-sans);
+}
+
+.plate-foot {
+  padding: 11px 20px;
+  border-top: 1px solid var(--rule);
+  background: rgba(236, 228, 211, 0.45);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.plate.dark .plate-foot {
+  border-top-color: #342c22;
+  background: #181410;
+  color: var(--obsidian-muted);
+}
+
+/* ── Reusable Controls inside Plates ─────────────────────────── */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-card);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn:hover {
+  border-color: var(--ink);
+  background: var(--paper-deep);
+}
+.btn.active {
+  background: var(--ink);
+  color: var(--paper-card);
+  border-color: var(--ink);
+}
+.plate.dark .btn {
+  background: #272018;
+  border-color: #4a3f32;
+  color: var(--obsidian-text);
+}
+.plate.dark .btn:hover {
+  border-color: #c88b32;
+}
+.plate.dark .btn.active {
+  background: #c88b32;
+  color: #15120f;
+  border-color: #c88b32;
+}
+
+.lab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--verdigris);
+  color: #fff;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.lab-link:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+.plate.dark .lab-link {
+  background: #d79c43;
+  color: #15120f;
+}
+
+/* ── Plate I: Scripts Explorer ───────────────────────────────── */
+.script-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  align-items: stretch;
+}
+.script-stage {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.hangul-preview-box {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.hangul-big-char {
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-size: 74px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+}
+.hangul-meta-list {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.hangul-meta-list div {
+  margin-bottom: 5px;
+}
+.hangul-meta-list strong {
+  color: var(--ink);
+}
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 8px 0 6px;
+}
+.vocal-box {
+  background: #fdfbf6;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.cree-wheel {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.cree-cell {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.cree-cell.active {
+  border-color: var(--vermilion);
+  background: var(--vermilion-soft);
+}
+.cree-glyph {
+  font-size: 38px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.cree-syl {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vermilion);
+}
+.cree-dir {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+/* ── Plate II: Marshallese Wave Canvas ───────────────────────── */
+.wave-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 18px;
+  align-items: start;
+}
+.wave-canvas-wrap {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #2e4a52;
+  background: #0b1c22;
+}
+.wave-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+.wave-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+.meter-card {
+  background: #1b2224;
+  border: 1px solid #304146;
+  border-radius: 8px;
+  padding: 12px;
+  color: #dce9eb;
+}
+.meter-card h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7cc4b7;
+}
+.range-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.range-row label {
+  font-size: 12px;
+  color: var(--obsidian-muted);
+  display: flex;
+  justify-content: space-between;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: #d79c43;
+}
+
+/* ── Plate III: Andean Khipu ─────────────────────────────────── */
+.khipu-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+  align-items: start;
+}
+.khipu-canvas-box {
+  background: #f5efe2;
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  padding: 12px;
+}
+.khipu-canvas-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.receipt-box {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  padding: 14px;
+  font-size: 13px;
+}
+.receipt-box h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--rule);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.receipt-row > span:first-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.receipt-row > span:last-child {
+  text-align: right;
+}
+.khipu-builder-bar {
+  margin-top: 12px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+[hidden] {
+  display: none !important;
+}
+.receipt-row:last-child {
+  border-bottom: none;
+}
+
+/* ── Plate IV: Opaque Signs vs Caption Hack ──────────────────── */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.compare-card {
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  padding: 16px;
+  background: var(--paper);
+}
+.compare-card.opaque {
+  border-top: 4px solid var(--vermilion);
+}
+.compare-card.transparent {
+  border-top: 4px solid var(--verdigris);
+}
+.compare-card h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.compare-card p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+.caption-hack-bar {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--rule-strong);
+  background: #f3ecdd;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.caption-plaque {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.caption-status {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  margin-left: 8px;
+}
+.caption-status.heresy {
+  background: var(--vermilion-soft);
+  color: var(--vermilion);
+}
+.caption-status.approved {
+  background: var(--verdigris-soft);
+  color: var(--verdigris);
+}
+
+/* ── Plate V: Antikythera Pin-and-Slot ───────────────────────── */
+.antikythera-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+  align-items: center;
+}
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.stat-tile {
+  background: #231d16;
+  border: 1px solid #3c3226;
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.stat-tile .k {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--obsidian-muted);
+}
+.stat-tile .v {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: #e6b868;
+  margin-top: 2px;
+}
+
+/* ── Plate VI: Playable Comma Strip ──────────────────────────── */
+.comma-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: center;
+}
+.beat-readout {
+  background: #221c15;
+  border: 1px solid #3d3326;
+  border-radius: 9px;
+  padding: 14px;
+}
+.beat-num {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: #7cd4bd;
+  line-height: 1.1;
+}
+.beat-num.wolf {
+  color: #ef6a58;
+}
+.beat-num.mild {
+  color: #e8ba68;
+}
+
+/* ── Synthesis Table ─────────────────────────────────────────── */
+.matrix-wrap {
+  max-width: 1004px;
+  margin: 28px auto 34px;
+  overflow-x: auto;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--paper-card);
+}
+table.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  text-align: left;
+}
+table.matrix th {
+  background: var(--paper-deep);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--ink);
+}
+table.matrix td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+  line-height: 1.48;
+}
+table.matrix tr:last-child td {
+  border-bottom: none;
+}
+table.matrix td:first-child {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ── Colophon Footer ─────────────────────────────────────────── */
+.colophon {
+  max-width: 680px;
+  margin: 64px auto 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule-strong);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.colophon a {
+  color: var(--vermilion);
+  text-decoration: none;
+  font-weight: 600;
+}
+.colophon a:hover {
+  text-decoration: underline;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 980px) {
+  .prose-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .chapter-header {
+    margin-left: 0;
+  }
+  .script-grid,
+  .wave-layout,
+  .khipu-layout,
+  .compare-grid,
+  .antikythera-grid,
+  .comma-grid {
+    grid-template-columns: 1fr;
+  }
+  .nav-chapters {
+    display: none;
+  }
+}

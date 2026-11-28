@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Why Matrix Multiplication Hits a 9/4 Speed Limit — Interactive Tripod Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e17'/%3E%3Cline x1='16' y1='17' x2='16' y2='5' stroke='%23fb7185' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='16' y1='17' x2='26' y2='24' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='16' y1='17' x2='6' y2='24' stroke='%23fbbf24' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23fbbf24'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0b0e17;
+    --bg-elev: #121726;
+    --bg-card: #161d30;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-hi: rgba(148, 163, 184, 0.34);
+    --text: #e6edf7;
+    --muted: #94a3b8;
+    --soft: #cbd5e1;
+    --coral: #fb7185;
+    --cyan: #38bdf8;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  /* Hero */
+  header.hero {
+    position: relative;
+    padding: 32px 34px;
+    border-radius: 20px;
+    background: radial-gradient(1000px 420px at 85% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+                radial-gradient(700px 360px at 10% 110%, rgba(251, 113, 133, 0.11), transparent 55%),
+                var(--bg-elev);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  header.hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  header.hero h1 .accent {
+    background: linear-gradient(90deg, var(--coral), var(--gold), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header.hero p.lead {
+    margin: 0;
+    max-width: 780px;
+    font-size: 17px;
+    color: var(--soft);
+  }
+  .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .pill {
+    font-size: 13px;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 10px;
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .hub-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--soft);
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 999px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .hub-link:hover {
+    color: var(--text);
+    border-color: var(--cyan);
+    text-decoration: none;
+  }
+
+  /* Real-world impact cards */
+  .use-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 900px) {
+    .use-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .use-grid { grid-template-columns: 1fr; }
+  }
+  .use-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px 15px;
+  }
+  .use-card .use-icon {
+    font-size: 20px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .use-card h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .use-card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .preset-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .preset-label {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .reality-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+  }
+  @media (max-width: 820px) {
+    .reality-grid { grid-template-columns: 1fr; }
+  }
+  .reality-card {
+    background: rgba(11, 14, 23, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 16px;
+  }
+  .reality-card .r-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .reality-card h3 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+  .reality-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--soft);
+    line-height: 1.55;
+  }
+  .race-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  .race-sub strong { color: var(--soft); }
+
+  /* Sections */
+  section.card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 30px;
+    margin-bottom: 28px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .step-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+  }
+  .intro {
+    margin: 0 0 20px;
+    color: var(--soft);
+    max-width: 860px;
+    font-size: 15.5px;
+  }
+
+  /* Grid layouts */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    section.card { padding: 20px 18px; }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  /* Sliders & Buttons */
+  .control-row {
+    margin-bottom: 14px;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  .control-label span.val {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--text);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    height: 6px;
+  }
+  input[type="range"].coral { accent-color: var(--coral); }
+  input[type="range"].cyan  { accent-color: var(--cyan); }
+  input[type="range"].gold  { accent-color: var(--gold); }
+  input[type="range"].emerald { accent-color: var(--emerald); }
+  input[type="range"].violet { accent-color: var(--violet); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button.btn {
+    appearance: none;
+    background: rgba(30, 41, 59, 0.9);
+    color: var(--text);
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button.btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: rgba(148, 163, 184, 0.55);
+  }
+  button.btn:active { transform: translateY(1px); }
+  button.btn.primary {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(167, 139, 250, 0.25));
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #fff;
+  }
+  button.btn.primary:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(167, 139, 250, 0.36));
+  }
+  button.btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  /* Speed Race Bars */
+  .race-bars { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .race-row {
+    background: rgba(11, 14, 23, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+  }
+  .race-row.highlight {
+    border-color: rgba(251, 191, 36, 0.55);
+    background: rgba(251, 191, 36, 0.06);
+  }
+  .race-row.impossible {
+    border-style: dashed;
+    border-color: rgba(251, 113, 133, 0.45);
+    opacity: 0.85;
+  }
+  .race-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+  .race-name strong { color: var(--text); }
+  .race-name span { color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+  .race-ops { font-family: var(--mono); font-size: 13px; color: var(--soft); white-space: nowrap; }
+  .bar-track {
+    height: 10px;
+    background: rgba(148, 163, 184, 0.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  /* Tripod Canvas Area */
+  .canvas-box {
+    position: relative;
+    background: radial-gradient(circle at 50% 50%, #141c31 0%, #0c101c 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .canvas-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(11, 14, 23, 0.78);
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  svg#tripodSvg {
+    display: block;
+    width: 100%;
+    height: 390px;
+    user-select: none;
+    touch-action: none;
+  }
+
+  /* Readout Cards */
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .metric-box {
+    background: rgba(11, 14, 23, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+  }
+  .metric-box .k {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .metric-box .v {
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .metric-box .sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .metric-box.star {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: rgba(251, 191, 36, 0.08);
+  }
+
+  .callout {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 11px;
+    background: rgba(56, 189, 248, 0.07);
+    border-left: 3px solid var(--cyan);
+    font-size: 14px;
+    color: var(--soft);
+  }
+  .callout.emerald {
+    background: rgba(52, 211, 153, 0.08);
+    border-left-color: var(--emerald);
+  }
+  .callout.gold {
+    background: rgba(251, 191, 36, 0.08);
+    border-left-color: var(--gold);
+  }
+
+  /* Details / Math under the hood */
+  details.math-drawer {
+    margin-top: 16px;
+    background: rgba(11, 14, 23, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--soft);
+  }
+  details.math-drawer summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--cyan);
+    user-select: none;
+  }
+  details.math-drawer .formula {
+    font-family: var(--mono);
+    background: rgba(15, 23, 42, 0.85);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin: 10px 0;
+    overflow-x: auto;
+    color: #f8fafc;
+    font-size: 13px;
+  }
+
+  /* Rectangular canvases */
+  canvas.plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    cursor: crosshair;
+  }
+  .matrix-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px;
+    margin-top: 12px;
+    background: rgba(11, 14, 23, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    min-height: 126px;
+  }
+  .mat-block-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .mat-block {
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b0e17;
+    transition: width 0.15s ease, height 0.15s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .mat-dim {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .mat-op {
+    font-family: var(--mono);
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  /* Beat cards & Young diagram */
+  .beats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 780px) {
+    .beats { grid-template-columns: 1fr; }
+    .readout-grid { grid-template-columns: 1fr; }
+  }
+  .beat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 16px;
+  }
+  .beat .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .beat h3 { margin: 0 0 6px; font-size: 16px; }
+  .beat p { margin: 0; font-size: 13.8px; color: var(--soft); }
+
+  .staircase-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    min-height: 118px;
+    padding: 12px;
+    background: rgba(11, 14, 23, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-top: 10px;
+  }
+  .yd-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .yd-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="top-nav">
+      <div class="eyebrow" style="margin-bottom:0;">Interactive Visual Explainer &bull; Nov 2026 Breakthrough</div>
+      <a class="hub-link" href="/projects/index.html">&larr; All Interactive Labs</a>
+    </div>
+    <h1>Why Matrix Multiplication Hits a <span class="accent">9/4 Speed Limit</span></h1>
+    <p class="lead">
+      Every modern AI model, 3D graphics engine, and physics simulator runs on multiplying giant grids of numbers.
+      For 57 years, computer scientists wondered if we could eventually do it in almost <strong>N&sup2;</strong> steps.
+      In November 2026, a formal proof settled the answer: the true speed limit is <strong>N<sup>2.25</sup> (N<sup>9/4</sup>)</strong> —
+      below is what that actually means for real computers, followed by the tiny <strong>Y-shaped tripod</strong> hiding underneath.
+    </p>
+    <div class="hero-pills">
+      <div class="pill"><strong>Square grids:</strong> N<sup>9/4</sup> = N<sup>2.25</sup></div>
+      <div class="pill"><strong>Free AI batch zone:</strong> N&times;N times N&times;&radic;N still costs N<sup>2</sup></div>
+      <div class="pill"><strong>Lean 4 verified:</strong> over every field (division-free)</div>
+      <div class="pill"><strong>Plain English first:</strong> real-world impact + interactive toys</div>
+    </div>
+  </header>
+
+  <!-- SECTION 1: WHAT THIS MEANS FOR REAL COMPUTERS -->
+  <section class="card">
+    <div class="step-tag">Part 1 &bull; Why Anyone Outside Math Cares</div>
+    <h2>What Does This Speed Limit Actually Mean for Real Computers?</h2>
+    <p class="intro">
+      Think of a matrix as a giant spreadsheet of numbers. Multiplying two <strong>N&times;N</strong> spreadsheets is the single heaviest calculation inside modern computing —
+      if you could make it dramatically faster, you'd speed up half the digital world at once:
+    </p>
+
+    <div class="use-grid">
+      <div class="use-card">
+        <div class="use-icon" aria-hidden="true">&#129504;</div>
+        <h3>AI &amp; Chatbots</h3>
+        <p>Every word an LLM reads or generates multiplies massive grids of learned weights (often 4,096&times;4,096 to 16,384&times;16,384) millions of times.</p>
+      </div>
+      <div class="use-card">
+        <div class="use-icon" aria-hidden="true">&#127918;</div>
+        <h3>3D Games &amp; CGI</h3>
+        <p>Rotating millions of triangles, casting shadows, and running real-time lighting on your graphics card are nonstop matrix multiplications.</p>
+      </div>
+      <div class="use-card">
+        <div class="use-icon" aria-hidden="true">&#127786;</div>
+        <h3>Weather &amp; Medicine</h3>
+        <p>Forecasting storms, simulating airflow over a jet wing, and modeling drug molecules all reduce to solving huge matrix equations.</p>
+      </div>
+      <div class="use-card">
+        <div class="use-icon" aria-hidden="true">&#128506;</div>
+        <h3>Maps, Search &amp; Media</h3>
+        <p>Finding shortest routes across road networks, ranking links, and compressing photos or video all lean on fast matrix math.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="preset-strip">
+        <span class="preset-label">Pick a Real-World Scale (or drag N)</span>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn preset-btn" data-n="512">Small Game Mesh (512)</button>
+          <button class="btn preset-btn active" data-n="4096">AI Chatbot Layer (4,096)</button>
+          <button class="btn preset-btn" data-n="16384">Frontier AI / Weather (16,384)</button>
+          <button class="btn preset-btn" data-n="65536">Mega Data Center (65,536)</button>
+        </div>
+      </div>
+
+      <div class="control-row" style="margin-bottom: 6px;">
+        <div class="control-label">
+          <span>Grid Size <strong>N &times; N</strong> — <em>Suppose the classic N&sup3; job takes <strong>1 full year</strong> on a cluster:</em></span>
+          <span class="val" id="nLabel">N = 4,096 (16,777,216 cells each)</span>
+        </div>
+        <input type="range" id="nSlider" min="2" max="4.85" step="any" value="3.612359947967774" />
+      </div>
+
+      <div class="race-bars" id="raceBars"></div>
+      <div class="callout gold" id="raceInsight"></div>
+    </div>
+
+    <div class="reality-grid">
+      <div class="reality-card">
+        <span class="r-tag" style="background: rgba(251,113,133,0.16); color: var(--coral);">Honest Catch #1</span>
+        <h3>Will My Laptop Speed Up Tomorrow?</h3>
+        <p>
+          <strong>No — not directly.</strong> Fast theoretical exponents hide a huge "bookkeeping tax" (giant constant factors) that only pays off on grids bigger than any real computer's memory.
+          Today's GPUs still mostly run ultra-tuned <strong>N&sup3;</strong> (and Strassen's <strong>N<sup>2.81</sup></strong> for huge blocks) because silicon chips are built like assembly lines for simple loops.
+        </p>
+      </div>
+      <div class="reality-card">
+        <span class="r-tag" style="background: rgba(56,189,248,0.16); color: var(--cyan);">Practical Impact #2</span>
+        <h3>Like Knowing the Speed of Light</h3>
+        <p>
+          Proving <strong>N<sup>2.25</sup></strong> is a hard law of nature tells engineers where the wall actually is.
+          Instead of chasing an impossible general <strong>N&sup2;</strong> miracle, real-world speedups come from <em>bypassing</em> dense square grids:
+          <strong>sparsity</strong> (skipping zeros), <strong>4-bit/8-bit math</strong>, custom AI chips, and specialized small-block tricks.
+        </p>
+      </div>
+      <div class="reality-card">
+        <span class="r-tag" style="background: rgba(52,211,153,0.16); color: var(--emerald);">Practical Impact #3</span>
+        <h3>The "Free Batch" Rule for AI</h3>
+        <p>
+          When an AI answers users, it doesn't multiply two giant square grids — it multiplies one huge square weight table (<strong>N&times;N</strong>) by a skinny stack of user prompts (<strong>N&times;B</strong>).
+          This same proof pinpoints the exact free-lunch boundary: up to <strong>&radic;N</strong> prompts wide (e.g. ~64–128 at once) rides along with zero extra exponent cost!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: THE INTERACTIVE TRIPOD -->
+  <section class="card">
+    <div class="step-tag">Part 2 &bull; Under the Hood (Interactive Toy)</div>
+    <h2>Drag the Y-Shaped Tripod: Where 9/4 Comes From</h2>
+    <p class="intro">
+      Think of multiplying <strong>A &times; B = C</strong> as a conversation between <strong>three cities</strong> (A, B, and C) connected by data highways.
+      For decades, mathematicians measured the cost of those highways on a <strong>flat sheet of paper</strong> (a triangle) — which always tops out at a ratio of <strong>2.00</strong> (too weak to prove anything past N&sup2;).
+      The breakthrough replaces the flat triangle with a <strong>Y-shaped tripod</strong>: three highway arms meeting at one shared central hub.
+    </p>
+
+    <div class="grid-2">
+      <!-- Interactive SVG Tripod -->
+      <div>
+        <div class="canvas-box">
+          <svg id="tripodSvg" viewBox="0 0 540 390" aria-label="Interactive Tripod Geometry">
+            <defs>
+              <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.55" />
+                <stop offset="65%" stop-color="#fbbf24" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+              </radialGradient>
+              <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="svgGrid"></g>
+            <!-- Flat triangle ghost outline -->
+            <polygon id="flatTri" fill="rgba(148,163,184,0.04)" stroke="rgba(148,163,184,0.24)" stroke-dasharray="5 5" stroke-width="1.5" />
+            <!-- Hub discount halo -->
+            <circle id="hubDiscountRing" cx="270" cy="205" r="30" fill="url(#hubGlow)" stroke="rgba(251,191,36,0.55)" stroke-dasharray="3 3" stroke-width="1.5" />
+            <!-- 3 Tripod Arms -->
+            <line id="arm1" stroke="#fb7185" stroke-width="6" stroke-linecap="round" />
+            <line id="arm2" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+            <line id="arm3" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" />
+            <!-- Arm length badges -->
+            <g id="armLabels"></g>
+            <!-- Central Hub -->
+            <circle id="hubDot" cx="270" cy="205" r="9" fill="#0b0e17" stroke="#fbbf24" stroke-width="3" />
+            <g id="hubBadge">
+              <rect x="206" y="236" width="128" height="22" rx="6" fill="rgba(11,14,23,0.88)" stroke="rgba(251,191,36,0.42)" stroke-width="1" />
+              <text x="270" y="251" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11" font-weight="600" id="hubText">−0.33 hub overlap</text>
+            </g>
+            <!-- Draggable City Tips -->
+            <g id="tip1" style="cursor: grab;">
+              <circle r="19" fill="rgba(251,113,133,0.18)" />
+              <circle r="11" fill="#fb7185" stroke="#0b0e17" stroke-width="2.5" />
+              <text dy="4" text-anchor="middle" fill="#0b0e17" font-family="ui-monospace, monospace" font-size="11" font-weight="800">A</text>
+            </g>
+            <g id="tip2" style="cursor: grab;">
+              <circle r="19" fill="rgba(56,189,248,0.18)" />
+              <circle r="11" fill="#38bdf8" stroke="#0b0e17" stroke-width="2.5" />
+              <text dy="4" text-anchor="middle" fill="#0b0e17" font-family="ui-monospace, monospace" font-size="11" font-weight="800">B</text>
+            </g>
+            <g id="tip3" style="cursor: grab;">
+              <circle r="19" fill="rgba(251,191,36,0.18)" />
+              <circle r="11" fill="#fbbf24" stroke="#0b0e17" stroke-width="2.5" />
+              <text dy="4" text-anchor="middle" fill="#0b0e17" font-family="ui-monospace, monospace" font-size="11" font-weight="800">C</text>
+            </g>
+          </svg>
+          <div class="canvas-hint">Drag tips A, B, or C inward/outward — or use the sliders</div>
+        </div>
+
+        <div class="readout-grid">
+          <div class="metric-box">
+            <div class="k">Total Loop Traffic</div>
+            <div class="v" id="valNum" style="color: var(--cyan);">6.000</div>
+            <div class="sub" id="subNum">All 3 pairwise routes</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">Shared Hub Capacity</div>
+            <div class="v" id="valDen" style="color: var(--emerald);">2.667</div>
+            <div class="sub" id="subDen">Sum &minus; parallel hub</div>
+          </div>
+          <div class="metric-box star">
+            <div class="k">Tripod Speed Limit</div>
+            <div class="v" id="valRatio" style="color: var(--gold);">2.2500</div>
+            <div class="sub" id="subRatio">Exact max: 2.2500 (9/4)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders & Intuition -->
+      <div class="panel">
+        <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px;">
+          Tripod Arm Lengths (only ratios matter)
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span style="color: var(--coral);">Arm a<sub>1</sub> (City A)</span>
+            <span class="val" id="a1Val">1.00</span>
+          </div>
+          <input type="range" class="coral" id="a1Slider" min="0.15" max="4.0" step="0.01" value="1.00" />
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span style="color: var(--cyan);">Arm a<sub>2</sub> (City B)</span>
+            <span class="val" id="a2Val">1.00</span>
+          </div>
+          <input type="range" class="cyan" id="a2Slider" min="0.15" max="4.0" step="0.01" value="1.00" />
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span style="color: var(--gold);">Arm a<sub>3</sub> (City C)</span>
+            <span class="val" id="a3Val">1.00</span>
+          </div>
+          <input type="range" class="gold" id="a3Slider" min="0.15" max="4.0" step="0.01" value="1.00" />
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
+
+        <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px;">
+          Matrix Shape (N<sup>x</sup>&times;N<sup>y</sup> times N<sup>y</sup>&times;N<sup>z</sup>)
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span>Rows of A: <strong>x</strong></span>
+            <span class="val" id="xVal">1.00</span>
+          </div>
+          <input type="range" class="emerald" id="xSlider" min="0.2" max="1.6" step="0.02" value="1.00" />
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span>Shared inner dim: <strong>y</strong></span>
+            <span class="val" id="yVal">1.00</span>
+          </div>
+          <input type="range" class="emerald" id="ySlider" min="0.2" max="1.6" step="0.02" value="1.00" />
+        </div>
+        <div class="control-row">
+          <div class="control-label">
+            <span>Cols of B: <strong>z</strong></span>
+            <span class="val" id="zVal">1.00</span>
+          </div>
+          <input type="range" class="emerald" id="zSlider" min="0.2" max="1.6" step="0.02" value="1.00" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="btnOptimize">Snap to Optimal Tripod</button>
+          <button class="btn" id="btnSquare">Square (1, 1, 1)</button>
+          <button class="btn" id="btnFree">Free Edge (1, 1, 0.5)</button>
+          <button class="btn" id="btnSkew">Asymmetric (1.2, 1.0, 0.7)</button>
+        </div>
+
+        <div class="callout" id="tripodExplain"></div>
+
+        <details class="math-drawer">
+          <summary>Math under the hood (the exact Tripod Principle)</summary>
+          <p style="margin: 8px 0 6px;">
+            In a CAT(0) tripod with arm lengths <code>a₁, a₂, a₃ &gt; 0</code>, the distance between two cities is <code>aᵢ + aⱼ</code>.
+            The shared-label capacity satisfies the universal lower bound (notice the <em>parallel resistors</em> term!):
+          </p>
+          <div class="formula">D*(a₁, a₂, a₃) = (a₁ + a₂ + a₃) − 1 / (1/a₁ + 1/a₂ + 1/a₃)</div>
+          <p style="margin: 6px 0;">
+            At unit arms <code>(1, 1, 1)</code>: total loop traffic = <code>2 + 2 + 2 = 6</code>, and
+            <code>D* = 3 − 1/3 = 8/3</code>. Dividing gives <code>6 / (8/3) = 9/4 = 2.25</code>!
+            Maximizing this ratio over all positive arms reproduces the exact rectangular exponent <code>ω(x, y, z)</code>.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: RECTANGULAR LANDSCAPE & FREE LUNCH ZONE -->
+  <section class="card">
+    <div class="step-tag">Part 3 &bull; Rectangular Matrices &amp; The Free-Lunch Plateau</div>
+    <h2>When Is Multiplying Bigger Matrices Effectively "Free"?</h2>
+    <p class="intro">
+      Not all matrices are square! In machine learning, you often multiply a big square <strong>N&times;N</strong> weight matrix by a narrower batch of <strong>N&times;N<sup>&gamma;</sup></strong> vectors.
+      The Tripod Principle predicts a surprising phase transition at <strong>&gamma; = 0.5 (&radic;N columns)</strong>:
+      below 0.5, the curve is completely <em>flat</em> at exponent <strong>2.00</strong> — the multiplication costs no more than reading the square matrix itself!
+      Click or drag either chart below to explore the entire rectangular landscape.
+    </p>
+
+    <div class="grid-2-eq">
+      <!-- 1D curve omega(1, 1, gamma) -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <strong>Rectangular Curve: &omega;(1, 1, &gamma;)</strong>
+          <span class="val" id="gammaReadout" style="font-family: var(--mono); font-size: 13px; color: var(--gold);"></span>
+        </div>
+        <canvas id="curveCanvas" class="plot" width="500" height="290"></canvas>
+        <div class="matrix-preview" id="matrixPreview">
+          <div class="mat-block-wrap">
+            <div class="mat-block" id="blkA" style="background: linear-gradient(135deg, #fb7185, #f43f5e);">A</div>
+            <div class="mat-dim" id="dimA">N¹ &times; N¹</div>
+          </div>
+          <div class="mat-op">&times;</div>
+          <div class="mat-block-wrap">
+            <div class="mat-block" id="blkB" style="background: linear-gradient(135deg, #38bdf8, #0284c7);">B</div>
+            <div class="mat-dim" id="dimB">N¹ &times; N¹</div>
+          </div>
+          <div class="mat-op">=</div>
+          <div class="mat-block-wrap">
+            <div class="mat-block" id="blkC" style="background: linear-gradient(135deg, #fbbf24, #d97706);">C</div>
+            <div class="mat-dim" id="dimC">N¹ &times; N¹</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D heatmap omega(1, y, z) -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <strong>2D Shape Map: &omega;(1, y, z)</strong>
+          <span style="font-family: var(--mono); font-size: 12px; color: var(--muted);">Click to set (y, z) &amp; snap tripod</span>
+        </div>
+        <canvas id="heatmapCanvas" class="plot" width="500" height="290"></canvas>
+        <div class="callout emerald" id="regimeExplain" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+
+    <details class="math-drawer">
+      <summary>Math under the hood (Exact Rectangular Formula verified in Lean 4)</summary>
+      <p style="margin: 8px 0 6px;">
+        Sort the three exponents so <code>x &ge; y &ge; z &gt; 0</code>. Over <em>every</em> field <code>F</code>:
+      </p>
+      <div class="formula">ω(x, y, z) = x + y + [ max(0, (x + y)z − xy) ]² / (4xyz)</div>
+      <p style="margin: 6px 0;">
+        <strong>Thin / Free-Lunch regime</strong> (<code>1/z &ge; 1/x + 1/y</code>): the bracket is 0, so <code>ω = x + y</code> (the Tripod's third arm stretches to &infin;).<br/>
+        <strong>Fat / Curved regime</strong> (<code>1/z &lt; 1/x + 1/y</code>): simplifies symmetrically to <code>ω = (xy + yz + zx)² / (4xyz)</code>, achieved by finite tripod arms
+        <code>a₁ : a₂ : a₃ = (1/y + 1/z − 1/x)⁻¹ : (1/z + 1/x − 1/y)⁻¹ : (1/x + 1/y − 1/z)⁻¹</code>.
+      </p>
+    </details>
+  </section>
+
+  <!-- SECTION 4: HOW THE PROOF CLOSES THE TRAP -->
+  <section class="card">
+    <div class="step-tag">Part 4 &bull; Why Nothing Can Beat 9/4</div>
+    <h2>How the Proof Turns a Hypothetical Shortcut Into an Impossibility</h2>
+    <p class="intro">
+      Showing a tripod gives 9/4 is only half the battle — how do you prove no clever future algorithm could ever sneak past it?
+      The paper uses a classic <strong>proof by contradiction</strong>: assume someone invents a matrix-multiplication shortcut faster than N<sup>9/4</sup>, then follow the chain reaction until it breaks basic counting!
+    </p>
+
+    <div class="beats">
+      <div class="beat">
+        <div class="num" style="background: rgba(251,113,133,0.18); color: var(--coral);">1</div>
+        <h3>Lock-Step Freeze</h3>
+        <p>
+          If an algorithm beats 9/4, no family of tensors is allowed to "wobble" onto a tripod with extra slack.
+          Every moving setup is forced to stay completely <strong>synchronized</strong> in lockstep.
+        </p>
+      </div>
+      <div class="beat">
+        <div class="num" style="background: rgba(56,189,248,0.18); color: var(--cyan);">2</div>
+        <h3>The Staircase Squeeze</h3>
+        <p>
+          That freeze unlocks special building blocks (<em>free-fermion spheres</em>) whose bottleneck width grows only like <strong>&radic;energy</strong> — turning our fast multiplier into an absurdly powerful data-compressor.
+        </p>
+      </div>
+      <div class="beat">
+        <div class="num" style="background: rgba(251,191,36,0.18); color: var(--gold);">3</div>
+        <h3>Pigeonhole Crash</h3>
+        <p>
+          Feeding a sorting network into that compressor repeatedly squashes huge lists of distinct numbers into too small a space — violating a hard information-volume floor. <strong>Contradiction!</strong>
+        </p>
+      </div>
+    </div>
+
+    <!-- Interactive Self-Conjugate Staircase (Young Diagram) Widget -->
+    <div class="panel">
+      <div class="control-row" style="margin-bottom: 8px;">
+        <div class="control-label">
+          <span><strong>Mini-Lab: The &radic;Energy Staircase</strong> — Symmetric tile shapes of size 2h (free-fermion levels)</span>
+          <span class="val" id="hLabel">h = 6 (12 tiles) &bull; 3 symmetric shapes</span>
+        </div>
+        <input type="range" class="violet" id="hSlider" min="1" max="15" step="1" value="6" />
+      </div>
+      <p style="margin: 0 0 8px; font-size: 13.5px; color: var(--muted);">
+        Inside the proof's sphere tensors, each energy level <strong>h</strong> has one state per <em>mirror-symmetric staircase</em> (self-conjugate Young diagram) made of <strong>2h</strong> tiles.
+        Because the count grows slowly (log-width &asymp; 1.81&middot;&radic;h, so <strong>energy &prop; width&sup2;</strong>), seam-merging becomes cheap enough to break sorting if &omega; &lt; 9/4.
+      </p>
+      <div class="staircase-grid" id="staircaseGrid"></div>
+      <div class="readout-grid" style="margin-top: 12px;">
+        <div class="metric-box">
+          <div class="k">Tile Budget (2h)</div>
+          <div class="v" id="ydTiles" style="color: var(--violet);">12</div>
+          <div class="sub">Total boxes per staircase</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Exact State Count d<sub>h</sub></div>
+          <div class="v" id="ydCount" style="color: var(--cyan);">3</div>
+          <div class="sub">Mirror-symmetric shapes</div>
+        </div>
+        <div class="metric-box">
+          <div class="k">Bit Width log<sub>2</sub>(d<sub>h</sub>)</div>
+          <div class="v" id="ydBits" style="color: var(--emerald);">1.58 bits</div>
+          <div class="sub" id="ydAsymp">Scales like &radic;h (not h!)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      Built as an interactive companion to <em>The matrix multiplication exponent is nine fourths</em> &amp; <em>Euclidean geometry in the asymptotic spectrum of tensors</em> (OpenAI, Nov 24, 2026; Lean 4 verified in <code>openai/math</code>).
+    </div>
+    <div>
+      <a href="/projects/index.html">&larr; Back to All 6 Interactive Labs</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. EXACT MATHEMATICS (verified against Lean 4 ExactExponent.lean)
+  // =========================================================================
+  function exactOmega(x, y, z) {
+    const arr = [x, y, z].sort((a, b) => b - a);
+    const [p, q, r] = arr;
+    const excess = Math.max(0, (p + q) * r - p * q);
+    return p + q + (excess * excess) / (4 * p * q * r);
+  }
+
+  function tripodMetrics(a1, a2, a3, x, y, z) {
+    const num = a1 * (y + z) + a2 * (z + x) + a3 * (x + y);
+    const sumA = a1 + a2 + a3;
+    const parallel = 1 / (1 / a1 + 1 / a2 + 1 / a3);
+    const Dstar = sumA - parallel;
+    const ratio = num / Dstar;
+    return { num, sumA, parallel, Dstar, ratio };
+  }
+
+  function optimalArms(x, y, z) {
+    const ix = 1 / x, iy = 1 / y, iz = 1 / z;
+    const d1 = iy + iz - ix;
+    const d2 = iz + ix - iy;
+    const d3 = ix + iy - iz;
+    if (d1 > 1e-6 && d2 > 1e-6 && d3 > 1e-6) {
+      let a1 = 1 / d1, a2 = 1 / d2, a3 = 1 / d3;
+      const mean = (a1 + a2 + a3) / 3;
+      // Scale nicely around ~1.35 so it looks balanced on canvas, clamped to slider bounds
+      const scale = 1.35 / mean;
+      a1 *= scale; a2 *= scale; a3 *= scale;
+      const mx = Math.max(a1, a2, a3);
+      if (mx > 3.9) {
+        const s2 = 3.9 / mx;
+        a1 *= s2; a2 *= s2; a3 *= s2;
+      }
+      const mn = Math.min(a1, a2, a3);
+      if (mn < 0.2) {
+        a1 = Math.max(0.2, a1); a2 = Math.max(0.2, a2); a3 = Math.max(0.2, a3);
+      }
+      return { arms: [a1, a2, a3], thin: false };
+    }
+    // Thin / Free-Lunch regime: arm opposite smallest exponent stretches to infinity!
+    const arms = [0.22, 0.22, 0.22];
+    if (d1 <= 1e-6) arms[0] = 4.0;
+    else if (d2 <= 1e-6) arms[1] = 4.0;
+    else arms[2] = 4.0;
+    return { arms, thin: true };
+  }
+
+  function isThinRegime(x, y, z) {
+    const [p, q, r] = [x, y, z].sort((a, b) => b - a);
+    return (p + q) * r <= p * q + 1e-9;
+  }
+
+  // =========================================================================
+  // 2. SECTION 1: REAL-WORLD WORKLOAD TRANSLATOR & SPEED LIMIT RACE
+  // =========================================================================
+  const nSlider = document.getElementById("nSlider");
+  const nLabel = document.getElementById("nLabel");
+  const raceBars = document.getElementById("raceBars");
+  const raceInsight = document.getElementById("raceInsight");
+  const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+  const algos = [
+    {
+      name: "Schoolbook method",
+      tag: "N³ • What GPUs mostly run today",
+      exp: 3.0,
+      color: "#94a3b8",
+      cls: "",
+      status: "Practical today (lowest overhead, hardware-friendly)"
+    },
+    {
+      name: "Strassen (1969)",
+      tag: "N^2.807 • Used for very large grids",
+      exp: Math.log2(7),
+      color: "#38bdf8",
+      cls: "",
+      status: "Practical for huge matrices (modest overhead)"
+    },
+    {
+      name: "Best known algorithm (2024)",
+      tag: "N^2.371 • Theoretical record",
+      exp: 2.371339,
+      color: "#a78bfa",
+      cls: "",
+      status: "Galactic overhead today — shows how close algorithms got"
+    },
+    {
+      name: "True Speed Limit (Nov 2026)",
+      tag: "N^2.25 = N^(9/4) • Hard floor",
+      exp: 2.25,
+      color: "#fbbf24",
+      cls: "highlight",
+      status: "The ultimate theoretical limit — nothing general can beat this"
+    },
+    {
+      name: "Old N² dream (proven impossible)",
+      tag: "N² • Permanently off the table",
+      exp: 2.0,
+      color: "#fb7185",
+      cls: "impossible",
+      status: "Ruled out forever for dense square matrices"
+    }
+  ];
+
+  function fmtOps(val) {
+    if (val < 1e3) return Math.round(val).toLocaleString() + " ops";
+    if (val < 1e6) return (val / 1e3).toFixed(1) + "K ops";
+    if (val < 1e9) return (val / 1e6).toFixed(1) + "M ops";
+    if (val < 1e12) return (val / 1e9).toFixed(1) + "B ops";
+    if (val < 1e15) return (val / 1e12).toFixed(2) + "T ops";
+    return (val / 1e15).toFixed(2) + " quadrillion ops";
+  }
+
+  function fmtRelativeYear(ratio) {
+    // Convert fraction of 1 full year (365 days = 31,536,000 sec) into human-readable time
+    const sec = ratio * 365 * 86400;
+    if (sec >= 364.5 * 86400) return "1 year (baseline)";
+    if (sec >= 60 * 86400) return (sec / (30.4375 * 86400)).toFixed(1) + " months";
+    if (sec >= 2 * 86400) return (sec / 86400).toFixed(1) + " days";
+    if (sec >= 3600) return (sec / 3600).toFixed(1) + " hours";
+    if (sec >= 60) return (sec / 60).toFixed(1) + " minutes";
+    if (sec >= 1) return sec.toFixed(1) + " seconds";
+    return (sec * 1000).toFixed(0) + " ms";
+  }
+
+  function renderRace() {
+    const N = Math.round(Math.pow(10, parseFloat(nSlider.value)));
+    const cells = N * N;
+    nLabel.textContent = `N = ${N.toLocaleString()} (${cells.toLocaleString()} cells per grid)`;
+
+    // Highlight matching preset button if close
+    presetBtns.forEach(btn => {
+      const targetN = parseInt(btn.dataset.n, 10);
+      btn.classList.toggle("active", Math.abs(N - targetN) / targetN < 0.03);
+    });
+
+    const baseOps = Math.pow(N, 3.0);
+    const maxLog = Math.log10(baseOps);
+    const minLog = Math.log10(Math.pow(N, 2.0)) * 0.78;
+
+    raceBars.innerHTML = algos.map(a => {
+      const ops = Math.pow(N, a.exp);
+      const ratio = ops / baseOps; // fraction of N^3 time (pure scaling, ignoring constants)
+      const speedup = baseOps / ops;
+      const pct = Math.max(6, Math.min(100, ((Math.log10(ops) - minLog) / (maxLog - minLog)) * 100));
+      const speedupTxt = speedup < 1.01
+        ? "1× baseline"
+        : `${speedup >= 100 ? Math.round(speedup).toLocaleString() : speedup.toFixed(1)}× faster (pure scaling)`;
+      return `
+        <div class="race-row ${a.cls}">
+          <div class="race-meta">
+            <div class="race-name"><strong>${a.name}</strong><span>${a.tag}</span></div>
+            <div class="race-ops" style="color:${a.cls === 'highlight' ? 'var(--gold)' : 'var(--text)'}; font-weight:600;">
+              1-yr job &rarr; ${fmtRelativeYear(ratio)}
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${a.color};"></div>
+          </div>
+          <div class="race-sub">
+            <span>${a.status}</span>
+            <span><strong>${speedupTxt}</strong> &middot; ${fmtOps(ops)}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const speedup = Math.pow(N, 0.75);
+    const gapToN2 = Math.pow(N, 0.25);
+    const freeBatch = Math.round(Math.sqrt(N));
+    raceInsight.innerHTML =
+      `<strong>Human-scale takeaway at N = ${N.toLocaleString()}:</strong> Ignoring overhead constants, a 1-year schoolbook <strong>N&sup3;</strong> supercomputer run shrinks to ` +
+      `<strong>${fmtRelativeYear(1 / speedup)}</strong> at the true <strong>N<sup>2.25</sup></strong> speed limit (~${Math.round(speedup).toLocaleString()}&times; faster). ` +
+      `The old <strong>N&sup2;</strong> dream would have been another <strong>${gapToN2.toFixed(1)}&times; faster</strong> (${fmtRelativeYear(1 / N)}), ` +
+      `but we now know that extra leap is impossible for dense squares. Meanwhile, for skinny AI batches, up to <strong>&radic;N &approx; ${freeBatch.toLocaleString()} prompts</strong> still ride along in the free-lunch zone!`;
+  }
+  nSlider.addEventListener("input", renderRace);
+  presetBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetN = parseInt(btn.dataset.n, 10);
+      nSlider.value = String(Math.log10(targetN));
+      renderRace();
+    });
+  });
+
+  // =========================================================================
+  // 3. SHARED STATE FOR TRIPOD + RECTANGULAR PLOTS
+  // =========================================================================
+  const state = {
+    a: [1.0, 1.0, 1.0],
+    xyz: [1.0, 1.0, 1.0],
+    anim: null
+  };
+
+  const aSliders = [
+    document.getElementById("a1Slider"),
+    document.getElementById("a2Slider"),
+    document.getElementById("a3Slider")
+  ];
+  const aVals = [
+    document.getElementById("a1Val"),
+    document.getElementById("a2Val"),
+    document.getElementById("a3Val")
+  ];
+  const xSlider = document.getElementById("xSlider");
+  const ySlider = document.getElementById("ySlider");
+  const zSlider = document.getElementById("zSlider");
+  const xVal = document.getElementById("xVal");
+  const yVal = document.getElementById("yVal");
+  const zVal = document.getElementById("zVal");
+
+  // SVG Geometry constants
+  const CX = 270, CY = 205;
+  const ANGLES = [
+    -Math.PI / 2,            // City A: top
+    Math.PI / 6,             // City B: bottom-right
+    5 * Math.PI / 6          // City C: bottom-left
+  ];
+  const MAX_PX = 152;
+  const ARM_SCALE = 36; // px per unit arm (dynamically rescaled if very large)
+
+  // Draw faint polar guides once
+  const svgGrid = document.getElementById("svgGrid");
+  [45, 90, 135].forEach(r => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", CX);
+    c.setAttribute("cy", CY);
+    c.setAttribute("r", r);
+    c.setAttribute("fill", "none");
+    c.setAttribute("stroke", "rgba(148,163,184,0.08)");
+    c.setAttribute("stroke-width", "1");
+    svgGrid.appendChild(c);
+  });
+  ANGLES.forEach(ang => {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", CX);
+    l.setAttribute("y1", CY);
+    l.setAttribute("x2", CX + Math.cos(ang) * 165);
+    l.setAttribute("y2", CY + Math.sin(ang) * 165);
+    l.setAttribute("stroke", "rgba(148,163,184,0.09)");
+    l.setAttribute("stroke-dasharray", "3 4");
+    svgGrid.appendChild(l);
+  });
+
+  function renderTripod() {
+    const [a1, a2, a3] = state.a;
+    const [x, y, z] = state.xyz;
+
+    // Sync sliders & numeric labels
+    for (let i = 0; i < 3; i++) {
+      aSliders[i].value = state.a[i].toFixed(2);
+      aVals[i].textContent = state.a[i].toFixed(2);
+    }
+    xSlider.value = x.toFixed(2); xVal.textContent = x.toFixed(2);
+    ySlider.value = y.toFixed(2); yVal.textContent = y.toFixed(2);
+    zSlider.value = z.toFixed(2); zVal.textContent = z.toFixed(2);
+
+    // Visual pixel lengths (scaled generously so (1,1,1) fills the frame cleanly)
+    const maxA = Math.max(a1, a2, a3, 1.35);
+    const pxPerUnit = Math.min(115, MAX_PX / maxA);
+    const pts = state.a.map((len, i) => {
+      const r = Math.max(30, len * pxPerUnit);
+      return [CX + Math.cos(ANGLES[i]) * r, CY + Math.sin(ANGLES[i]) * r];
+    });
+
+    // Update SVG arms & tips
+    ["arm1", "arm2", "arm3"].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.setAttribute("x1", CX);
+      el.setAttribute("y1", CY);
+      el.setAttribute("x2", pts[i][0].toFixed(1));
+      el.setAttribute("y2", pts[i][1].toFixed(1));
+    });
+    ["tip1", "tip2", "tip3"].forEach((id, i) => {
+      document.getElementById(id).setAttribute("transform", `translate(${pts[i][0].toFixed(1)}, ${pts[i][1].toFixed(1)})`);
+    });
+    document.getElementById("flatTri").setAttribute(
+      "points",
+      pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")
+    );
+
+    // Arm length labels positioned cleanly along perpendicular offsets at 58% along each arm
+    const colors = ["#fb7185", "#38bdf8", "#fbbf24"];
+    const offsets = [[38, 2], [22, -22], [-22, -22]];
+    const armLabels = document.getElementById("armLabels");
+    armLabels.innerHTML = pts.map((p, i) => {
+      const mx = CX + (p[0] - CX) * 0.58 + offsets[i][0];
+      const my = CY + (p[1] - CY) * 0.58 + offsets[i][1];
+      return `<rect x="${(mx - 33).toFixed(1)}" y="${(my - 12).toFixed(1)}" width="66" height="17" rx="4" fill="rgba(11,14,23,0.78)" />` +
+             `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="${colors[i]}" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">a${i+1}=${state.a[i].toFixed(2)}</text>`;
+    }).join("");
+
+    // Compute exact tripod numbers
+    const m = tripodMetrics(a1, a2, a3, x, y, z);
+    const exact = exactOmega(x, y, z);
+
+    // Hub discount ring radius proportional to parallel-resistor discount
+    const discR = Math.max(16, Math.min(56, m.parallel * pxPerUnit * 1.15));
+    document.getElementById("hubDiscountRing").setAttribute("r", discR.toFixed(1));
+    document.getElementById("hubText").textContent = `−${m.parallel.toFixed(2)} hub overlap`;
+
+    // Update readouts
+    document.getElementById("valNum").textContent = m.num.toFixed(3);
+    document.getElementById("subNum").textContent = `Loop traffic across (x,y,z)`;
+    document.getElementById("valDen").textContent = m.Dstar.toFixed(3);
+    document.getElementById("subDen").textContent = `${m.sumA.toFixed(2)} − ${m.parallel.toFixed(2)} hub`;
+    document.getElementById("valRatio").textContent = m.ratio.toFixed(4);
+    const gap = Math.max(0, exact - m.ratio);
+    const fracHint = Math.abs(exact - 2.25) < 1e-4 ? " (9/4)" : (Math.abs(exact - 2.0) < 1e-4 ? " (flat 2)" : "");
+    document.getElementById("subRatio").textContent =
+      gap < 0.002 ? `Peak hit! Exact = ${exact.toFixed(4)}${fracHint}` : `Exact peak: ${exact.toFixed(4)}${fracHint}`;
+
+    // Friendly plain-English explanation
+    const thin = isThinRegime(x, y, z);
+    const explain = document.getElementById("tripodExplain");
+    if (Math.abs(x - 1) < 0.01 && Math.abs(y - 1) < 0.01 && Math.abs(z - 1) < 0.01 && gap < 0.002) {
+      explain.innerHTML =
+        `<strong>You hit the famous 9/4 peak!</strong> With three equal arms, the total distance around all three pairs is <strong>6</strong>, ` +
+        `while the shared central hub shaves <strong>1/3</strong> off the sum of the arms (3 &minus; 1/3 = <strong>8/3</strong>). ` +
+        `Dividing 6 by 8/3 gives exactly <strong>9/4 = 2.25</strong> — whereas a flat triangle could never beat 2.00.`;
+    } else if (thin) {
+      const sorted = [x, y, z].sort((a, b) => b - a);
+      explain.innerHTML =
+        `<strong>Free-Lunch (Thin) Regime!</strong> Because the smallest dimension (${sorted[2].toFixed(2)}) is thin enough compared to the other two, ` +
+        `the optimal tripod stretches one arm toward infinity, giving an exact exponent of <strong>x + y = ${(sorted[0] + sorted[1]).toFixed(3)}</strong> (no extra curvature penalty!).`;
+    } else if (gap < 0.004) {
+      explain.innerHTML =
+        `<strong>Optimal Tripod matched!</strong> Notice how the arm opposite the <em>smallest</em> matrix dimension stretches longest to balance traffic across the central hub, locking onto the exact speed limit <strong>${exact.toFixed(4)}</strong>.`;
+    } else {
+      explain.innerHTML =
+        `Right now this tripod proves a lower bound of <strong>${m.ratio.toFixed(4)}</strong> — ` +
+        `you can still squeeze out <strong>+${gap.toFixed(4)}</strong> more by rebalancing the arms (or click <em>Snap to Optimal Tripod</em>).`;
+    }
+  }
+
+  // Dragging SVG tips along their radial rays
+  const svg = document.getElementById("tripodSvg");
+  let draggingIdx = -1;
+
+  function clientToSvg(evt) {
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  ["tip1", "tip2", "tip3"].forEach((id, i) => {
+    document.getElementById(id).addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (state.anim) cancelAnimationFrame(state.anim);
+      draggingIdx = i;
+      svg.setPointerCapture(e.pointerId);
+    });
+  });
+
+  svg.addEventListener("pointermove", (e) => {
+    if (draggingIdx < 0) return;
+    const p = clientToSvg(e);
+    const dx = p.x - CX, dy = p.y - CY;
+    // Project onto the arm's unit vector
+    const ux = Math.cos(ANGLES[draggingIdx]), uy = Math.sin(ANGLES[draggingIdx]);
+    const proj = Math.max(24, Math.min(MAX_PX, dx * ux + dy * uy));
+    // Invert the current pxPerUnit smoothly (use fixed drag calibration 42 px/unit)
+    const newLen = Math.max(0.15, Math.min(4.0, proj / 42));
+    state.a[draggingIdx] = newLen;
+    renderTripod();
+  });
+
+  svg.addEventListener("pointerup", () => { draggingIdx = -1; });
+  svg.addEventListener("pointercancel", () => { draggingIdx = -1; });
+
+  // Slider bindings
+  aSliders.forEach((sl, i) => {
+    sl.addEventListener("input", () => {
+      if (state.anim) cancelAnimationFrame(state.anim);
+      state.a[i] = parseFloat(sl.value);
+      renderTripod();
+    });
+  });
+
+  function onXYZChange() {
+    state.xyz = [parseFloat(xSlider.value), parseFloat(ySlider.value), parseFloat(zSlider.value)];
+    renderAll();
+  }
+  xSlider.addEventListener("input", onXYZChange);
+  ySlider.addEventListener("input", onXYZChange);
+  zSlider.addEventListener("input", onXYZChange);
+
+  function animateTo(targetA, targetXYZ = null) {
+    if (state.anim) cancelAnimationFrame(state.anim);
+    const startA = [...state.a];
+    const startXYZ = [...state.xyz];
+    const t0 = performance.now();
+    const dur = 360;
+    function step(now) {
+      const u = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - u, 3);
+      for (let i = 0; i < 3; i++) {
+        state.a[i] = startA[i] + (targetA[i] - startA[i]) * ease;
+        if (targetXYZ) state.xyz[i] = startXYZ[i] + (targetXYZ[i] - startXYZ[i]) * ease;
+      }
+      renderAll();
+      if (u < 1) state.anim = requestAnimationFrame(step);
+      else state.anim = null;
+    }
+    state.anim = requestAnimationFrame(step);
+  }
+
+  document.getElementById("btnOptimize").addEventListener("click", () => {
+    const opt = optimalArms(...state.xyz);
+    animateTo(opt.arms);
+  });
+  document.getElementById("btnSquare").addEventListener("click", () => {
+    animateTo([1.0, 1.0, 1.0], [1.0, 1.0, 1.0]);
+  });
+  document.getElementById("btnFree").addEventListener("click", () => {
+    animateTo([0.22, 0.22, 4.0], [1.0, 1.0, 0.5]);
+  });
+  document.getElementById("btnSkew").addEventListener("click", () => {
+    const opt = optimalArms(1.2, 1.0, 0.7);
+    animateTo(opt.arms, [1.2, 1.0, 0.7]);
+  });
+
+  // =========================================================================
+  // 4. SECTION 3: RECTANGULAR CURVE omega(1,1,gamma) & 2D HEATMAP omega(1,y,z)
+  // =========================================================================
+  const curveCanvas = document.getElementById("curveCanvas");
+  const curveCtx = curveCanvas.getContext("2d");
+  const heatCanvas = document.getElementById("heatmapCanvas");
+  const heatCtx = heatCanvas.getContext("2d");
+
+  // Pre-render the 2D heatmap offscreen once (it only depends on (y,z) in [0.2, 1.6]^2)
+  const H_PAD = { l: 48, r: 20, t: 18, b: 36 };
+  const heatOff = document.createElement("canvas");
+  heatOff.width = heatCanvas.width;
+  heatOff.height = heatCanvas.height;
+
+  function colorMap(val, minV, maxV) {
+    // Rich dark-teal -> cyan -> gold -> coral perceptually clear ramp
+    const t = Math.max(0, Math.min(1, (val - minV) / (maxV - minV)));
+    const stops = [
+      [15, 32, 54],
+      [20, 118, 152],
+      [52, 211, 153],
+      [251, 191, 36],
+      [251, 113, 133]
+    ];
+    const scaled = t * (stops.length - 1);
+    const idx = Math.min(stops.length - 2, Math.floor(scaled));
+    const f = scaled - idx;
+    const c0 = stops[idx], c1 = stops[idx + 1];
+    return [
+      Math.round(c0[0] + (c1[0] - c0[0]) * f),
+      Math.round(c0[1] + (c1[1] - c0[1]) * f),
+      Math.round(c0[2] + (c1[2] - c0[2]) * f)
+    ];
+  }
+
+  function buildHeatmapBase() {
+    const ctx = heatOff.getContext("2d");
+    const W = heatOff.width, H = heatOff.height;
+    ctx.fillStyle = "#0c101c";
+    ctx.fillRect(0, 0, W, H);
+
+    const pw = W - H_PAD.l - H_PAD.r;
+    const ph = H - H_PAD.t - H_PAD.b;
+    const img = ctx.createImageData(pw, ph);
+    const data = img.data;
+
+    for (let py = 0; py < ph; py++) {
+      const z = 1.6 - (py / (ph - 1)) * 1.4; // z from 0.2 to 1.6
+      for (let px = 0; px < pw; px++) {
+        const y = 0.2 + (px / (pw - 1)) * 1.4; // y from 0.2 to 1.6
+        const w = exactOmega(1.0, y, z);
+        const thin = isThinRegime(1.0, y, z);
+        let [r, g, b] = colorMap(w, 1.2, 3.2);
+        // Subtle contour bands every 0.25
+        const frac = (w * 4) % 1;
+        if (frac < 0.045 || frac > 0.955) {
+          r = Math.min(255, r + 35); g = Math.min(255, g + 35); b = Math.min(255, b + 35);
+        }
+        // Subtle hatch tint in thin regime to show phase boundary
+        if (thin && ((px + py) % 9 === 0)) {
+          r = Math.round(r * 0.82); g = Math.round(g * 0.88); b = Math.round(b * 0.95);
+        }
+        const k = (py * pw + px) * 4;
+        data[k] = r; data[k + 1] = g; data[k + 2] = b; data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, H_PAD.l, H_PAD.t);
+
+    // Draw phase boundary curves: z = y / (1 + y) and y = z / (1 + z) and z = y / (y - 1) etc.
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+
+    // Boundary 1: z = y / (1 + y) (thin z)
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const y = 0.2 + (i / 100) * 1.4;
+      const z = y / (1 + y);
+      if (z < 0.2 || z > 1.6) continue;
+      const xpx = H_PAD.l + ((y - 0.2) / 1.4) * pw;
+      const ypx = H_PAD.t + ((1.6 - z) / 1.4) * ph;
+      if (i === 0) ctx.moveTo(xpx, ypx); else ctx.lineTo(xpx, ypx);
+    }
+    ctx.stroke();
+
+    // Boundary 2: y = z / (1 + z) (thin y)
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 100; i++) {
+      const z = 0.2 + (i / 100) * 1.4;
+      const y = z / (1 + z);
+      if (y < 0.2 || y > 1.6) continue;
+      const xpx = H_PAD.l + ((y - 0.2) / 1.4) * pw;
+      const ypx = H_PAD.t + ((1.6 - z) / 1.4) * ph;
+      if (!started) { ctx.moveTo(xpx, ypx); started = true; } else ctx.lineTo(xpx, ypx);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Axes & labels
+    ctx.strokeStyle = "rgba(148,163,184,0.4)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(H_PAD.l, H_PAD.t, pw, ph);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    [0.2, 0.6, 1.0, 1.4].forEach(v => {
+      const xpx = H_PAD.l + ((v - 0.2) / 1.4) * pw;
+      ctx.fillText(v.toFixed(1), xpx, H - 14);
+      const ypx = H_PAD.t + ((1.6 - v) / 1.4) * ph;
+      ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(1), H_PAD.l - 7, ypx + 4);
+      ctx.textAlign = "center";
+    });
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText("inner dim y  (with x = 1 fixed)", H_PAD.l + pw / 2, H - 2);
+    ctx.save();
+    ctx.translate(14, H_PAD.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("width z", 0, 0);
+    ctx.restore();
+
+    // Region annotations
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = "bold 11px ui-monospace, monospace";
+    ctx.fillText("CURVED TRIPOD ZONE", H_PAD.l + pw * 0.64, H_PAD.t + ph * 0.38);
+    ctx.fillStyle = "rgba(203,213,225,0.9)";
+    ctx.font = "10.5px ui-monospace, monospace";
+    ctx.fillText("FREE-LUNCH ZONE", H_PAD.l + pw * 0.66, H_PAD.t + ph * 0.88);
+  }
+  buildHeatmapBase();
+
+  function renderCurve() {
+    const ctx = curveCtx;
+    const W = curveCanvas.width, H = curveCanvas.height;
+    const P = { l: 48, r: 20, t: 22, b: 36 };
+    const pw = W - P.l - P.r, ph = H - P.t - P.b;
+
+    ctx.fillStyle = "#0c101c";
+    ctx.fillRect(0, 0, W, H);
+
+    const gMin = 0.05, gMax = 1.65;
+    const wMin = 1.9, wMax = 3.05;
+    const gx = g => P.l + ((g - gMin) / (gMax - gMin)) * pw;
+    const wy = w => P.t + ((wMax - w) / (wMax - wMin)) * ph;
+
+    // Shade Free-Lunch Zone (gamma <= 0.5)
+    ctx.fillStyle = "rgba(52, 211, 153, 0.09)";
+    ctx.fillRect(P.l, P.t, gx(0.5) - P.l, ph);
+
+    // Grid lines
+    ctx.strokeStyle = "rgba(148,163,184,0.12)";
+    ctx.lineWidth = 1;
+    [2.0, 2.25, 2.5, 2.75, 3.0].forEach(w => {
+      const y = wy(w);
+      ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(P.l + pw, y); ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(w.toFixed(2), P.l - 7, y + 4);
+    });
+    [0.25, 0.5, 0.75, 1.0, 1.25, 1.5].forEach(g => {
+      const x = gx(g);
+      ctx.beginPath(); ctx.moveTo(x, P.t); ctx.lineTo(x, P.t + ph); ctx.stroke();
+      ctx.fillStyle = g === 0.5 ? "#34d399" : (g === 1.0 ? "#fbbf24" : "#94a3b8");
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(g.toFixed(2), x, H - 15);
+    });
+
+    // Vertical marker at alpha = 0.5
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(gx(0.5), P.t); ctx.lineTo(gx(0.5), P.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Naive baseline (2 + gamma - 1 = 1 + gamma? No, schoolbook is 2 + gamma)
+    // Draw the exact curve omega(1, 1, gamma)
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const g = gMin + (i / 160) * (gMax - gMin);
+      const w = exactOmega(1, 1, g);
+      const x = gx(g), y = wy(w);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Highlight flat segment
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(gx(gMin), wy(2.0));
+    ctx.lineTo(gx(0.5), wy(2.0));
+    ctx.stroke();
+
+    // Landmark dots: (0.5, 2.0) and (1.0, 2.25)
+    function dot(g, w, col, label, dx, dy) {
+      const x = gx(g), y = wy(w);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.textAlign = dx >= 0 ? "left" : "right";
+      ctx.fillText(label, x + dx, y + dy);
+    }
+    dot(0.5, 2.0, "#34d399", "α = 0.5 (free limit)", -8, -14);
+    dot(1.0, 2.25, "#fbbf24", "Square (1, 9/4)", -10, -12);
+
+    // Current gamma marker (using state.xyz[2])
+    const curG = Math.max(gMin, Math.min(gMax, state.xyz[2]));
+    const curW = exactOmega(1, 1, curG);
+    const cx = gx(curG), cy = wy(curW);
+    ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+    ctx.beginPath(); ctx.moveTo(cx, P.t + ph); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#0b0e17";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("width exponent γ  (N×N times N×N^γ)", P.l + pw / 2, H - 2);
+    ctx.fillStyle = "#34d399";
+    ctx.fillText("FREE", (P.l + gx(0.5)) / 2, P.t + 16);
+
+    document.getElementById("gammaReadout").textContent = `γ = ${curG.toFixed(2)} → ω(1,1,γ) = ${curW.toFixed(4)}`;
+
+    // Update matrix block visual
+    const [x, y, z] = state.xyz;
+    const scalePx = 56;
+    const setBlk = (id, wExp, hExp, dimId) => {
+      const el = document.getElementById(id);
+      el.style.width = Math.max(22, Math.min(92, Math.round(wExp * scalePx))) + "px";
+      el.style.height = Math.max(22, Math.min(82, Math.round(hExp * scalePx))) + "px";
+      document.getElementById(dimId).textContent = `N^${hExp.toFixed(2)} × N^${wExp.toFixed(2)}`;
+    };
+    setBlk("blkA", y, x, "dimA");
+    setBlk("blkB", z, y, "dimB");
+    setBlk("blkC", z, x, "dimC");
+  }
+
+  function renderHeatmapOverlay() {
+    heatCtx.drawImage(heatOff, 0, 0);
+    const [x, y, z] = state.xyz;
+    const pw = heatCanvas.width - H_PAD.l - H_PAD.r;
+    const ph = heatCanvas.height - H_PAD.t - H_PAD.b;
+    const px = H_PAD.l + ((Math.max(0.2, Math.min(1.6, y)) - 0.2) / 1.4) * pw;
+    const py = H_PAD.t + ((1.6 - Math.max(0.2, Math.min(1.6, z))) / 1.4) * ph;
+
+    // Crosshair
+    heatCtx.strokeStyle = "rgba(255,255,255,0.5)";
+    heatCtx.lineWidth = 1;
+    heatCtx.beginPath();
+    heatCtx.moveTo(H_PAD.l, py); heatCtx.lineTo(H_PAD.l + pw, py);
+    heatCtx.moveTo(px, H_PAD.t); heatCtx.lineTo(px, H_PAD.t + ph);
+    heatCtx.stroke();
+
+    heatCtx.fillStyle = "#fff";
+    heatCtx.beginPath(); heatCtx.arc(px, py, 6, 0, Math.PI * 2); heatCtx.fill();
+    heatCtx.strokeStyle = "#0b0e17";
+    heatCtx.lineWidth = 2;
+    heatCtx.stroke();
+
+    const w = exactOmega(x, y, z);
+    const thin = isThinRegime(x, y, z);
+    const regEl = document.getElementById("regimeExplain");
+    if (thin) {
+      regEl.innerHTML =
+        `<strong>Free-Lunch Zone</strong> at (x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}): ` +
+        `exact exponent <strong>&omega; = ${w.toFixed(4)}</strong> — equals the sum of the two largest dimensions, so the third dimension rides along for free!`;
+    } else {
+      regEl.innerHTML =
+        `<strong>Curved Tripod Zone</strong> at (x=${x.toFixed(2)}, y=${y.toFixed(2)}, z=${z.toFixed(2)}): ` +
+        `exact exponent <strong>&omega; = ${w.toFixed(4)}</strong> — above the free-lunch floor because all three dimensions compete at the central tripod hub.`;
+    }
+  }
+
+  // Click/drag interactions on both canvases
+  let draggingCurve = false;
+  function handleCurvePointer(e) {
+    const rect = curveCanvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (curveCanvas.width / rect.width);
+    const P_l = 48, pw = curveCanvas.width - 48 - 20;
+    const g = 0.05 + ((px - P_l) / pw) * 1.60;
+    const clamped = Math.max(0.2, Math.min(1.6, g));
+    state.xyz = [1.0, 1.0, clamped];
+    state.a = optimalArms(...state.xyz).arms;
+    renderAll();
+  }
+  curveCanvas.addEventListener("pointerdown", e => { draggingCurve = true; handleCurvePointer(e); });
+  window.addEventListener("pointermove", e => { if (draggingCurve) handleCurvePointer(e); });
+  window.addEventListener("pointerup", () => { draggingCurve = false; });
+
+  let draggingHeat = false;
+  function handleHeatPointer(e) {
+    const rect = heatCanvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (heatCanvas.width / rect.width);
+    const py = (e.clientY - rect.top) * (heatCanvas.height / rect.height);
+    const pw = heatCanvas.width - H_PAD.l - H_PAD.r;
+    const ph = heatCanvas.height - H_PAD.t - H_PAD.b;
+    const y = Math.max(0.2, Math.min(1.6, 0.2 + ((px - H_PAD.l) / pw) * 1.4));
+    const z = Math.max(0.2, Math.min(1.6, 1.6 - ((py - H_PAD.t) / ph) * 1.4));
+    state.xyz = [1.0, y, z];
+    state.a = optimalArms(...state.xyz).arms;
+    renderAll();
+  }
+  heatCanvas.addEventListener("pointerdown", e => { draggingHeat = true; handleHeatPointer(e); });
+  window.addEventListener("pointermove", e => { if (draggingHeat) handleHeatPointer(e); });
+  window.addEventListener("pointerup", () => { draggingHeat = false; });
+
+  function renderAll() {
+    renderTripod();
+    renderCurve();
+    renderHeatmapOverlay();
+  }
+
+  // =========================================================================
+  // 5. SECTION 4: SELF-CONJUGATE YOUNG DIAGRAMS (FREE-FERMION SPHERES)
+  // =========================================================================
+  // Bijection: self-conjugate partitions of N = partitions of N into distinct odd parts!
+  function distinctOddPartitions(n, maxOdd = n) {
+    if (n === 0) return [[]];
+    const res = [];
+    const start = maxOdd % 2 === 1 ? maxOdd : maxOdd - 1;
+    for (let k = start; k >= 1; k -= 2) {
+      if (k > n) continue;
+      for (const rest of distinctOddPartitions(n - k, k - 2)) {
+        res.push([k, ...rest]);
+      }
+    }
+    return res;
+  }
+
+  function oddHooksToYoungRows(hooks) {
+    // Each odd hook (2m - 1) fills the i-th diagonal L-shape: row i gets m cells from col i,
+    // and col i gets m cells from row i.
+    const rows = [];
+    hooks.forEach((h, i) => {
+      const arm = (h + 1) / 2;
+      while (rows.length < i + arm) rows.push(0);
+      rows[i] = i + arm;
+      for (let r = i + 1; r < i + arm; r++) {
+        rows[r] = Math.max(rows[r], i + 1);
+      }
+    });
+    return rows;
+  }
+
+  const hSlider = document.getElementById("hSlider");
+  const hLabel = document.getElementById("hLabel");
+  const staircaseGrid = document.getElementById("staircaseGrid");
+
+  function renderStaircases() {
+    const h = parseInt(hSlider.value, 10);
+    const totalTiles = 2 * h;
+    const parts = distinctOddPartitions(totalTiles);
+    const count = parts.length;
+    const bits = count > 0 ? Math.log2(count) : 0;
+
+    hLabel.textContent = `h = ${h} (${totalTiles} tiles) • ${count} symmetric shape${count === 1 ? "" : "s"}`;
+    document.getElementById("ydTiles").textContent = String(totalTiles);
+    document.getElementById("ydCount").textContent = String(count);
+    document.getElementById("ydBits").textContent = `${bits.toFixed(2)} bits`;
+    const asymp = (Math.PI / Math.sqrt(3)) * Math.sqrt(h) / Math.LN2;
+    document.getElementById("ydAsymp").textContent = `√h trend ≈ ${asymp.toFixed(1)} bits`;
+
+    const maxShow = 18;
+    const shown = parts.slice(0, maxShow);
+    staircaseGrid.innerHTML = shown.map(hooks => {
+      const rows = oddHooksToYoungRows(hooks);
+      const sz = Math.max(rows.length, rows[0] || 1);
+      const cell = sz > 8 ? 6 : (sz > 6 ? 8 : 10);
+      const svgW = sz * cell + 2;
+      let rects = "";
+      rows.forEach((len, r) => {
+        for (let c = 0; c < len; c++) {
+          const isDiag = r === c;
+          const fill = isDiag ? "#fbbf24" : (c > r ? "#38bdf8" : "#a78bfa");
+          rects += `<rect x="${c * cell + 1}" y="${r * cell + 1}" width="${cell - 1.2}" height="${cell - 1.2}" rx="1.2" fill="${fill}" />`;
+        }
+      });
+      return `
+        <div class="yd-item">
+          <svg width="${svgW}" height="${svgW}" viewBox="0 0 ${svgW} ${svgW}">${rects}</svg>
+          <div class="yd-label">[${rows.join(",")}]</div>
+        </div>
+      `;
+    }).join("") + (count > maxShow ? `<div class="yd-item" style="justify-content:center; min-height:60px; color:var(--muted); font-family:var(--mono); font-size:12px; padding:10px;">+${count - maxShow} more</div>` : "");
+  }
+  hSlider.addEventListener("input", renderStaircases);
+
+  // Initial render
+  renderRace();
+  renderAll();
+  renderStaircases();
+})();
+</script>
+</body>
+</html>

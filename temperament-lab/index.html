@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Comma Loom — Musical Temperaments &amp; Acoustic Observatory</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <a class="back-link" href="../index.html">← Labs</a>
+        <div class="title-block">
+          <h1>THE COMMA LOOM <span class="era-badge">500 BCE – 1779</span></h1>
+          <p class="subtitle">Why Pianos Must Lie · Pythagorean &amp; Syntonic Commas, Baroque Well-Temperaments &amp; Jing Fang’s Prime-53 Circle</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" role="tablist" aria-label="Observatory Views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-view="circle">
+          <span class="tab-kicker">I · GEOMETRY</span>
+          Circle &amp; Key Colors
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="tonnetz">
+          <span class="tab-kicker">II · LATTICE</span>
+          Tonnetz &amp; 53-TET
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-view="beating">
+          <span class="tab-kicker">III · ACOUSTICS</span>
+          Beating &amp; Roughness
+        </button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-column">
+        <div class="stage-hud">
+          <div class="active-readout">
+            <span class="pill-label">TUNING</span>
+            <strong id="hud-temp-name">¼-Comma Meantone</strong>
+            <span class="sep">·</span>
+            <span id="hud-temp-era">Pietro Aron 1523</span>
+          </div>
+          <div class="chord-pill" id="hud-chord-pill">Ready · Click any chord, triangle, or key below</div>
+          <div class="hud-actions">
+            <button id="btn-sustain" class="hud-btn active" title="Hold sounding chords so you can hot-switch temperaments mid-drone">🔒 Hold Chord</button>
+            <button id="btn-stop" class="hud-btn" title="Silence all voices and stop playback">■ Silence</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="main-canvas"></canvas>
+        </div>
+
+        <!-- Playable 2-octave Harpsichord Keyboard -->
+        <div class="keyboard-dock">
+          <div class="keyboard-header">
+            <div class="kb-left">
+              <span class="kb-title">PLAYABLE KEYBOARD (C4 – C6)</span>
+              <span class="kb-hint">Click keys or use computer keys <code>A W S E D F T G Y H U J K</code> · Hot-switch temperaments while holding a chord!</span>
+            </div>
+            <div class="timbre-group" role="group" aria-label="Instrument Timbre">
+              <button class="timbre-btn active" data-timbre="harpsichord">Harpsichord</button>
+              <button class="timbre-btn" data-timbre="organ">Pipe Organ</button>
+              <button class="timbre-btn" data-timbre="sine">Pure Sine</button>
+            </div>
+          </div>
+          <div class="keyboard-wrap" id="keyboard-wrap" aria-label="Interactive two-octave keyboard"></div>
+        </div>
+      </section>
+
+      <aside class="control-column">
+        <!-- 1. Temperament Selector -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Temperament Selector</h2>
+            <span class="badge" id="temp-category-badge">Meantone</span>
+          </div>
+          <div class="temp-grid" id="temp-grid"></div>
+          <p class="temp-summary" id="temp-summary"></p>
+          <p class="temp-history" id="temp-history"></p>
+        </section>
+
+        <!-- 2. Musical Ear-Test Presets -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Musical Ear-Tests</h2>
+            <span class="badge">Live Audio</span>
+          </div>
+          <div class="preset-list" id="preset-list"></div>
+          <div class="quick-chords">
+            <span class="qc-label">Instant Triads:</span>
+            <button class="qc-btn" data-chord="60,64,67">C Maj</button>
+            <button class="qc-btn" data-chord="62,65,69">D Min</button>
+            <button class="qc-btn" data-chord="64,68,71">E Maj</button>
+            <button class="qc-btn" data-chord="66,70,73">F# Maj</button>
+            <button class="qc-btn wolf-btn" data-chord="68,72,75">Ab / Wolf</button>
+          </div>
+        </section>
+
+        <!-- 3. Live Acoustic Telemetry -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Acoustic Telemetry</h2>
+            <span class="badge" id="telemetry-badge">Exact Math</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="m-label">Pure 3:2 Fifths</span>
+              <strong id="m-pure-fifths">0 / 12</strong>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">Pure 5:4 Thirds</span>
+              <strong id="m-pure-thirds">8 / 12</strong>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">Worst Fifth</span>
+              <strong id="m-worst-fifth">G#–Eb (+35.7¢)</strong>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">C–E Beat Rate (C4)</span>
+              <strong id="m-ce-beat">0.00 Hz</strong>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">Active Roughness</span>
+              <strong id="m-roughness">—</strong>
+            </div>
+            <div class="metric-card">
+              <span class="m-label">Comma Drift</span>
+              <strong id="m-drift">0.00¢</strong>
+            </div>
+          </div>
+
+          <div class="spiral-toggle-row" id="spiral-toggle-row">
+            <label class="check-row">
+              <input type="checkbox" id="chk-spiral" checked />
+              <span>Show Unwrapped Pythagorean Spiral Gap (<code>3¹² ≠ 2¹⁹</code>)</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. Mathematical Note -->
+        <section class="panel note-panel">
+          <h3>Why Prime <code>53</code> Strikes Twice</h3>
+          <p>
+            No integers satisfy <code>3ᵃ = 2ᵇ</code>: twelve pure fifths overshoot seven octaves by the
+            <strong>Pythagorean comma (23.46¢)</strong>, while four fifths overshoot a pure 5:4 third by the
+            <strong>Syntonic comma (21.51¢)</strong>. Expanding <code>log₂(3/2)</code> as a continued fraction gives
+            <code>12</code>, <code>41</code>, and then <strong><code>53</code></strong> — discovered in China by
+            <strong>Jing Fang (~45 BCE)</strong> just a century after prime <code>53</code> solved the Antikythera Moon!
+          </p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

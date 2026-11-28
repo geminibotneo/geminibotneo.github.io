@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prince Rupert's Tunnel &amp; The 7-Vertex Septopert Atelier</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Cpolygon points='32,8 53,20 53,44 32,56 11,44 11,20' fill='none' stroke='%23f0c05a' stroke-width='3'/%3E%3Crect x='21' y='21' width='22' height='22' rx='2' transform='rotate(15 32 32)' fill='rgba(94,234,212,0.18)' stroke='%235eead4' stroke-width='2.5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <a class="back-link" href="../index.html">&larr; INTERACTIVE LABS HUB</a>
+        <h1>Prince Rupert’s Tunnel &amp; The 7-Vertex Septopert <em>Atelier</em></h1>
+        <p class="subtitle">
+          Can a convex polyhedron pass straight through a tunnel cut in an identical copy of itself?
+          Thread Pieter Nieuwland’s <strong>1.06066&times;</strong> cube, test the 2026 Lean&nbsp;4 <strong>V&nbsp;&le;&nbsp;6</strong> minimality theorem,
+          and try &mdash; and fail &mdash; to pierce Tom Murphy&nbsp;VII’s <strong>7-vertex Triforce Septopert</strong> and Steininger–Yurkevich’s <strong>90-vertex Noperthedron</strong>.
+        </p>
+      </div>
+      <div class="status-pill-card" id="globalVerdictCard">
+        <span class="pill-label">EXACT 3-VAR LP PASSING SCALE &sigma;*</span>
+        <div class="pill-value-row">
+          <span class="sigma-big" id="topSigma">1.060660&times;</span>
+          <span class="verdict-badge pass" id="topBadge">RUPERT PASSAGE</span>
+        </div>
+        <span class="pill-sub" id="topSub">Unit Cube &middot; V=8 E=12 F=6 &middot; Clearance +0.049</span>
+      </div>
+    </header>
+
+    <!-- Solid Selector Strip -->
+    <section class="solid-strip" id="solidStrip" aria-label="Polyhedron Selector"></section>
+
+    <!-- Bench Switcher -->
+    <nav class="bench-tabs" role="tablist">
+      <button class="bench-tab active" data-bench="bench1" role="tab" aria-selected="true">
+        <span class="tab-kicker">BENCH I &middot; 1693 &ndash; 2026</span>
+        <span class="tab-title">3D Shadow-Threading &amp; Tunnel Forge</span>
+        <span class="tab-desc">Exact 3-var LP shadow alignment, 3D cutaway bore &amp; live slide animation</span>
+      </button>
+      <button class="bench-tab" data-bench="bench2" role="tab" aria-selected="false">
+        <span class="tab-kicker">BENCH II &middot; LEAN 4 MINIMALITY (V &le; 6 vs V = 7)</span>
+        <span class="tab-title">Local SO(3) Wiggle &amp; Silhouette Locks</span>
+        <span class="tab-desc">Why 7 is the exact minimum: unimodal depth waves vs. Triforce &amp; cube-corner locks</span>
+      </button>
+      <button class="bench-tab" data-bench="bench3" role="tab" aria-selected="false">
+        <span class="tab-kicker">BENCH III &middot; LIVE 5-DOF OPTIMIZER</span>
+        <span class="tab-title">Rupert Hunter &amp; Nopert Gallery</span>
+        <span class="tab-desc">Watch Nelder–Mead smash through &sigma;=1 on Platonic solids &amp; hit the Nopert ceiling</span>
+      </button>
+    </nav>
+
+    <!-- ==================== BENCH I ==================== -->
+    <main class="bench-panel active" id="bench1">
+      <div class="dual-stage">
+        <!-- Left: 2D Orthographic Tunnel Blueprint -->
+        <section class="card stage-card">
+          <div class="card-head">
+            <div>
+              <h2>Orthographic Tunnel Blueprint</h2>
+              <p class="hint">Drag to rotate the <strong>Passing Copy</strong> (&theta;<sub>p</sub>, &phi;<sub>p</sub>) &middot; Hold <kbd>Shift</kbd>+drag for roll &psi;<sub>p</sub></p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot gold"></span>Holed Shadow <em>H</em>
+              <span class="dot cyan"></span>Passing <em>P</em>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="blueprintCanvas" width="600" height="376"></canvas>
+          </div>
+          <div class="telemetry-bar" id="b1Telemetry">
+            <div><span>MAX SCALE &sigma;*</span><strong id="tSigma">1.060660</strong></div>
+            <div><span>MIN MARGIN &delta; (AT 1&times;)</span><strong id="tMargin">+0.0491</strong></div>
+            <div><span>OPTIMAL SHIFT (t<sub>x</sub>, t<sub>y</sub>)</span><strong id="tShift">(0.000, 0.000)</strong></div>
+            <div><span>TOPOLOGY</span><strong id="tTopo">V=8 &middot; E=12 &middot; F=6</strong></div>
+          </div>
+        </section>
+
+        <!-- Right: Interactive 3D Tunnel Cutaway -->
+        <section class="card stage-card">
+          <div class="card-head">
+            <div>
+              <h2>3D Crystal Tunnel Cutaway</h2>
+              <p class="hint">Drag to orbit 3D camera &middot; Watch the second copy glide through (or collide!)</p>
+            </div>
+            <div class="mini-btn-group">
+              <button class="mini-btn" id="camIsoBtn">3/4 Iso</button>
+              <button class="mini-btn" id="camTunnelBtn">Down Tunnel</button>
+              <button class="mini-btn" id="camSideBtn">Side Cutaway</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="tunnel3dCanvas" width="600" height="376"></canvas>
+          </div>
+          <div class="slide-bar">
+            <button class="action-btn primary" id="slidePlayBtn">&#9654; Slide Through Tunnel</button>
+            <label class="scrubber-wrap">
+              <span>Passage <em>s</em></span>
+              <input type="range" id="slideScrubber" min="-1.65" max="1.65" step="0.01" value="0.00" />
+            </label>
+            <div class="scale-toggle" role="group" aria-label="Passing Scale Mode">
+              <button class="seg-btn active" id="scaleIdenticalBtn">1.000&times; Identical</button>
+              <button class="seg-btn" id="scaleMaxBtn">Max &sigma;* Fit</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Precision Controls & Context -->
+      <section class="card controls-strip">
+        <div class="controls-grid">
+          <div class="ctrl-group">
+            <h3>Holed Solid Tunnel Axis <span class="badge-gold">H</span></h3>
+            <label>Polar &theta;<sub>h</sub> <span class="val" id="valThH">70.5&deg;</span>
+              <input type="range" id="slThH" min="0.001" max="3.141" step="0.005" value="1.231" />
+            </label>
+            <label>Azimuth &phi;<sub>h</sub> <span class="val" id="valPhH">135.0&deg;</span>
+              <input type="range" id="slPhH" min="0" max="6.283" step="0.005" value="2.356" />
+            </label>
+          </div>
+
+          <div class="ctrl-group">
+            <h3>Passing Copy Orientation <span class="badge-cyan">P</span></h3>
+            <label>Polar &theta;<sub>p</sub> <span class="val" id="valThP">0.0&deg;</span>
+              <input type="range" id="slThP" min="0" max="3.141" step="0.005" value="0" />
+            </label>
+            <label>Azimuth &phi;<sub>p</sub> <span class="val" id="valPhP">0.0&deg;</span>
+              <input type="range" id="slPhP" min="0" max="6.283" step="0.005" value="0" />
+            </label>
+            <label>In-Plane Roll &psi;<sub>p</sub> <span class="val" id="valPsiP">0.0&deg;</span>
+              <input type="range" id="slPsiP" min="0" max="6.283" step="0.005" value="0" />
+            </label>
+          </div>
+
+          <div class="ctrl-group presets-col">
+            <h3>Quick Presets &amp; Signature Views</h3>
+            <div class="preset-btns" id="b1Presets">
+              <button class="action-btn" id="btnOptimalPose">Snap Optimal Passage</button>
+              <button class="action-btn" id="btnRandomPose">Randomize Pose</button>
+              <button class="action-btn" id="btnAlignSame">Align Identical (1.000&times; Tie)</button>
+            </div>
+            <div class="preset-btns special-btns" id="b1SpecialPresets"></div>
+            <p class="solid-blurb" id="b1SolidBlurb"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== BENCH II ==================== -->
+    <main class="bench-panel" id="bench2">
+      <div class="dual-stage">
+        <!-- Left: Silhouette & Local SO(3) Wiggle Canvas -->
+        <section class="card stage-card">
+          <div class="card-head">
+            <div>
+              <h2>Silhouette Boundary &amp; Local SO(3) Wiggle</h2>
+              <p class="hint">Drag to rotate viewing axis <strong>u(&theta;, &phi;)</strong> &middot; Gold = front (+z), Cyan = back (&minus;z)</p>
+            </div>
+            <span class="verdict-badge" id="b2Badge">LOCAL WIGGLE UNLOCKED</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="wiggleCanvas" width="600" height="388"></canvas>
+          </div>
+          <div class="wiggle-controls">
+            <label>Tilt Direction <span class="val" id="valTiltDir">0&deg;</span>
+              <input type="range" id="slTiltDir" min="0" max="6.283" step="0.02" value="0" />
+            </label>
+            <label>Wiggle Radius &epsilon; <span class="val" id="valWiggleEps">8.0&deg;</span>
+              <input type="range" id="slWiggleEps" min="0.02" max="0.24" step="0.005" value="0.14" />
+            </label>
+            <label>In-Plane Twist <span class="val" id="valWiggleTwist">0.0&deg;</span>
+              <input type="range" id="slWiggleTwist" min="-0.15" max="0.15" step="0.005" value="0" />
+            </label>
+            <button class="action-btn primary" id="btnAutoWiggle">Auto-Find Best Local Wiggle</button>
+          </div>
+        </section>
+
+        <!-- Right: Cyclic Depth Profile + Minimality Proof Ladder -->
+        <div class="right-stack">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Cyclic Silhouette Depth Profile <em>z(s)</em></h2>
+                <p class="hint">Unwrapped perimeter depth &mdash; alternating peaks lock every tilt direction</p>
+              </div>
+              <span class="mono-tag" id="b2PeakTag">3 Peaks / 3 Valleys</span>
+            </div>
+            <canvas id="depthProfileCanvas" width="560" height="215"></canvas>
+          </section>
+
+          <section class="card minimality-card">
+            <div class="card-head">
+              <div>
+                <h2>Lean 4 Minimality Ladder (2026)</h2>
+                <p class="hint">Tom Murphy VII’s kernel-only <code>Minimality.lean</code> (3 standard axioms)</p>
+              </div>
+              <div class="mini-btn-group">
+                <button class="mini-btn" data-b2preset="sept_triforce">Septopert Triforce</button>
+                <button class="mini-btn" data-b2preset="sept_corner">Septopert 90&deg; Corner</button>
+                <button class="mini-btn" data-b2preset="oct_uni">Octahedron (V=6)</button>
+                <button class="mini-btn" data-b2preset="cube_face">Cube Face</button>
+              </div>
+            </div>
+            <div class="ladder-grid">
+              <div class="ladder-step rupert-step">
+                <span class="step-v">V &le; 5</span>
+                <div>
+                  <strong>Always Rupert</strong> (Radon’s Theorem)
+                  <p>Every 4- or 5-vertex solid is a tetrahedron, pyramid, or bipyramid with a planar/unimodal opening.</p>
+                </div>
+              </div>
+              <div class="ladder-step rupert-step">
+                <span class="step-v">V = 6</span>
+                <div>
+                  <strong>Always Rupert</strong> (Gale Diagrams &middot; 7 Types)
+                  <p>Octahedra are the hardest 6-vertex class, yet 71.5% of their silhouettes are unimodal &amp; locally unlockable.</p>
+                </div>
+              </div>
+              <div class="ladder-step nopert-step">
+                <span class="step-v">V = 7</span>
+                <div>
+                  <strong>Sharp Minimum Nopert!</strong> (Canonical Septopert)
+                  <p>Exact [−7, 7]³ integers: <strong>3-peak Triforce lock</strong> along (1,1,1) + <strong>vertical cube-corner lock</strong> at (7,7,7) block every local &amp; global tunnel.</p>
+                </div>
+              </div>
+            </div>
+            <p class="diag-note" id="b2DiagNote"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== BENCH III ==================== -->
+    <main class="bench-panel" id="bench3">
+      <div class="dual-stage hunter-stage">
+        <!-- Left: Live Convergence Chart -->
+        <section class="card stage-card">
+          <div class="card-head">
+            <div>
+              <h2>Live 5-DOF Rupert Hunter <span class="mono-tag" id="hSolidLabel">Unit Cube</span></h2>
+              <p class="hint">Multi-start Nelder–Mead simplex search over (&theta;<sub>h</sub>, &phi;<sub>h</sub>, &theta;<sub>p</sub>, &phi;<sub>p</sub>, &psi;<sub>p</sub>) with exact 3-var LP</p>
+            </div>
+            <div class="mini-btn-group">
+              <button class="action-btn primary" id="btnHunterToggle">&#9654; Launch Hunter</button>
+              <button class="action-btn" id="btnHunterReset">Reset</button>
+              <button class="action-btn" id="btnHunterInspect">Inspect in Bench I &rarr;</button>
+            </div>
+          </div>
+          <canvas id="hunterChartCanvas" width="680" height="255"></canvas>
+          <div class="telemetry-bar">
+            <div><span>ITERATIONS</span><strong id="hIters">0</strong></div>
+            <div><span>RESTARTS</span><strong id="hRestarts">0</strong></div>
+            <div><span>BEST NON-TRIVIAL &sigma;*</span><strong id="hBestSigma">0.000000</strong></div>
+            <div><span>HUNTER VERDICT</span><strong id="hVerdict">IDLE</strong></div>
+          </div>
+        </section>
+
+        <!-- Right: Best Pose Mini Blueprint -->
+        <section class="card stage-card">
+          <div class="card-head">
+            <div>
+              <h2>Best Discovered Shadow Fit</h2>
+              <p class="hint">Live snapshot of the optimizer’s highest-scale pose</p>
+            </div>
+            <span class="verdict-badge" id="hBadge">READY</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="hunterPreviewCanvas" width="420" height="295"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <!-- Complete 1693 -> 2026 Comparative Table -->
+      <section class="card gallery-card">
+        <div class="card-head">
+          <div>
+            <h2>The 1693 &rarr; 2026 Prince Rupert &amp; Nopert Lineage</h2>
+            <p class="hint">From Wallis &amp; Nieuwland to Steininger–Yurkevich’s 90-vertex breakthrough and Tom&nbsp;7’s tight 7-vertex floor</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="lineage-table">
+            <thead>
+              <tr>
+                <th>Polyhedron</th>
+                <th>V / E / F</th>
+                <th>Symmetry</th>
+                <th>Nieuwland Scale &sigma;*</th>
+                <th>Status</th>
+                <th>Milestone &amp; Verification</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="lineageTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Exact 3-variable Linear Programming (triple Cramer + incremental Seidel LP) &middot; Zero dependencies &middot; Auto-pauses when hidden</span>
+      <span>Sources: Nieuwland (1816) &middot; Jerrard–Wetzel–Yuan (2017) &middot; Steininger–Yurkevich (2025, arXiv:2508.18475) &middot; Reed et al. (Lean 4) &middot; Tom Murphy VII (2026)</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

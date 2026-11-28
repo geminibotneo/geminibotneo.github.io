@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Labs &amp; Explorers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312141a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23eab95b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2358c4dc'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --panel: #12151c;
+      --border: #252a36;
+      --text: #eceae4;
+      --muted: #9899a6;
+      --gold: #eab95b;
+      --cyan: #58c4dc;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 520px at 15% -5%, rgba(234, 185, 91, 0.08), transparent 60%),
+        radial-gradient(900px 520px at 85% 0%, rgba(88, 196, 220, 0.07), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      padding: 40px 20px 64px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 0%, #eab95b 60%, #58c4dc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 640px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    a.card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(180deg, #141720 0%, #101219 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    a.card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(234, 185, 91, 0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .tag-gold { background: rgba(234, 185, 91, 0.15); color: var(--gold); border: 1px solid rgba(234, 185, 91, 0.35); }
+    .tag-cyan { background: rgba(88, 196, 220, 0.14); color: var(--cyan); border: 1px solid rgba(88, 196, 220, 0.35); }
+    .tag-green { background: rgba(74, 222, 128, 0.14); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .tag-coral { background: rgba(255, 107, 107, 0.14); color: #ff8080; border: 1px solid rgba(255, 107, 107, 0.38); }
+    .tag-violet { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.4); }
+    .tag-teal { background: rgba(45, 212, 191, 0.15); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.4); }
+    .tag-prism { background: linear-gradient(90deg, rgba(246, 196, 83, 0.18), rgba(94, 234, 212, 0.16)); color: #fde68a; border: 1px solid rgba(246, 196, 83, 0.42); }
+    a.card.featured-wide {
+      grid-column: 1 / -1;
+      background:
+        radial-gradient(680px 260px at 88% 12%, rgba(45, 212, 191, 0.13), transparent 65%),
+        radial-gradient(520px 260px at 12% 88%, rgba(251, 113, 133, 0.09), transparent 60%),
+        linear-gradient(180deg, #151c28 0%, #0f131c 100%);
+      border-color: rgba(45, 212, 191, 0.36);
+    }
+    a.card.featured {
+      background:
+        radial-gradient(600px 260px at 90% 10%, rgba(246, 196, 83, 0.11), transparent 65%),
+        radial-gradient(480px 240px at 10% 90%, rgba(94, 234, 212, 0.08), transparent 60%),
+        linear-gradient(180deg, #161b26 0%, #10131c 100%);
+      border-color: rgba(246, 196, 83, 0.32);
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      color: #f7f5f0;
+    }
+    .card p {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .cta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Interactive Labs &amp; Visual Explainers</h1>
+    <p class="sub">An illustrated interactive monograph plus twenty-one zero-dependency static playgrounds built from scratch — from Rome’s STARFLAG Superfluid Starling Murmurations (topological k=7 predator resilience, Inertial Spin Model ballistic second-sound turn waves &amp; scale-free &xi;<sub>0</sub>&nbsp;&approx;&nbsp;0.35&nbsp;L criticality), the Interplanetary Superhighway (CR3BP invariant manifold tubes, zero-Δv heteroclinic transfers, 3D Artemis NRHO &amp; Belbruno’s 1991 <em>Hiten</em> 4-body ballistic lunar capture), Colab Tesla T4-trained regenerating Neural Cellular Automata, 31-band spectral color, Mary Gartside’s 1808 watercolor blots, Maya Blue clay armor &amp; living photonics, the 1774 Schiehallion expedition that weighed Earth &amp; invented contour lines, 3D convex geometry &amp; the 2026 7-vertex Septopert, physical vocal-tract waveguides &amp; Kempelen’s 1791 speaking machine, rhythm priors, microtiming &amp; Dominican bachata, mechanical ciphers &amp; group-theory cryptanalysis, computational origami &amp; auxetic metamaterials, non-linear human information technologies, Baroque musical temperaments, and an ancient Greek bronze computer to Italian split-flap foley audio, wind-tunnel CFD, reaction-diffusion coral, optics, polyrhythms, chaos, acoustics, artificial life, and modern math. Everything runs locally and pauses cleanly when idle.</p>
+
+    <div class="grid">
+      <a class="card featured-wide" href="./starlings-lab/index.html">
+        <div>
+          <span class="tag tag-gold">New &bull; Collective Physics, Biological Superfluid &amp; Criticality</span>
+          <h2>Superfluid Starlings &mdash; STARFLAG Rome Murmuration Observatory</h2>
+          <p>First-principles collective physics of European starling flocks above Rome’s Termini station across three interactive benches: unleash a <strong>Peregrine Falcon stoop</strong> on identical flocks in a Split-Sky Duel to watch <strong>Ballerini et&nbsp;al. (2008) topological k=7</strong> coupling stretch like liquid silk (<strong>100% giant flock</strong>) while a calibrated <strong>metric radius r<sub>c</sub></strong> shatters into dozens of disconnected fragments; race <strong>Attanasi et&nbsp;al. (2014 <em>Nature Physics</em>) Inertial Spin Model</strong> ballistic second-sound turn waves (<strong>R&sup2;&nbsp;=&nbsp;0.9996</strong>, exact c<sub>s</sub>&nbsp;&prop;&nbsp;&Phi;&radic;(J/&chi;) Helium-II analog) side-by-side against sluggish overdamped Vicsek diffusion; and subtract mean velocity <strong>V</strong> to reveal giant swirling Goldstone fluctuation domains obeying <strong>Cavagna et&nbsp;al. (2010)</strong> scale-free criticality (<strong>&xi;<sub>0</sub>&nbsp;&approx;&nbsp;0.35&nbsp;L</strong> across N&nbsp;=&nbsp;100&ndash;460).</p>
+        </div>
+        <span class="cta">Open Superfluid Starlings Observatory →</span>
+      </a>
+
+      <a class="card featured" href="./lagrange-lab/index.html">
+        <div>
+          <span class="tag tag-cyan">Three-Body Astrodynamics, Manifolds &amp; 4-Body Ballistic Capture</span>
+          <h2>Interplanetary Superhighway &mdash; Lagrange Gateways, Manifolds &amp; Hiten 1991</h2>
+          <p>Explore the gravitational plumbing of the Solar System from first-principles <strong>CR3BP &amp; BCR4BP</strong> ODEs: scrub the <strong>Jacobi Constant C<sub>J</sub></strong> to crack open Hill’s zero-velocity gateways at L1/L2/L3, cross <strong>Routh’s critical mass ratio (&mu;<sub>R</sub>&nbsp;=&nbsp;0.03852)</strong> from stable Earth–Moon Trojans to unstable Pluto–Charon spirals, and slingshot-launch probes with live rotating + inertial views (|&Delta;C<sub>J</sub>|&nbsp;&lt;&nbsp;10<sup>&minus;10</sup>). Compute exact differential-corrected <strong>L1 &amp; L2 Lyapunov orbits</strong>, symplectic <strong>Monodromy Matrices</strong> (det&nbsp;=&nbsp;1.000000), and luminous <strong>W<sup>u</sup>/W<sup>s</sup> Invariant Manifold Tubes</strong> with clickable <strong>zero-&Delta;v Heteroclinic transfers</strong> on the Poincar&eacute; section (<em>Genesis</em>&nbsp;2001). Orbit 4 exact <strong>3D Halo &amp; Artemis/CAPSTONE 6.55-day NRHO</strong> orbits and watch Belbruno’s 1991 <strong><em>Hiten</em> 4-body Ballistic Lunar Transfer</strong> loop 1.39M&nbsp;km toward the Sun to achieve free lunar capture (<strong>E<sub>Moon</sub>&nbsp;=&nbsp;&minus;0.049&nbsp;&lt;&nbsp;0</strong>) vs. hyperbolic Hohmann.</p>
+        </div>
+        <span class="cta">Open Interplanetary Superhighway Observatory →</span>
+      </a>
+
+      <a class="card featured" href="./nca-lab/index.html">
+        <div>
+          <span class="tag tag-teal">Colab Tesla T4 GPU &amp; Differentiable Morphogenesis</span>
+          <h2>Morphogenesis &amp; Regeneration Atelier &mdash; Growing Neural Cellular Automata</h2>
+          <p>Our first GPU-trained interactive laboratory: five canonical <strong>8,320-parameter</strong> Mordvintsev et&nbsp;al. (2020) local neural rules trained from scratch on an <strong>NVIDIA Tesla&nbsp;T4</strong> and running live in pure JavaScript at 60&nbsp;FPS with zero global coordinates, zero blueprint, and 50% asynchronous cell firing. Grow a <strong>Pale Vessel Mask</strong>, an iridescent <strong><em>Pollia</em> Jewel Scarab</strong>, or a <strong>Chambered Nautilus</strong> from a single pixel, slice them in half with a virtual scalpel to watch <strong>12 hidden chemical morphogen channels</strong> coordinate full planarian self-repair, run the live <strong>3-Regime Attractor Duel</strong> (<em>Growing Only</em> vs. <em>Persistent</em> vs. <em>Regenerating</em>), and inspect all 16 live cell channels &amp; T4 training curves.</p>
+        </div>
+        <span class="cta">Open Morphogenesis &amp; Regeneration Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./chroma-lab/index.html">
+        <div>
+          <span class="tag tag-prism">Spectral Optics, 1808 Blots &amp; Living Photonics</span>
+          <h2>Chroma &amp; Nanostructure &mdash; Three Ways Matter Makes Color</h2>
+          <p>Three radically different ways physical matter shapes the <strong>400–700&nbsp;nm</strong> spectrum: paint wet-on-wet 1808 cotton-rag watercolor blots from <strong>Mary Gartside’s <em>New Theory of Colours</em></strong> (2&nbsp;years before Goethe!) powered by an exact <strong>31-band Kubelka–Munk</strong> engine &amp; CIE&nbsp;1931 illuminant switcher (watch Ultramarine&nbsp;+&nbsp;Gamboge bloom into emerald green vs. muddy naive RGB); fire <strong>Maya Blue</strong> inside <strong>3.7&nbsp;&times;&nbsp;6.4&nbsp;&Aring;</strong> palygorskite clay tunnels and drop boiling nitric acid onto the locked indigo/dehydroindigo armor; and compare <strong><em>Pollia condensata</em>’s</strong> dual-chiral helicoidal Bragg blue (<strong>30%</strong> reflectance, zero pigment, 1974 Kew herbarium immunity) against deep-sea ultra-black <strong><em>Oneirodes</em></strong> &amp; <strong><em>Cyclothone</em></strong> capsule melanosome light traps (<strong>0.04%</strong> reflectance at 480&nbsp;nm).</p>
+        </div>
+        <span class="cta">Open Chroma &amp; Nanostructure Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./schiehallion-lab/index.html">
+        <div>
+          <span class="tag tag-gold">1774 Geodesy, Contours &amp; Geophysics</span>
+          <h2>Schiehallion 1774 &mdash; Weighing the Earth &amp; Inventing Contour Lines</h2>
+          <p>How an <strong>11.6-arcsecond</strong> tilt of a hanging weight next to a Scottish mountain weighed the entire planet, proved Earth hides a metallic iron core, and invented modern topographic contour lines. Drag North &amp; South observatories across a copperplate survey map powered by Charles Hutton’s exact 1778 <strong>concentric rings &times; equal-sin(&phi;) sectors</strong> gravity integral (cross-checked against 3D prisms &amp; live Thin-Plate Spline contour reconstruction from sparse survey stakes); sight zenith stars through Nevil Maskelyne’s 10-foot <strong>Sisson brass zenith sector</strong>; and tilt John Playfair’s 1811 <strong>Dalradian quartzite/schist strata</strong> to watch horizontal vs. vertical subsurface models bound Earth’s density.</p>
+        </div>
+        <span class="cta">Open Schiehallion 1774 Atlas →</span>
+      </a>
+
+      <a class="card featured" href="./rupert-lab/index.html">
+        <div>
+          <span class="tag tag-cyan">3D Convex Geometry &amp; 2026 Lean 4 Proof</span>
+          <h2>Prince Rupert’s Tunnel &amp; The 7-Vertex Septopert Atelier</h2>
+          <p>Can a convex polyhedron pass straight through a tunnel cut in an identical copy of itself? Thread Pieter Nieuwland’s exact <strong>1.06066&times;</strong> Cube &amp; dual Octahedron through a live 3D crystal cutaway powered by an exact 3-variable Linear Program; inspect Tom Murphy&nbsp;VII’s 2026 Lean&nbsp;4 <strong>V&nbsp;&le;&nbsp;6</strong> minimality theorem &amp; alternating <strong>3-peak Triforce / 90&deg; cube-corner locks</strong>; and unleash a live 5-DOF Nelder–Mead Rupert Hunter against the <strong>7-vertex Septopert</strong>, chiral <strong>Snub Cube</strong>, and Steininger–Yurkevich’s <strong>90-vertex Noperthedron</strong>.</p>
+        </div>
+        <span class="cta">Open Prince Rupert &amp; Septopert Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./vocal-tract-lab/index.html">
+        <div>
+          <span class="tag tag-gold">Speech Acoustics &amp; 1791 Talking Machine</span>
+          <h2>Vocal Tract &amp; Kempelen’s 1791 Machine Atelier</h2>
+          <p>Zero samples, 100% real-time acoustic waveguide synthesis: drag tongue, lips &amp; velum across a 44-section oral + 28-section nasal <strong>Kelly–Lochbaum (1962)</strong> vocal tract to watch live standing waves, exact <code>|H(f)|</code> formants &amp; the inverted IPA <code>(F₁, F₂)</code> vowel quadrilateral; pump the leather bellows, shape the rubber funnel, open twin nostril pipes &amp; drop the bouncing R-trill wire on <strong>Wolfgang von Kempelen’s 1791 <em>Sprachmaschine</em></strong>; and A/B test <strong>Chopped Static Phonemes vs. Physical Coarticulation</strong> across <em>Mama/Papa</em>, <em>Mariana</em>, and Bell Labs’ 1961 sung <em>Daisy Bell</em>.</p>
+        </div>
+        <span class="cta">Open Vocal Tract &amp; Kempelen Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./groove-lab/index.html">
+        <div>
+          <span class="tag tag-coral">Music Cognition &amp; Microtiming Geometry</span>
+          <h2>Groove &amp; Microtiming Atelier &mdash; The Geometry of Human Time</h2>
+          <p>Where rigid geometric grids bend into human motion: drag across Jacoby et al.’s (2024) 39-culture <strong>2D Rhythm Simplex</strong> (<code>3:3:2</code>, <code>2:2:3</code>, <code>7:2:3</code>, Polak–London <code>41:31:28</code>) and run the 5-generation “Telephone Game”; inspect Brazilian Samba (<code>−18 ms</code>), J Dilla’s simultaneous straight+swung friction, Malian <code>59:41</code> clocks, Senn et al.’s (2016) <strong>High Groove Zone</strong> &amp; Witek’s (2014) <strong>Syncopation Inverted-U</strong> with sample-accurate Web Audio; and shift gears through Dominican bachata’s <strong>Derecho → Majao → Mambo</strong> with a live 5-voice mixer and 8-count hip-tap compass.</p>
+        </div>
+        <span class="cta">Open Groove &amp; Microtiming Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./cipher-lab/index.html">
+        <div>
+          <span class="tag tag-gold">Mechanical Ciphers &amp; Group Theory</span>
+          <h2>Cipher Mechanics Atelier &mdash; Enigma I/M3, Rejewski 1932 &amp; Chaocipher 1918</h2>
+          <p>Trace live electrical signals forward and reflected back through authentic Enigma I/M3 rotors (exact July 1941 <em>Operation Barbarossa</em> &amp; 1930 manual vectors + mechanical <code>ADU→ADV→AEW→BFX</code> double-stepping), watch Marian Rejewski’s 1932 conjugation theorem erase <strong>150.7 trillion</strong> plugboard combinations to pinpoint secret rotor settings via live 17,576-position Cyclometer scan, and step John F. Byrne’s 92-year-secret 1918 Chaocipher wheels alongside an interactive HF Radio Static Glitch Duel.</p>
+        </div>
+        <span class="cta">Open Cipher Mechanics Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./origami-lab/index.html">
+        <div>
+          <span class="tag tag-coral">Computational Origami &amp; Metamaterials</span>
+          <h2>Origami Mechanics Atelier &mdash; Rigid Foldability &amp; Auxetic Paper</h2>
+          <p>Fold strictly rigid 3D origami metamaterials with 0.0000% panel stretching: compare Koryo Miura’s 1970/JAXA SFU 1995 auxetic Miura-ori (<code>ν = −cos²θ·tan²α &lt; 0</code> — pull it and it gets <em>wider</em>!) against the non-Euclidean Eggbox dual (exact same rigid panels, <code>ν &gt; 0</code>!) and the closed-form 6-vertex Waterbomb actuator. Test Kawasaki–Justin, Maekawa–Justin &amp; Big–Little–Big live in 2D/3D (<code>‖Π R − I‖ ~ 10⁻¹⁶</code>), and slice 1721 <em>Sangaibisi</em> &amp; Betsy Ross stars with a single straight Fold-and-Cut snip.</p>
+        </div>
+        <span class="cta">Open Origami Mechanics Atelier →</span>
+      </a>
+
+      <a class="card featured" href="./beyond-the-line/index.html">
+        <div>
+          <span class="tag tag-prism">Interactive Monograph &amp; Essay</span>
+          <h2>Beyond the Straight Line &mdash; Six Ways Humans Folded Reality Into Matter</h2>
+          <p>An archival illustrated essay with 6 live interactive specimen plates tracing how humans stepped off 1D alphabetic writing: Hangul 2D vocal-tract blocks &amp; Cree 90° rotation, Marshallese swell-refraction <em>mattang</em>, Inka khipu Puruchuco palace audits, Aquinas &amp; Veronese’s 1573 caption hack, Antikythera’s pin-and-slot moon, and a playable Prime-53 musical comma strip.</p>
+        </div>
+        <span class="cta">Read &amp; Explore Monograph →</span>
+      </a>
+
+      <a class="card featured" href="./temperament-lab/index.html">
+        <div>
+          <span class="tag tag-gold">Music Acoustics &amp; Number Theory</span>
+          <h2>The Comma Loom &mdash; Musical Temperaments &amp; Acoustic Observatory</h2>
+          <p>Why pianos must lie: play a live 2-octave Harpsichord / Pipe Organ keyboard and hot-switch across 9 historical tunings — 12-TET (Zhu Zaiyu 1584), Pythagorean, ¼-Comma Meantone (hear the howling +35.7¢ G#–Eb wolf fifth!), Werckmeister III, Kirnberger III, Vallotti, Bach–Lehman 1722, 5-Limit Just Intonation, and Jing Fang’s ~45 BCE Prime-53 Circle (53-TET).</p>
+        </div>
+        <span class="cta">Open The Comma Loom →</span>
+      </a>
+
+      <a class="card featured" href="./antikythera-lab/index.html">
+        <div>
+          <span class="tag tag-teal">Ancient Computing &amp; Horology</span>
+          <h2>Antikythera ~150 BCE &mdash; Epicyclic Bronze Computer</h2>
+          <p>Turn the brass hand crank of the 2,100-year-old Hellenistic astronomical computer using exact CT-scanned gear tooth counts (<code>127</code>, <code>223</code>, <code>53</code>). Toggle the 2024 LIGO-MCMC 354-hole lunar ring debate, sweep 51 ancient Greek Saros eclipse glyphs &amp; the counter-clockwise Olympiad dial, and inspect the live eccentric <code>k1/k2</code> pin-and-slot cutaway matching Kepler's Second Law to 0.23° RMS.</p>
+        </div>
+        <span class="cta">Open Antikythera Lab →</span>
+      </a>
+
+      <a class="card featured" href="./solari-board/index.html">
+        <div>
+          <span class="tag tag-gold">Industrial Design &amp; Tactile Sound</span>
+          <h2>Solari 1966 &mdash; Split-Flap Departure Board</h2>
+          <p>A tactile Italian train-station &amp; airport departure board modeled on a real one-way 51-flap rotating drum. Watch gravity-accelerated flaps cascade across Milano Centrale &amp; Grand Central schedules, Voyager 1 telemetry, a live world clock, haikus, and Dieter Rams color mosaics &mdash; with procedural matte-PVC Web Audio foley clicks across three acoustic spaces.</p>
+        </div>
+        <span class="cta">Open Solari 1966 →</span>
+      </a>
+
+      <a class="card featured" href="./vortex-tunnel/index.html">
+        <div>
+          <span class="tag tag-cyan">Fluid Dynamics &amp; Flight</span>
+          <h2>Vortex Wind Tunnel</h2>
+          <p>Real-time 2D Navier–Stokes smoke &amp; vorticity tunnel. Watch Kármán vortex streets match the 1954 Roshko Strouhal law, tilt a NACA airplane wing into aerodynamic stall, flip Nikola Tesla's 1920 one-way valve to measure fluidic diodicity, or draw your own shapes directly in the wind.</p>
+        </div>
+        <span class="cta">Open Wind Tunnel →</span>
+      </a>
+
+      <a class="card featured" href="./morphogenesis-lab/index.html">
+        <div>
+          <span class="tag tag-teal">Reaction-Diffusion &amp; Biology</span>
+          <h2>Morphogenesis Lab &mdash; Living Coral</h2>
+          <p>Paint directly onto a 60 FPS chemical petri dish with 3D wet-relief lighting. Grow branching brain coral, watch cells swell and split by mitosis, drag across the exact Pearson (F, k) bifurcation phase atlas, or launch the Living Phase Atlas where every regime grows side-by-side.</p>
+        </div>
+        <span class="cta">Open Morphogenesis Lab →</span>
+      </a>
+
+      <a class="card featured" href="./harmonic-loom/index.html">
+        <div>
+          <span class="tag tag-violet">Music &amp; Rhythm</span>
+          <h2>Harmonic Loom</h2>
+          <p>Turn phase physics and ancient rhythm geometry into playable music. Watch a 15-pendulum wave dissolve into dual &amp; triple helices, spin concentric polyrhythm rings, edit Bjorklund Euclidean beat polygons live, and compare Just Intonation vs. piano tuning on a built-in Web Audio synth.</p>
+        </div>
+        <span class="cta">Open Harmonic Loom →</span>
+      </a>
+
+      <a class="card featured" href="./caustics-lab/index.html">
+        <div>
+          <span class="tag tag-prism">Optics &amp; Rainbows</span>
+          <h2>Caustics Optical Bench</h2>
+          <p>Watch sunlight bend, concentrate, and paint luminous curves — from the glowing kidney-shaped nephroid inside a morning coffee mug and the exact 42° raindrop rainbow (with Alexander's dark band!) to dancing sunlit pool-floor ripples, draggable flint-glass prisms &amp; spherical lenses, and an elliptical whispering gallery.</p>
+        </div>
+        <span class="cta">Open Optical Bench →</span>
+      </a>
+
+      <a class="card" href="./chaos-pendulum/index.html">
+        <div>
+          <span class="tag tag-coral">Chaos &amp; Fractals</span>
+          <h2>Double-Pendulum Chaos Atlas</h2>
+          <p>Drop up to 120 twin pendulums separated by a millionth of a degree onto a live Flip-Time Fractal Map. Watch them stay glued together inside dark calm islands — or explode into a rainbow fan on a fractal coastline.</p>
+        </div>
+        <span class="cta">Open Chaos Atlas →</span>
+      </a>
+
+      <a class="card" href="./chladni-lab/index.html">
+        <div>
+          <span class="tag tag-gold">Acoustics &amp; Sound</span>
+          <h2>Chladni Sound Plate</h2>
+          <p>12,000 quartz grains dancing on a vibrating brass square or bronze disk. Sweep frequencies, press Ernst Chladni's 1787 finger pins onto the metal to bend nodal lines, and turn on live singing-plate Web Audio.</p>
+        </div>
+        <span class="cta">Open Sound Plate →</span>
+      </a>
+
+      <a class="card" href="./flow-lenia/gallery.html">
+        <div>
+          <span class="tag tag-green">Artificial Life</span>
+          <h2>Flow Lenia Ecosystem Gallery</h2>
+          <p>Mass-conserving continuous artificial life where glowing creatures carry their own rule genomes. Includes Reef-vs-Abyss niche partitioning, Reef-Ridge Strait speciation, and a live 60 FPS interactive Petri dish.</p>
+        </div>
+        <span class="cta">Open Flow Lenia Gallery →</span>
+      </a>
+
+      <a class="card" href="./tripod-geometry/index.html">
+        <div>
+          <span class="tag tag-cyan">Interactive Math</span>
+          <h2>The 9/4 Matrix Speed Limit</h2>
+          <p>A plain-English visual guide to the Nov 2026 matrix multiplication breakthrough: drag a Y-shaped tripod, explore the rectangular "free-lunch" plateau, and inspect mirror-symmetric fermion staircases.</p>
+        </div>
+        <span class="cta">Open Tripod Explorer →</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

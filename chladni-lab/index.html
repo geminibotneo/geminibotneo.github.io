@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chladni Sound Plate — Interactive Acoustic Resonance Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312141a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23eab95b' stroke-width='2.5'/%3E%3Cpath d='M32 8v48M8 32h48M15 15l34 34M49 15L15 49' stroke='%23ffe29a' stroke-width='1.8' stroke-opacity='0.8'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --panel: #12141a;
+      --panel-2: #181b23;
+      --border: #262a36;
+      --border-hi: #3a4052;
+      --text: #eceae4;
+      --muted: #9899a6;
+      --dim: #666977;
+      --gold: #eab95b;
+      --gold-bright: #ffe29a;
+      --gold-soft: rgba(234, 185, 91, 0.14);
+      --amber: #f59e0b;
+      --crimson: #e05a6d;
+      --cyan: #58c4dc;
+      --green: #4ade80;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(234, 185, 91, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 85% 0%, rgba(88, 196, 220, 0.05), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #fff5d6 0%, #eab95b 55%, #d98d36 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 650px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-bright);
+      border-color: var(--gold);
+      background: var(--panel-2);
+    }
+
+    /* Main Instrument Grid */
+    .studio {
+      display: grid;
+      grid-template-columns: minmax(320px, 600px) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .studio {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .plate-card {
+      position: relative;
+      background: linear-gradient(180deg, #14161d 0%, #0e1015 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .plate-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hud-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .freq-big {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: -0.02em;
+    }
+
+    .note-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(234, 185, 91, 0.3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mode-badge {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #08090c;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #plateCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .pause-banner {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 9, 12, 0.55);
+      backdrop-filter: blur(2px);
+      cursor: pointer;
+    }
+
+    .pause-banner.visible {
+      display: flex;
+    }
+
+    .pause-pill {
+      background: rgba(18, 20, 26, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .plate-hint {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-dots {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Spectrum Ribbon */
+    .spectrum-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .spectrum-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .res-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    #spectrumCanvas {
+      width: 100%;
+      height: 76px;
+      display: block;
+      border-radius: 8px;
+      background: #0c0e13;
+      border: 1px solid #1e222e;
+      cursor: ew-resize;
+    }
+
+    /* Controls Column */
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+      background: #0c0e13;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 550;
+      transition: all 0.14s ease;
+    }
+
+    button:hover {
+      border-color: var(--border-hi);
+      background: #202430;
+    }
+
+    .seg-group button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 0.83rem;
+    }
+
+    .seg-group button.active {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      border-color: rgba(234, 185, 91, 0.45);
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, rgba(234, 185, 91, 0.24), rgba(234, 185, 91, 0.12));
+      border-color: rgba(234, 185, 91, 0.5);
+      color: var(--gold-bright);
+    }
+
+    button.primary:hover {
+      background: linear-gradient(180deg, rgba(234, 185, 91, 0.34), rgba(234, 185, 91, 0.18));
+    }
+
+    button.sound-on {
+      background: linear-gradient(180deg, rgba(74, 222, 128, 0.22), rgba(74, 222, 128, 0.1));
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #b7f7cc;
+    }
+
+    button.active-pill {
+      background: rgba(88, 196, 220, 0.16);
+      border-color: rgba(88, 196, 220, 0.55);
+      color: #b7eefb;
+    }
+
+    button.danger-soft {
+      color: #f4a4b0;
+      border-color: rgba(224, 90, 109, 0.35);
+    }
+
+    button.danger-soft:hover {
+      background: rgba(224, 90, 109, 0.15);
+      border-color: rgba(224, 90, 109, 0.65);
+    }
+
+    /* Sliders */
+    .slider-block {
+      margin-bottom: 12px;
+    }
+
+    .slider-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+    }
+
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .fine-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .fine-btns button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .fine-btns button:hover {
+      color: var(--text);
+    }
+
+    /* Presets Grid */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: #141720;
+    }
+
+    .preset-btn .p-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .preset-btn .p-meta {
+      font-size: 0.72rem;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-btn.selected {
+      border-color: rgba(234, 185, 91, 0.65);
+      background: rgba(234, 185, 91, 0.11);
+    }
+
+    .preset-btn.selected .p-name {
+      color: var(--gold-bright);
+    }
+
+    .preset-btn.selected .p-meta {
+      color: var(--gold);
+    }
+
+    /* Plain-English Explainer Section */
+    .explainer {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .explainer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .story-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .story-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--gold-bright);
+    }
+
+    .story-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    details.math-drawer {
+      margin-top: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    details.math-drawer summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 0.92rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.math-drawer summary::after {
+      content: "+";
+      color: var(--gold);
+      font-size: 1.2rem;
+      font-weight: 400;
+    }
+
+    details.math-drawer[open] summary::after {
+      content: "−";
+    }
+
+    .math-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.87rem;
+      display: grid;
+      gap: 10px;
+    }
+
+    .math-body code {
+      background: #0c0e13;
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--gold-bright);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hi);
+      background: #0c0e13;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>Chladni Sound Plate</h1>
+        <p>Sound waves shake a metal plate into standing patterns. Sand bounces away from loud spots and settles along quiet lines — drag the frequency, move the vibrator, or press finger pins onto the metal.</p>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">All Labs</a>
+        <a href="../flow-lenia/gallery.html">Flow Lenia</a>
+        <a href="../tripod-geometry/index.html">9/4 Tripod Explorer</a>
+      </nav>
+    </header>
+
+    <main class="studio">
+      <!-- Left: Interactive Acoustic Plate & Spectrum -->
+      <section class="stage-col">
+        <div class="plate-card">
+          <div class="plate-topbar">
+            <div class="hud-readout">
+              <span class="freq-big" id="freqReadout">800.0 Hz</span>
+              <span class="note-pill" id="noteReadout">G5 +16¢</span>
+            </div>
+            <span class="mode-badge" id="modeReadout">Pythagorean (5,0)+(3,4)+(4,3)</span>
+          </div>
+
+          <div class="canvas-shell" id="canvasShell">
+            <canvas id="plateCanvas" width="560" height="560"></canvas>
+            <div class="pause-banner" id="pauseBanner">
+              <div class="pause-pill" id="pauseText">Paused — Click to resume</div>
+            </div>
+          </div>
+
+          <div class="plate-hint">
+            <div class="legend-dots">
+              <span class="dot-label"><span class="dot" style="background: var(--amber); box-shadow: 0 0 8px var(--amber);"></span>Vibrator (drag)</span>
+              <span class="dot-label"><span class="dot" style="background: var(--crimson); box-shadow: 0 0 8px var(--crimson);"></span>Finger Pin (<span id="pinCountLabel">0</span>)</span>
+            </div>
+            <span id="toolHint">Drag sand to brush · Shift+Click to drop/remove a finger pin</span>
+          </div>
+        </div>
+
+        <div class="spectrum-card">
+          <div class="spectrum-header">
+            <span><strong>Resonance Peaks</strong> — click or drag across peaks to tune the plate</span>
+            <span class="res-meter" id="resReadout">Resonance: 100%</span>
+          </div>
+          <canvas id="spectrumCanvas" width="560" height="76"></canvas>
+        </div>
+      </section>
+
+      <!-- Right: Controls -->
+      <aside class="controls-col">
+        <!-- Audio & Playback -->
+        <div class="card">
+          <div class="card-title">
+            <span>Sound &amp; Motion</span>
+            <span id="agitationLabel" style="font-weight: 500; text-transform: none; letter-spacing: 0;">Settled</span>
+          </div>
+          <div class="btn-row" style="margin-bottom: 12px;">
+            <button id="btnSound" class="primary" style="flex: 1.3;">Sound: Off</button>
+            <button id="btnSweep" style="flex: 1;">Auto-Sweep</button>
+            <button id="btnPause" style="flex: 0.7;">Pause</button>
+          </div>
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Tone Volume</span>
+              <span class="slider-val" id="volVal">22%</span>
+            </div>
+            <input type="range" id="volSlider" min="0" max="60" step="1" value="22" />
+          </div>
+        </div>
+
+        <!-- Frequency & Plate -->
+        <div class="card">
+          <div class="card-title">
+            <span>Plate &amp; Frequency</span>
+            <span style="font-weight: 500; text-transform: none; letter-spacing: 0;">Keys <span class="kbd">←</span> <span class="kbd">→</span></span>
+          </div>
+
+          <div class="seg-group" style="margin-bottom: 12px;">
+            <button id="shapeSquare" class="active">Square Brass Plate</button>
+            <button id="shapeCircle">Circular Bronze Disk</button>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Driving Frequency</span>
+              <span class="slider-val" id="freqSliderVal">800.0 Hz</span>
+            </div>
+            <input type="range" id="freqSlider" min="110" max="2080" step="0.5" value="800" />
+            <div class="fine-btns">
+              <button id="btnPrevPeak">◀ Prev Peak</button>
+              <button id="btnSnapPeak">Snap to Peak</button>
+              <button id="btnNextPeak">Next Peak ▶</button>
+            </div>
+          </div>
+
+          <div class="slider-block" style="margin-top: 12px;">
+            <div class="slider-label">
+              <span>Plate Sharpness (Q-Factor)</span>
+              <span class="slider-val" id="qVal">Crisp Bronze</span>
+            </div>
+            <input type="range" id="qSlider" min="1" max="100" step="1" value="65" />
+          </div>
+        </div>
+
+        <!-- Hands-On Tools -->
+        <div class="card">
+          <div class="card-title">
+            <span>Plate Interaction</span>
+            <span style="font-weight: 500; text-transform: none; letter-spacing: 0;">12,000 grains</span>
+          </div>
+          <div class="seg-group" style="margin-bottom: 10px;">
+            <button id="toolBrush" class="active">Brush Sand</button>
+            <button id="toolPin">Add/Remove Pin</button>
+            <button id="toolDriver">Move Vibrator</button>
+          </div>
+          <div class="btn-row">
+            <button id="btnShake" style="flex: 1;">Shake Sand</button>
+            <button id="btnWaveOverlay" style="flex: 1;">Wave X-Ray: Off</button>
+            <button id="btnClearPins" class="danger-soft">Clear Pins</button>
+          </div>
+        </div>
+
+        <!-- Classic Chladni Presets -->
+        <div class="card">
+          <div class="card-title">
+            <span>Curated Patterns</span>
+            <span style="font-weight: 500; text-transform: none; letter-spacing: 0;">Keys <span class="kbd">1</span>–<span class="kbd">8</span></span>
+          </div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Plain-English Story Cards -->
+    <section class="explainer">
+      <article class="story-card">
+        <h3>1. Why Sand Draws Geometry</h3>
+        <p>When a metal plate sings at a natural pitch, parts of the metal whip rapidly up and down while crisp seams stay completely still. Any grain of sand sitting on a moving patch gets bounced around randomly until it stumbles onto a quiet seam and stops.</p>
+      </article>
+      <article class="story-card">
+        <h3>2. Ernst Chladni's 1787 Finger Trick</h3>
+        <p>In 1787, physicist Ernst Chladni bowed brass plates with a violin bow and pressed a fingertip against the rim. Wherever your finger touches the metal, it forces a quiet line right through that spot — twisting one sound pitch into totally new shapes. Try dropping a crimson pin!</p>
+      </article>
+      <article class="story-card">
+        <h3>3. Hidden Pythagorean Twins</h3>
+        <p>On a square plate, different vibration shapes sometimes share the exact same pitch — like <code>5² + 0² = 3² + 4² = 25</code> at 800 Hz, or <code>5² + 5² = 7² + 1² = 50</code> at 1600 Hz. Moving the vibrator or dropping a finger pin blends those twin shapes together in real time.</p>
+      </article>
+    </section>
+
+    <details class="math-drawer">
+      <summary>Physics &amp; Math Under the Hood</summary>
+      <div class="math-body">
+        <div>
+          <strong>1. Modal Green's Function:</strong> Each plate is expanded in its orthonormal free-edge standing eigenmodes <code>ψ_k(x, y)</code> with natural frequencies <code>f_k</code>:
+          square plates use <code>cos(mπx)cos(nπy)</code> with <code>f_{m,n} = f_0(m² + n²)</code>; circular plates use Bessel modes <code>J_m(λ_{m,n} r) cos/sin(mθ)</code> where <code>λ_{m,n}</code> are exact roots of <code>J_m'(λ) = 0</code> computed via Miller's downward recurrence and bisection, with bending law <code>f_{m,n} ∝ λ_{m,n}²</code>.
+        </div>
+        <div>
+          <strong>2. Exact Finger-Pin Constraint (Schur Complement):</strong> Driving the plate at <code>p_0</code> yields the damped Lorentzian response <code>G(p, p_0; f) = Σ_k ψ_k(p) ψ_k(p_0) / ((f_k² − f²) + i γ f f_k)</code>. Pressing <code>K</code> finger pins at <code>p_1, …, p_K</code> enforces <code>u(p_j) = 0</code> by solving the exact <code>K × K</code> complex reaction-force system <code>Σ_j (G(p_i, p_j) + εδ_{ij}) α_j = G(p_i, p_0)</code>, giving <code>u(p) = G(p, p_0) − Σ_j α_j G(p, p_j)</code>.
+        </div>
+        <div>
+          <strong>3. Sand Transport &amp; Acoustic Coupling:</strong> 12,000 silica grains experience random vertical-bounce kicks proportional to local amplitude <code>|u(x,y)|</code> plus acoustic-potential drift along <code>−∇(|u|²)</code>. Optional Web Audio tracks the plate's true Parseval resonance energy <code>R(f) = √(Σ |c_k|²)</code> plus subtle filtered-noise sizzle proportional to live grain agitation.
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. BESSEL FUNCTIONS (Miller's downward recurrence — 15-digit accuracy)
+    // =========================================================================
+    function besselJAll(maxM, x) {
+      const out = new Float64Array(maxM + 2);
+      if (x === 0) {
+        out[0] = 1.0;
+        return out;
+      }
+      const start = Math.max(maxM + 2, Math.ceil(x)) + 28;
+      let yNext = 0.0;
+      let yCurr = 1e-30;
+      const store = new Float64Array(start + 1);
+      store[start] = yCurr;
+
+      for (let k = start; k >= 1; k--) {
+        let yPrev = (2.0 * k / x) * yCurr - yNext;
+        yNext = yCurr;
+        yCurr = yPrev;
+        store[k - 1] = yCurr;
+        if (Math.abs(yCurr) > 1e30) {
+          const inv = 1e-30;
+          yCurr *= inv;
+          yNext *= inv;
+          for (let j = k - 1; j <= start; j++) store[j] *= inv;
+        }
+      }
+
+      let norm = store[0];
+      for (let k = 2; k <= start; k += 2) norm += 2.0 * store[k];
+      const invNorm = 1.0 / norm;
+      for (let m = 0; m <= maxM + 1; m++) out[m] = store[m] * invNorm;
+      return out;
+    }
+
+    function besselJDeriv(m, x) {
+      const vals = besselJAll(m + 1, x);
+      return m === 0 ? -vals[1] : 0.5 * (vals[m - 1] - vals[m + 1]);
+    }
+
+    function findBesselDerivRoots(m, maxLambda) {
+      const roots = [];
+      const step = 0.08;
+      let prevX = m === 0 ? 0.5 : 0.4;
+      let prevF = besselJDeriv(m, prevX);
+      for (let x = prevX + step; x <= maxLambda; x += step) {
+        const f = besselJDeriv(m, x);
+        if (prevF * f <= 0) {
+          let lo = prevX, hi = x, flo = prevF;
+          for (let it = 0; it < 42; it++) {
+            const mid = 0.5 * (lo + hi);
+            const fm = besselJDeriv(m, mid);
+            if (flo * fm <= 0) { hi = mid; }
+            else { lo = mid; flo = fm; }
+          }
+          roots.push(0.5 * (lo + hi));
+        }
+        prevX = x;
+        prevF = f;
+      }
+      return roots;
+    }
+
+    // =========================================================================
+    // 2. PLATE MODES (Square Free-Edge & Circular Free-Edge)
+    // =========================================================================
+    const GRID = 144;
+    const F_MIN = 110;
+    const F_MAX = 2080;
+    const SQ_F0 = 32.0;    // f_{m,n} = 32 * (m^2 + n^2) -> (5,0)/(3,4) = 800 Hz, (5,5)/(7,1) = 1600 Hz
+    const CIRC_F0 = 13.5;  // f_{m,n} = 13.5 * lambda^2
+
+    function buildSquarePlate() {
+      const modes = [];
+      const sqrt2 = Math.SQRT2;
+      for (let m = 0; m <= 8; m++) {
+        for (let n = 0; n <= 8; n++) {
+          const k2 = m * m + n * n;
+          if (k2 < 3) continue;
+          const freq = SQ_F0 * k2;
+          if (freq > F_MAX + 90) continue;
+          const norm = (m === 0 ? 1 : sqrt2) * (n === 0 ? 1 : sqrt2);
+          const grid = new Float32Array(GRID * GRID);
+          const cosX = new Float64Array(GRID);
+          const cosY = new Float64Array(GRID);
+          for (let i = 0; i < GRID; i++) {
+            const u = i / (GRID - 1);
+            cosX[i] = Math.cos(m * Math.PI * u);
+            cosY[i] = Math.cos(n * Math.PI * u);
+          }
+          for (let iy = 0; iy < GRID; iy++) {
+            const cy = norm * cosY[iy];
+            const row = iy * GRID;
+            for (let ix = 0; ix < GRID; ix++) {
+              grid[row + ix] = cy * cosX[ix];
+            }
+          }
+          modes.push({
+            m, n, freq, norm, grid,
+            label: `(${m},${n})`,
+            evalAt(x, y) {
+              return norm * Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
+            }
+          });
+        }
+      }
+      modes.sort((a, b) => a.freq - b.freq);
+      return modes;
+    }
+
+    function buildCirclePlate() {
+      const modes = [];
+      const maxLambda = Math.sqrt((F_MAX + 120) / CIRC_F0);
+      // Precompute (r, theta) on grid
+      const rGrid = new Float32Array(GRID * GRID);
+      const tGrid = new Float32Array(GRID * GRID);
+      for (let iy = 0; iy < GRID; iy++) {
+        const y = (iy / (GRID - 1)) * 2 - 1;
+        for (let ix = 0; ix < GRID; ix++) {
+          const x = (ix / (GRID - 1)) * 2 - 1;
+          const idx = iy * GRID + ix;
+          rGrid[idx] = Math.hypot(x, y);
+          tGrid[idx] = Math.atan2(y, x);
+        }
+      }
+
+      for (let m = 0; m <= 8; m++) {
+        const roots = findBesselDerivRoots(m, maxLambda);
+        for (let rIdx = 0; rIdx < roots.length; rIdx++) {
+          const lam = roots[rIdx];
+          const freq = CIRC_F0 * lam * lam;
+          if (freq < F_MIN - 25 || freq > F_MAX + 90) continue;
+          const nRadial = m === 0 ? rIdx + 1 : rIdx + 1;
+          const jEdge = besselJAll(m, lam)[m];
+          const lommel = 0.5 * (1.0 - (m * m) / (lam * lam)) * jEdge * jEdge;
+          const angInt = m === 0 ? 2 * Math.PI : Math.PI;
+          const norm = 1.0 / Math.sqrt(Math.max(1e-12, lommel * angInt));
+
+          // Precompute radial lookup table for fast grid fill & exact evalAt
+          const RAD_N = 512;
+          const jLut = new Float64Array(RAD_N + 1);
+          for (let i = 0; i <= RAD_N; i++) {
+            const rr = i / RAD_N;
+            jLut[i] = besselJAll(m, lam * rr)[m];
+          }
+          const sampleJ = (r) => {
+            if (r >= 1) return jLut[RAD_N];
+            const s = r * RAD_N;
+            const i = s | 0;
+            const f = s - i;
+            return jLut[i] * (1 - f) + jLut[i + 1] * f;
+          };
+
+          const kinds = m === 0 ? ['c'] : ['c', 's'];
+          for (const kind of kinds) {
+            const grid = new Float32Array(GRID * GRID);
+            for (let idx = 0; idx < GRID * GRID; idx++) {
+              const r = rGrid[idx];
+              if (r > 1.02) continue;
+              const jv = sampleJ(Math.min(1, r));
+              const ang = kind === 'c' ? Math.cos(m * tGrid[idx]) : Math.sin(m * tGrid[idx]);
+              grid[idx] = norm * jv * ang;
+            }
+            modes.push({
+              m, n: nRadial, kind, lam, freq, norm, grid,
+              label: `(${m}d,${nRadial}r)`,
+              evalAt(x, y) {
+                const dx = x * 2 - 1;
+                const dy = y * 2 - 1;
+                const r = Math.min(1, Math.hypot(dx, dy));
+                const th = Math.atan2(dy, dx);
+                const jv = sampleJ(r);
+                return norm * jv * (kind === 'c' ? Math.cos(m * th) : Math.sin(m * th));
+              }
+            });
+          }
+        }
+      }
+      modes.sort((a, b) => a.freq - b.freq);
+      return modes;
+    }
+
+    const plateCache = {
+      square: null,
+      circle: null
+    };
+
+    function getModes(shape) {
+      if (!plateCache[shape]) {
+        plateCache[shape] = shape === 'square' ? buildSquarePlate() : buildCirclePlate();
+      }
+      return plateCache[shape];
+    }
+
+    // =========================================================================
+    // 3. COMPLEX LINEAR SOLVER FOR EXACT FINGER-PIN CONSTRAINTS
+    // =========================================================================
+    function solveComplexLinear(n, Ar, Ai, br, bi) {
+      // Gaussian elimination with partial pivoting (in-place on copies)
+      const xr = new Float64Array(n);
+      const xi = new Float64Array(n);
+      for (let k = 0; k < n; k++) {
+        // Pivot
+        let piv = k;
+        let maxMag = 0;
+        for (let i = k; i < n; i++) {
+          const mag = Ar[i * n + k] * Ar[i * n + k] + Ai[i * n + k] * Ai[i * n + k];
+          if (mag > maxMag) { maxMag = mag; piv = i; }
+        }
+        if (maxMag < 1e-30) continue;
+        if (piv !== k) {
+          for (let j = k; j < n; j++) {
+            let t = Ar[k * n + j]; Ar[k * n + j] = Ar[piv * n + j]; Ar[piv * n + j] = t;
+            t = Ai[k * n + j]; Ai[k * n + j] = Ai[piv * n + j]; Ai[piv * n + j] = t;
+          }
+          let t = br[k]; br[k] = br[piv]; br[piv] = t;
+          t = bi[k]; bi[k] = bi[piv]; bi[piv] = t;
+        }
+        const pr = Ar[k * n + k], pi = Ai[k * n + k];
+        const denom = pr * pr + pi * pi;
+        for (let i = k + 1; i < n; i++) {
+          const ar = Ar[i * n + k], ai = Ai[i * n + k];
+          const fr = (ar * pr + ai * pi) / denom;
+          const fi = (ai * pr - ar * pi) / denom;
+          for (let j = k + 1; j < n; j++) {
+            const kr = Ar[k * n + j], ki = Ai[k * n + j];
+            Ar[i * n + j] -= (fr * kr - fi * ki);
+            Ai[i * n + j] -= (fr * ki + fi * kr);
+          }
+          br[i] -= (fr * br[k] - fi * bi[k]);
+          bi[i] -= (fr * bi[k] + fi * br[k]);
+        }
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        let sr = br[i], si = bi[i];
+        for (let j = i + 1; j < n; j++) {
+          const ar = Ar[i * n + j], ai = Ai[i * n + j];
+          sr -= (ar * xr[j] - ai * xi[j]);
+          si -= (ar * xi[j] + ai * xr[j]);
+        }
+        const pr = Ar[i * n + i], pi = Ai[i * n + i];
+        const denom = pr * pr + pi * pi;
+        if (denom > 1e-30) {
+          xr[i] = (sr * pr + si * pi) / denom;
+          xi[i] = (si * pr - sr * pi) / denom;
+        }
+      }
+      return { xr, xi };
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & PRESETS
+    // =========================================================================
+    const PRESETS = [
+      {
+        name: 'Cathedral Lattice',
+        meta: 'Square · 1280 Hz · (6,2) + (2,6)',
+        shape: 'square',
+        freq: 1280,
+        driver: { x: 0.5, y: 0.5 },
+        pins: []
+      },
+      {
+        name: 'Pythagorean Star',
+        meta: 'Square · 800 Hz · 5²+0² = 3²+4²',
+        shape: 'square',
+        freq: 800,
+        driver: { x: 0.04, y: 0.04 },
+        pins: [{ x: 0.5, y: 0.5 }]
+      },
+      {
+        name: 'Pinned Web Twist',
+        meta: 'Square · 800 Hz · Finger Pin',
+        shape: 'square',
+        freq: 800,
+        driver: { x: 0.36, y: 0.24 },
+        pins: [{ x: 0.72, y: 0.72 }]
+      },
+      {
+        name: 'Cathedral of 50',
+        meta: 'Square · 1600 Hz · (5,5)+(7,1)',
+        shape: 'square',
+        freq: 1600,
+        driver: { x: 0.04, y: 0.04 },
+        pins: [{ x: 0.5, y: 0.5 }]
+      },
+      {
+        name: 'Chladni Cross',
+        meta: 'Circle · 607 Hz · 2d + 1r',
+        shape: 'circle',
+        freq: 607,
+        driver: { x: 0.74, y: 0.5 },
+        pins: [{ x: 0.5, y: 0.5 }]
+      },
+      {
+        name: 'Bronze Lotus',
+        meta: 'Circle · 1163 Hz · 8-Petal Ring',
+        shape: 'circle',
+        freq: 1163,
+        driver: { x: 0.85, y: 0.5 },
+        pins: [{ x: 0.5, y: 0.5 }]
+      },
+      {
+        name: 'Sunburst Disk',
+        meta: 'Circle · 1494 Hz · 10-Point Star',
+        shape: 'circle',
+        freq: 1494,
+        driver: { x: 0.87, y: 0.5 },
+        pins: [{ x: 0.5, y: 0.5 }]
+      },
+      {
+        name: 'Asymmetric Vortex',
+        meta: 'Circle · 867 Hz · Off-Center Pin',
+        shape: 'circle',
+        freq: 867,
+        driver: { x: 0.82, y: 0.32 },
+        pins: [{ x: 0.5, y: 0.5 }, { x: 0.28, y: 0.76 }]
+      }
+    ];
+
+    const state = {
+      shape: 'square',
+      freq: 800,
+      damping: 0.018, // mapped from Q slider
+      driver: { x: 0.5, y: 0.5 },
+      pins: [],
+      tool: 'brush', // 'brush' | 'pin' | 'driver'
+      waveOverlay: false,
+      paused: false,
+      idlePaused: false,
+      autoSweep: false,
+      sweepDir: 1,
+      soundOn: false,
+      volume: 0.22,
+      selectedPreset: 0,
+      resonanceNorm: 1.0, // 0..1 relative to spectrum max
+      dominantLabel: '',
+      meanAgitation: 0.0,
+      lastInteraction: performance.now()
+    };
+
+    // Field arrays
+    const ampGrid = new Float32Array(GRID * GRID);
+    const phaseSignGrid = new Float32Array(GRID * GRID);
+    const gxGrid = new Float32Array(GRID * GRID);
+    const gyGrid = new Float32Array(GRID * GRID);
+
+    // Spectrum curve
+    const SPEC_BINS = 240;
+    const specVals = new Float32Array(SPEC_BINS);
+    let specPeaks = []; // array of frequencies
+
+    function evalModalResponse(modes, freq, damping, driver, pins, outCr, outCi) {
+      const M = modes.length;
+      const K = pins.length;
+      const psi0 = new Float64Array(M);
+      const wr = new Float64Array(M);
+      const wi = new Float64Array(M);
+      const f2 = freq * freq;
+
+      for (let k = 0; k < M; k++) {
+        const mk = modes[k];
+        psi0[k] = mk.evalAt(driver.x, driver.y);
+        const dr = mk.freq * mk.freq - f2;
+        const di = damping * freq * mk.freq;
+        const inv = 1.0 / (dr * dr + di * di);
+        wr[k] = dr * inv;
+        wi[k] = -di * inv;
+      }
+
+      if (K === 0) {
+        let energy = 0;
+        for (let k = 0; k < M; k++) {
+          const p = psi0[k];
+          const cr = wr[k] * p;
+          const ci = wi[k] * p;
+          if (outCr) { outCr[k] = cr; outCi[k] = ci; }
+          energy += cr * cr + ci * ci;
+        }
+        return Math.sqrt(energy);
+      }
+
+      // Evaluate modes at pins
+      const psiP = new Float64Array(K * M);
+      for (let j = 0; j < K; j++) {
+        const pj = pins[j];
+        const off = j * M;
+        for (let k = 0; k < M; k++) {
+          psiP[off + k] = modes[k].evalAt(pj.x, pj.y);
+        }
+      }
+
+      const Ar = new Float64Array(K * K);
+      const Ai = new Float64Array(K * K);
+      const br = new Float64Array(K);
+      const bi = new Float64Array(K);
+
+      for (let i = 0; i < K; i++) {
+        const offI = i * M;
+        let bReal = 0, bImag = 0;
+        for (let k = 0; k < M; k++) {
+          const v = psiP[offI + k] * psi0[k];
+          bReal += wr[k] * v;
+          bImag += wi[k] * v;
+        }
+        br[i] = bReal;
+        bi[i] = bImag;
+
+        for (let j = i; j < K; j++) {
+          const offJ = j * M;
+          let sReal = 0, sImag = 0;
+          for (let k = 0; k < M; k++) {
+            const v = psiP[offI + k] * psiP[offJ + k];
+            sReal += wr[k] * v;
+            sImag += wi[k] * v;
+          }
+          Ar[i * K + j] = Ar[j * K + i] = sReal;
+          Ai[i * K + j] = Ai[j * K + i] = sImag;
+        }
+      }
+
+      // Small finger-compliance regularization
+      let diagScale = 0;
+      for (let i = 0; i < K; i++) {
+        diagScale += Math.hypot(Ar[i * K + i], Ai[i * K + i]);
+      }
+      const reg = Math.max(1e-18, (diagScale / K) * 2.5e-4);
+      for (let i = 0; i < K; i++) Ar[i * K + i] += reg;
+
+      const { xr: ar, xi: ai } = solveComplexLinear(K, Ar, Ai, br, bi);
+
+      let energy = 0;
+      for (let k = 0; k < M; k++) {
+        let fr = psi0[k], fi = 0;
+        for (let j = 0; j < K; j++) {
+          const pk = psiP[j * M + k];
+          fr -= ar[j] * pk;
+          fi -= ai[j] * pk;
+        }
+        const cr = wr[k] * fr - wi[k] * fi;
+        const ci = wr[k] * fi + wi[k] * fr;
+        if (outCr) { outCr[k] = cr; outCi[k] = ci; }
+        energy += cr * cr + ci * ci;
+      }
+      return Math.sqrt(energy);
+    }
+
+    function recomputeSpectrum() {
+      const modes = getModes(state.shape);
+      // Pre-evaluate mode values at driver & pins for fast spectrum sweep
+      let maxR = 1e-18;
+      for (let i = 0; i < SPEC_BINS; i++) {
+        const f = F_MIN + (i / (SPEC_BINS - 1)) * (F_MAX - F_MIN);
+        const r = evalModalResponse(modes, f, state.damping, state.driver, state.pins, null, null);
+        // Scale by f^2 so high-frequency modes remain visually comparable to low modes
+        const scaled = r * f * f;
+        specVals[i] = scaled;
+        if (scaled > maxR) maxR = scaled;
+      }
+      for (let i = 0; i < SPEC_BINS; i++) {
+        specVals[i] /= maxR;
+      }
+
+      // Detect resonant peaks for Prev / Snap / Next Peak buttons
+      specPeaks = [];
+      for (let i = 1; i < SPEC_BINS - 1; i++) {
+        if (specVals[i] > specVals[i - 1] && specVals[i] >= specVals[i + 1] && specVals[i] > 0.08) {
+          // Parabolic refinement
+          const y0 = specVals[i - 1], y1 = specVals[i], y2 = specVals[i + 1];
+          const denom = (y0 - 2 * y1 + y2);
+          const delta = Math.abs(denom) > 1e-9 ? 0.5 * (y0 - y2) / denom : 0;
+          const idxRefined = i + Math.max(-0.5, Math.min(0.5, delta));
+          const fPeak = F_MIN + (idxRefined / (SPEC_BINS - 1)) * (F_MAX - F_MIN);
+          // Also snap to exact eigenmode frequency if within 4 Hz
+          let bestF = fPeak, bestDist = 4.5;
+          for (const mk of modes) {
+            const d = Math.abs(mk.freq - fPeak);
+            if (d < bestDist) { bestDist = d; bestF = mk.freq; }
+          }
+          if (specPeaks.length === 0 || Math.abs(bestF - specPeaks[specPeaks.length - 1]) > 8) {
+            specPeaks.push(bestF);
+          }
+        }
+      }
+      drawSpectrum();
+    }
+
+    function recomputeField() {
+      const modes = getModes(state.shape);
+      const M = modes.length;
+      const cr = new Float64Array(M);
+      const ci = new Float64Array(M);
+      const rawR = evalModalResponse(modes, state.freq, state.damping, state.driver, state.pins, cr, ci);
+
+      // Compute normalized resonance against current spectrum peak
+      const binPos = ((state.freq - F_MIN) / (F_MAX - F_MIN)) * (SPEC_BINS - 1);
+      const b0 = Math.max(0, Math.min(SPEC_BINS - 1, Math.round(binPos)));
+      state.resonanceNorm = Math.max(0.08, Math.min(1.0, specVals[b0] || 0.2));
+
+      // Sort active modes by amplitude
+      let maxMag = 0;
+      const mags = new Float64Array(M);
+      for (let k = 0; k < M; k++) {
+        const mg = Math.hypot(cr[k], ci[k]);
+        mags[k] = mg;
+        if (mg > maxMag) maxMag = mg;
+      }
+
+      // Build readable dominant mode badge
+      const ranked = [];
+      for (let k = 0; k < M; k++) {
+        if (mags[k] > maxMag * 0.25) ranked.push({ k, mag: mags[k] });
+      }
+      ranked.sort((a, b) => b.mag - a.mag);
+      const seenLabels = [];
+      for (const item of ranked) {
+        const lbl = modes[item.k].label;
+        if (!seenLabels.includes(lbl)) seenLabels.push(lbl);
+        if (seenLabels.length >= 3) break;
+      }
+      state.dominantLabel = seenLabels.length > 0
+        ? (seenLabels.length > 1 ? `Modes ${seenLabels.join(' + ')}` : `Mode ${seenLabels[0]}`)
+        : 'Off-Resonance';
+
+      // Combine active modes onto GRID x GRID
+      const ur = new Float32Array(GRID * GRID);
+      const ui = new Float32Array(GRID * GRID);
+      const thresh = maxMag * 0.012;
+      for (let k = 0; k < M; k++) {
+        if (mags[k] < thresh) continue;
+        const rk = cr[k], ik = ci[k];
+        const g = modes[k].grid;
+        for (let idx = 0; idx < GRID * GRID; idx++) {
+          const gv = g[idx];
+          ur[idx] += rk * gv;
+          ui[idx] += ik * gv;
+        }
+      }
+
+      // Compute magnitude, RMS normalization, and signed real phase for X-Ray overlay
+      // Pick dominant phase angle so real projection shows crisp nodal sign flips
+      let domAngle = 0;
+      if (ranked.length > 0) {
+        domAngle = Math.atan2(ci[ranked[0].k], cr[ranked[0].k]);
+      }
+      const ca = Math.cos(-domAngle), sa = Math.sin(-domAngle);
+
+      let sumSq = 0, count = 0;
+      for (let iy = 0; iy < GRID; iy++) {
+        const y = (iy / (GRID - 1)) * 2 - 1;
+        for (let ix = 0; ix < GRID; ix++) {
+          const x = (ix / (GRID - 1)) * 2 - 1;
+          const idx = iy * GRID + ix;
+          if (state.shape === 'circle' && x * x + y * y > 1.0) {
+            ampGrid[idx] = 0;
+            phaseSignGrid[idx] = 0;
+            continue;
+          }
+          const a = Math.hypot(ur[idx], ui[idx]);
+          ampGrid[idx] = a;
+          phaseSignGrid[idx] = ur[idx] * ca - ui[idx] * sa;
+          sumSq += a * a;
+          count++;
+        }
+      }
+      const rms = Math.sqrt(sumSq / Math.max(1, count));
+      const invNorm = rms > 1e-18 ? 1.0 / (rms * 1.65) : 0;
+
+      for (let idx = 0; idx < GRID * GRID; idx++) {
+        ampGrid[idx] = Math.min(1.8, ampGrid[idx] * invNorm);
+        phaseSignGrid[idx] = Math.max(-1.4, Math.min(1.4, phaseSignGrid[idx] * invNorm));
+      }
+
+      // Central-difference gradient of amplitude for radiation-pressure drift
+      for (let iy = 0; iy < GRID; iy++) {
+        const ym = iy > 0 ? iy - 1 : 0;
+        const yp = iy < GRID - 1 ? iy + 1 : GRID - 1;
+        for (let ix = 0; ix < GRID; ix++) {
+          const xm = ix > 0 ? ix - 1 : 0;
+          const xp = ix < GRID - 1 ? ix + 1 : GRID - 1;
+          const idx = iy * GRID + ix;
+          gxGrid[idx] = 0.5 * (ampGrid[iy * GRID + xp] - ampGrid[iy * GRID + xm]) * GRID;
+          gyGrid[idx] = 0.5 * (ampGrid[yp * GRID + ix] - ampGrid[ym * GRID + ix]) * GRID;
+        }
+      }
+
+      rebuildPlateBackground();
+      updateHUD();
+      updateAudioParams();
+      drawSpectrum();
+    }
+
+    // =========================================================================
+    // 5. SAND PARTICLE ENGINE (12,000 Quartz Grains + Fast Pixel Buffer)
+    // =========================================================================
+    const NUM_GRAINS = 12000;
+    const gx = new Float32Array(NUM_GRAINS);
+    const gy = new Float32Array(NUM_GRAINS);
+    const gvx = new Float32Array(NUM_GRAINS);
+    const gvy = new Float32Array(NUM_GRAINS);
+    const gTint = new Float32Array(NUM_GRAINS);
+
+    let rngState = 0x9e3779b9;
+    function fastRand() {
+      let x = rngState;
+      x ^= x << 13;
+      x ^= x >>> 17;
+      x ^= x << 5;
+      rngState = x;
+      return (x >>> 0) * 2.3283064365386963e-10;
+    }
+
+    function scatterSand() {
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        if (state.shape === 'circle') {
+          const a = fastRand() * Math.PI * 2;
+          const r = Math.sqrt(fastRand()) * 0.475;
+          gx[i] = 0.5 + Math.cos(a) * r;
+          gy[i] = 0.5 + Math.sin(a) * r;
+        } else {
+          gx[i] = 0.02 + fastRand() * 0.96;
+          gy[i] = 0.02 + fastRand() * 0.96;
+        }
+        gvx[i] = (fastRand() - 0.5) * 0.004;
+        gvy[i] = (fastRand() - 0.5) * 0.004;
+        gTint[i] = 0.78 + fastRand() * 0.35;
+      }
+    }
+
+    function stepSand() {
+      // Coupling strength scales softly with resonance so peaks snap crisply while troughs shimmer gently
+      const drive = 0.38 + 0.72 * Math.pow(state.resonanceNorm, 0.55);
+      const kickScale = 0.0145 * drive;
+      const gradScale = 0.000175 * drive;
+      const isCircle = state.shape === 'circle';
+      const maxIdx = GRID - 1.001;
+      let speedSum = 0;
+
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        let x = gx[i];
+        let y = gy[i];
+        let vx = gvx[i] * 0.68;
+        let vy = gvy[i] * 0.68;
+
+        // Bilinear sample amplitude & gradient
+        const sx = x * (GRID - 1);
+        const sy = y * (GRID - 1);
+        const ix = sx < 0 ? 0 : (sx > maxIdx ? GRID - 2 : sx | 0);
+        const iy = sy < 0 ? 0 : (sy > maxIdx ? GRID - 2 : sy | 0);
+        const fx = sx - ix;
+        const fy = sy - iy;
+        const i00 = iy * GRID + ix;
+        const i10 = i00 + 1;
+        const i01 = i00 + GRID;
+        const i11 = i01 + 1;
+
+        const w00 = (1 - fx) * (1 - fy);
+        const w10 = fx * (1 - fy);
+        const w01 = (1 - fx) * fy;
+        const w11 = fx * fy;
+
+        const a = ampGrid[i00] * w00 + ampGrid[i10] * w10 + ampGrid[i01] * w01 + ampGrid[i11] * w11;
+
+        if (a > 0.022) {
+          const ax = gxGrid[i00] * w00 + gxGrid[i10] * w10 + gxGrid[i01] * w01 + gxGrid[i11] * w11;
+          const ay = gyGrid[i00] * w00 + gyGrid[i10] * w10 + gyGrid[i01] * w01 + gyGrid[i11] * w11;
+
+          // Stochastic vertical-bounce kick + acoustic valley drift
+          const ampPow = Math.pow(a, 1.32);
+          const kick = kickScale * ampPow;
+          vx += (fastRand() - 0.5) * 2 * kick - gradScale * a * ax;
+          vy += (fastRand() - 0.5) * 2 * kick - gradScale * a * ay;
+        } else {
+          // Settle crisply inside nodal valley
+          vx *= 0.45;
+          vy *= 0.45;
+        }
+
+        // Clamp velocity for stability
+        const sp2 = vx * vx + vy * vy;
+        if (sp2 > 0.00055) {
+          const s = Math.sqrt(0.00055 / sp2);
+          vx *= s;
+          vy *= s;
+        }
+
+        x += vx;
+        y += vy;
+
+        if (isCircle) {
+          const dx = x - 0.5;
+          const dy = y - 0.5;
+          const r2 = dx * dx + dy * dy;
+          if (r2 > 0.482 * 0.482) {
+            const r = Math.sqrt(r2);
+            const nx = dx / r;
+            const ny = dy / r;
+            const pull = 0.480 - fastRand() * 0.004;
+            x = 0.5 + nx * pull;
+            y = 0.5 + ny * pull;
+            vx *= -0.35;
+            vy *= -0.35;
+          }
+        } else {
+          if (x < 0.012) { x = 0.012 + fastRand() * 0.004; vx = Math.abs(vx) * 0.35; }
+          else if (x > 0.988) { x = 0.988 - fastRand() * 0.004; vx = -Math.abs(vx) * 0.35; }
+          if (y < 0.012) { y = 0.012 + fastRand() * 0.004; vy = Math.abs(vy) * 0.35; }
+          else if (y > 0.988) { y = 0.988 - fastRand() * 0.004; vy = -Math.abs(vy) * 0.35; }
+        }
+
+        gx[i] = x;
+        gy[i] = y;
+        gvx[i] = vx;
+        gvy[i] = vy;
+        speedSum += Math.abs(vx) + Math.abs(vy);
+      }
+
+      state.meanAgitation = speedSum / NUM_GRAINS;
+    }
+
+    function brushSandAt(px, py, dvx, dvy) {
+      const radius = 0.085;
+      const r2Max = radius * radius;
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        const dx = gx[i] - px;
+        const dy = gy[i] - py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < r2Max) {
+          const falloff = 1 - Math.sqrt(d2) / radius;
+          gvx[i] += dvx * 0.55 * falloff + (fastRand() - 0.5) * 0.012 * falloff;
+          gvy[i] += dvy * 0.55 * falloff + (fastRand() - 0.5) * 0.012 * falloff;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. HIGH-CRAFT METALLIC PLATE & SAND RENDERER
+    // =========================================================================
+    const plateCanvas = document.getElementById('plateCanvas');
+    const pCtx = plateCanvas.getContext('2d', { alpha: false });
+    const CW = plateCanvas.width;
+    const CH = plateCanvas.height;
+    const PAD = 22;
+    const PLATE_SIZE = CW - PAD * 2;
+
+    const bgImg = pCtx.createImageData(CW, CH);
+    const frameImg = pCtx.createImageData(CW, CH);
+    const bgData = bgImg.data;
+    const frameData = frameImg.data;
+
+    function rebuildPlateBackground() {
+      const isCircle = state.shape === 'circle';
+      const showWave = state.waveOverlay;
+      const half = CW * 0.5;
+      const plateRad = PLATE_SIZE * 0.5;
+
+      for (let py = 0; py < CH; py++) {
+        const ny = (py - PAD) / PLATE_SIZE;
+        const dy = py - half;
+        for (let px = 0; px < CW; px++) {
+          const nx = (px - PAD) / PLATE_SIZE;
+          const dx = px - half;
+          const idx = (py * CW + px) * 4;
+
+          let inside = false;
+          let edgeDist = 1;
+          if (isCircle) {
+            const dist = Math.hypot(dx, dy);
+            inside = dist <= plateRad;
+            edgeDist = (plateRad - dist) / plateRad;
+          } else {
+            inside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+            edgeDist = Math.min(nx, 1 - nx, ny, 1 - ny) * 2;
+          }
+
+          if (!inside) {
+            // Subtle dark studio vignette outside plate + faint drop shadow
+            const shadowDist = isCircle
+              ? Math.max(0, Math.hypot(dx, dy) - plateRad)
+              : Math.max(0, Math.max(Math.abs(dx), Math.abs(dy)) - plateRad);
+            const glow = Math.exp(-shadowDist * 0.14) * 14;
+            bgData[idx] = 8 + glow * 0.7;
+            bgData[idx + 1] = 9 + glow * 0.65;
+            bgData[idx + 2] = 13 + glow * 0.8;
+            bgData[idx + 3] = 255;
+            continue;
+          }
+
+          // Brushed dark bronze/gunmetal sheen
+          const light = Math.max(0, 1 - Math.hypot(nx - 0.34, ny - 0.28) * 1.12);
+          const brush = Math.sin((px * 0.45 + py * 0.12) * 1.7) * 1.5;
+          let r = 18 + light * 16 + brush;
+          let g = 20 + light * 15 + brush;
+          let b = 26 + light * 13 + brush;
+
+          // Machined brass rim bevel
+          if (edgeDist < 0.022) {
+            const rim = (1 - edgeDist / 0.022);
+            r += rim * 48;
+            g += rim * 36;
+            b += rim * 16;
+          }
+
+          // Subtle center hairline cross
+          if (Math.abs(nx - 0.5) < 0.002 || Math.abs(ny - 0.5) < 0.002) {
+            r += 5; g += 4; b += 3;
+          }
+
+          // Optional Wave X-Ray standing field overlay
+          if (showWave) {
+            const gxF = Math.max(0, Math.min(GRID - 1.001, nx * (GRID - 1)));
+            const gyF = Math.max(0, Math.min(GRID - 1.001, ny * (GRID - 1)));
+            const ix = gxF | 0, iy = gyF | 0;
+            const fx = gxF - ix, fy = gyF - iy;
+            const i00 = iy * GRID + ix;
+            const i10 = i00 + 1, i01 = i00 + GRID, i11 = i01 + 1;
+            const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+            const amp = ampGrid[i00] * w00 + ampGrid[i10] * w10 + ampGrid[i01] * w01 + ampGrid[i11] * w11;
+            const sgn = phaseSignGrid[i00] * w00 + phaseSignGrid[i10] * w10 + phaseSignGrid[i01] * w01 + phaseSignGrid[i11] * w11;
+            const inten = Math.min(1, amp * 0.72);
+            if (sgn >= 0) {
+              // Warm amber-gold positive crest
+              r += inten * 78;
+              g += inten * 46;
+              b += inten * 12;
+            } else {
+              // Deep sapphire-cyan negative trough
+              r += inten * 14;
+              g += inten * 52;
+              b += inten * 86;
+            }
+            // Highlight exact nodal seams softly
+            if (amp < 0.06) {
+              const seam = (1 - amp / 0.06) * 26;
+              r += seam; g += seam * 0.92; b += seam * 0.7;
+            }
+          }
+
+          bgData[idx] = r < 0 ? 0 : r > 255 ? 255 : r;
+          bgData[idx + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+          bgData[idx + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+          bgData[idx + 3] = 255;
+        }
+      }
+    }
+
+    let hoverPos = null;
+    let pulsePhase = 0;
+
+    function renderPlate() {
+      // Fast memcpy of static plate surface
+      frameData.set(bgData);
+
+      // Additive quartz-sand accumulation
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        const px = (PAD + gx[i] * PLATE_SIZE) | 0;
+        const py = (PAD + gy[i] * PLATE_SIZE) | 0;
+        if (px < 1 || px >= CW - 1 || py < 1 || py >= CH - 1) continue;
+
+        const t = gTint[i];
+        const cR = (76 * t) | 0;
+        const cG = (66 * t) | 0;
+        const cB = (40 * t) | 0;
+
+        const idx = (py * CW + px) * 4;
+        let v = frameData[idx] + cR; frameData[idx] = v > 255 ? 255 : v;
+        v = frameData[idx + 1] + cG; frameData[idx + 1] = v > 255 ? 255 : v;
+        v = frameData[idx + 2] + cB; frameData[idx + 2] = v > 255 ? 255 : v;
+
+        // Soft 4-neighbor micro-bloom for luminous ridges
+        const sR = cR >> 2, sG = cG >> 2, sB = cB >> 2;
+        const n1 = idx - 4, n2 = idx + 4, n3 = idx - CW * 4, n4 = idx + CW * 4;
+        frameData[n1] = Math.min(255, frameData[n1] + sR);
+        frameData[n1 + 1] = Math.min(255, frameData[n1 + 1] + sG);
+        frameData[n1 + 2] = Math.min(255, frameData[n1 + 2] + sB);
+
+        frameData[n2] = Math.min(255, frameData[n2] + sR);
+        frameData[n2 + 1] = Math.min(255, frameData[n2 + 1] + sG);
+        frameData[n2 + 2] = Math.min(255, frameData[n2 + 2] + sB);
+
+        frameData[n3] = Math.min(255, frameData[n3] + sR);
+        frameData[n3 + 1] = Math.min(255, frameData[n3 + 1] + sG);
+        frameData[n3 + 2] = Math.min(255, frameData[n3 + 2] + sB);
+
+        frameData[n4] = Math.min(255, frameData[n4] + sR);
+        frameData[n4 + 1] = Math.min(255, frameData[n4 + 1] + sG);
+        frameData[n4 + 2] = Math.min(255, frameData[n4 + 2] + sB);
+      }
+
+      pCtx.putImageData(frameImg, 0, 0);
+
+      // Draw Vibrator / Driver puck with live resonance ripple
+      const dx = PAD + state.driver.x * PLATE_SIZE;
+      const dy = PAD + state.driver.y * PLATE_SIZE;
+      pulsePhase = (pulsePhase + 0.045 + state.resonanceNorm * 0.06) % (Math.PI * 2);
+      const ringR = 11 + ((pulsePhase / (Math.PI * 2)) * 16);
+      const ringAlpha = (1 - pulsePhase / (Math.PI * 2)) * (0.25 + 0.55 * state.resonanceNorm);
+
+      pCtx.save();
+      pCtx.beginPath();
+      pCtx.arc(dx, dy, ringR, 0, Math.PI * 2);
+      pCtx.strokeStyle = `rgba(245, 158, 11, ${ringAlpha.toFixed(3)})`;
+      pCtx.lineWidth = 1.6;
+      pCtx.stroke();
+
+      pCtx.beginPath();
+      pCtx.arc(dx, dy, 8.5, 0, Math.PI * 2);
+      pCtx.fillStyle = 'rgba(20, 16, 10, 0.85)';
+      pCtx.fill();
+      pCtx.lineWidth = 2.2;
+      pCtx.strokeStyle = '#f59e0b';
+      pCtx.stroke();
+
+      pCtx.beginPath();
+      pCtx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+      pCtx.fillStyle = '#fde68a';
+      pCtx.fill();
+
+      // Draw Finger Damp Pins
+      for (const pin of state.pins) {
+        const px = PAD + pin.x * PLATE_SIZE;
+        const py = PAD + pin.y * PLATE_SIZE;
+        pCtx.beginPath();
+        pCtx.arc(px, py, 9, 0, Math.PI * 2);
+        pCtx.fillStyle = 'rgba(224, 90, 109, 0.22)';
+        pCtx.fill();
+
+        pCtx.beginPath();
+        pCtx.arc(px, py, 6.2, 0, Math.PI * 2);
+        pCtx.fillStyle = '#241218';
+        pCtx.fill();
+        pCtx.lineWidth = 2;
+        pCtx.strokeStyle = '#e05a6d';
+        pCtx.stroke();
+
+        // Crosshair showing forced zero-motion node
+        pCtx.beginPath();
+        pCtx.moveTo(px - 3, py - 3); pCtx.lineTo(px + 3, py + 3);
+        pCtx.moveTo(px + 3, py - 3); pCtx.lineTo(px - 3, py + 3);
+        pCtx.strokeStyle = '#ffb3be';
+        pCtx.lineWidth = 1.2;
+        pCtx.stroke();
+      }
+
+      // Draw brush cursor ring if hovering in brush mode
+      if (hoverPos && state.tool === 'brush' && !dragMode) {
+        const hx = PAD + hoverPos.x * PLATE_SIZE;
+        const hy = PAD + hoverPos.y * PLATE_SIZE;
+        pCtx.beginPath();
+        pCtx.arc(hx, hy, 0.085 * PLATE_SIZE, 0, Math.PI * 2);
+        pCtx.strokeStyle = 'rgba(255, 226, 154, 0.24)';
+        pCtx.lineWidth = 1.2;
+        pCtx.setLineDash([4, 4]);
+        pCtx.stroke();
+      }
+      pCtx.restore();
+    }
+
+    // =========================================================================
+    // 7. LIVE RESONANCE SPECTRUM RIBBON
+    // =========================================================================
+    const specCanvas = document.getElementById('spectrumCanvas');
+    const sCtx = specCanvas.getContext('2d');
+
+    function drawSpectrum() {
+      const W = specCanvas.width;
+      const H = specCanvas.height;
+      sCtx.clearRect(0, 0, W, H);
+
+      // Background grid lines (every 400 Hz)
+      sCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+      sCtx.lineWidth = 1;
+      for (let f = 400; f <= 2000; f += 400) {
+        const x = ((f - F_MIN) / (F_MAX - F_MIN)) * W;
+        sCtx.beginPath();
+        sCtx.moveTo(x, 0);
+        sCtx.lineTo(x, H);
+        sCtx.stroke();
+      }
+
+      // Filled golden resonance curve
+      const grad = sCtx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, 'rgba(234, 185, 91, 0.55)');
+      grad.addColorStop(1, 'rgba(234, 185, 91, 0.03)');
+
+      sCtx.beginPath();
+      sCtx.moveTo(0, H);
+      for (let i = 0; i < SPEC_BINS; i++) {
+        const x = (i / (SPEC_BINS - 1)) * W;
+        // Mild square-root lift so quieter resonant peaks stay visible
+        const y = H - 6 - Math.pow(specVals[i], 0.52) * (H - 16);
+        sCtx.lineTo(x, y);
+      }
+      sCtx.lineTo(W, H);
+      sCtx.closePath();
+      sCtx.fillStyle = grad;
+      sCtx.fill();
+
+      sCtx.beginPath();
+      for (let i = 0; i < SPEC_BINS; i++) {
+        const x = (i / (SPEC_BINS - 1)) * W;
+        const y = H - 6 - Math.pow(specVals[i], 0.52) * (H - 16);
+        if (i === 0) sCtx.moveTo(x, y);
+        else sCtx.lineTo(x, y);
+      }
+      sCtx.strokeStyle = '#eab95b';
+      sCtx.lineWidth = 1.6;
+      sCtx.stroke();
+
+      // Current frequency cursor
+      const cx = ((state.freq - F_MIN) / (F_MAX - F_MIN)) * W;
+      sCtx.beginPath();
+      sCtx.moveTo(cx, 0);
+      sCtx.lineTo(cx, H);
+      sCtx.strokeStyle = '#ffe29a';
+      sCtx.lineWidth = 2;
+      sCtx.stroke();
+
+      // Dot on curve
+      const bin = Math.max(0, Math.min(SPEC_BINS - 1, Math.round(((state.freq - F_MIN) / (F_MAX - F_MIN)) * (SPEC_BINS - 1))));
+      const cy = H - 6 - Math.pow(specVals[bin], 0.52) * (H - 16);
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      sCtx.fillStyle = '#fff5d6';
+      sCtx.fill();
+      sCtx.strokeStyle = '#f59e0b';
+      sCtx.lineWidth = 1.5;
+      sCtx.stroke();
+    }
+
+    // =========================================================================
+    // 8. WEB AUDIO ACOUSTIC PLATE SYNTHESIZER (Opt-in)
+    // =========================================================================
+    let audioCtx = null;
+    let osc1 = null, osc2 = null, osc3 = null;
+    let masterGain = null, toneGain = null, sandGain = null;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextCtor();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0;
+      masterGain.connect(audioCtx.destination);
+
+      toneGain = audioCtx.createGain();
+      toneGain.gain.value = 0.4;
+      toneGain.connect(masterGain);
+
+      // Warm fundamental + subtle metallic overtones (2.0x and 2.756x circular/plate partial)
+      osc1 = audioCtx.createOscillator();
+      osc1.type = 'sine';
+      const g1 = audioCtx.createGain(); g1.gain.value = 0.78;
+      osc1.connect(g1); g1.connect(toneGain);
+
+      osc2 = audioCtx.createOscillator();
+      osc2.type = 'triangle';
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.14;
+      osc2.connect(g2); g2.connect(toneGain);
+
+      osc3 = audioCtx.createOscillator();
+      osc3.type = 'sine';
+      const g3 = audioCtx.createGain(); g3.gain.value = 0.05;
+      osc3.connect(g3); g3.connect(toneGain);
+
+      // Subtle filtered-noise sand sizzle
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 4600;
+      bp.Q.value = 1.6;
+
+      sandGain = audioCtx.createGain();
+      sandGain.gain.value = 0.0;
+
+      noiseSrc.connect(bp);
+      bp.connect(sandGain);
+      sandGain.connect(masterGain);
+
+      osc1.start();
+      osc2.start();
+      osc3.start();
+      noiseSrc.start();
+    }
+
+    function updateAudioParams() {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const active = state.soundOn && !state.paused && !state.idlePaused && !document.hidden;
+      const targetMaster = active ? state.volume : 0.0;
+      masterGain.gain.setTargetAtTime(targetMaster, now, 0.04);
+
+      if (active) {
+        // Gentle equal-loudness rolloff at high pitch so 1800 Hz never feels piercing
+        const pitchTrim = Math.min(1.0, 520 / Math.max(320, state.freq));
+        const resBoost = 0.25 + 0.75 * Math.pow(state.resonanceNorm, 0.6);
+        toneGain.gain.setTargetAtTime(0.42 * pitchTrim * resBoost, now, 0.04);
+
+        osc1.frequency.setTargetAtTime(state.freq, now, 0.025);
+        osc2.frequency.setTargetAtTime(state.freq * 2.0, now, 0.025);
+        osc3.frequency.setTargetAtTime(state.freq * 2.756, now, 0.025);
+      }
+    }
+
+    function updateAudioSandSizzle() {
+      if (!audioCtx || !sandGain || !state.soundOn) return;
+      const now = audioCtx.currentTime;
+      const active = !state.paused && !state.idlePaused && !document.hidden;
+      const sizzle = active ? Math.min(0.14, state.meanAgitation * 22.0) : 0;
+      sandGain.gain.setTargetAtTime(sizzle, now, 0.08);
+    }
+
+    // =========================================================================
+    // 9. MUSICAL NOTE & UI SYNCHRONIZATION
+    // =========================================================================
+    const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    function freqToNote(f) {
+      const midi = 69 + 12 * Math.log2(f / 440);
+      const nearest = Math.round(midi);
+      const cents = Math.round((midi - nearest) * 100);
+      const name = NOTE_NAMES[((nearest % 12) + 12) % 12];
+      const oct = Math.floor(nearest / 12) - 1;
+      const sign = cents >= 0 ? `+${cents}` : `${cents}`;
+      return `${name}${oct} ${sign}¢`;
+    }
+
+    const els = {
+      freqReadout: document.getElementById('freqReadout'),
+      noteReadout: document.getElementById('noteReadout'),
+      modeReadout: document.getElementById('modeReadout'),
+      resReadout: document.getElementById('resReadout'),
+      pinCountLabel: document.getElementById('pinCountLabel'),
+      toolHint: document.getElementById('toolHint'),
+      agitationLabel: document.getElementById('agitationLabel'),
+      freqSlider: document.getElementById('freqSlider'),
+      freqSliderVal: document.getElementById('freqSliderVal'),
+      qSlider: document.getElementById('qSlider'),
+      qVal: document.getElementById('qVal'),
+      volSlider: document.getElementById('volSlider'),
+      volVal: document.getElementById('volVal'),
+      btnSound: document.getElementById('btnSound'),
+      btnSweep: document.getElementById('btnSweep'),
+      btnPause: document.getElementById('btnPause'),
+      shapeSquare: document.getElementById('shapeSquare'),
+      shapeCircle: document.getElementById('shapeCircle'),
+      toolBrush: document.getElementById('toolBrush'),
+      toolPin: document.getElementById('toolPin'),
+      toolDriver: document.getElementById('toolDriver'),
+      btnShake: document.getElementById('btnShake'),
+      btnWaveOverlay: document.getElementById('btnWaveOverlay'),
+      btnClearPins: document.getElementById('btnClearPins'),
+      btnPrevPeak: document.getElementById('btnPrevPeak'),
+      btnSnapPeak: document.getElementById('btnSnapPeak'),
+      btnNextPeak: document.getElementById('btnNextPeak'),
+      presetGrid: document.getElementById('presetGrid'),
+      pauseBanner: document.getElementById('pauseBanner'),
+      pauseText: document.getElementById('pauseText')
+    };
+
+    function updateHUD() {
+      els.freqReadout.textContent = `${state.freq.toFixed(1)} Hz`;
+      els.freqSliderVal.textContent = `${state.freq.toFixed(1)} Hz`;
+      els.freqSlider.value = state.freq;
+      els.noteReadout.textContent = freqToNote(state.freq);
+      els.modeReadout.textContent = state.dominantLabel;
+      els.resReadout.textContent = `Resonance: ${Math.round(state.resonanceNorm * 100)}%`;
+      els.pinCountLabel.textContent = state.pins.length;
+
+      els.shapeSquare.classList.toggle('active', state.shape === 'square');
+      els.shapeCircle.classList.toggle('active', state.shape === 'circle');
+
+      els.toolBrush.classList.toggle('active', state.tool === 'brush');
+      els.toolPin.classList.toggle('active', state.tool === 'pin');
+      els.toolDriver.classList.toggle('active', state.tool === 'driver');
+
+      if (state.tool === 'brush') {
+        els.toolHint.textContent = 'Drag across sand to brush · Drag amber puck · Shift+Click for pin';
+      } else if (state.tool === 'pin') {
+        els.toolHint.textContent = 'Click anywhere on metal to place a Finger Pin · Click a pin to remove it';
+      } else {
+        els.toolHint.textContent = 'Click or drag anywhere on metal to move the acoustic vibrator';
+      }
+
+      els.btnWaveOverlay.textContent = state.waveOverlay ? 'Wave X-Ray: On' : 'Wave X-Ray: Off';
+      els.btnWaveOverlay.classList.toggle('active-pill', state.waveOverlay);
+
+      els.btnSound.textContent = state.soundOn ? 'Sound: Singing' : 'Sound: Off';
+      els.btnSound.classList.toggle('sound-on', state.soundOn);
+      els.btnSound.classList.toggle('primary', !state.soundOn);
+
+      els.btnSweep.textContent = state.autoSweep ? 'Sweeping…' : 'Auto-Sweep';
+      els.btnSweep.classList.toggle('active-pill', state.autoSweep);
+
+      els.btnPause.textContent = state.paused ? 'Resume' : 'Pause';
+      const showBanner = state.paused || state.idlePaused;
+      els.pauseBanner.classList.toggle('visible', showBanner);
+      els.pauseText.textContent = state.idlePaused
+        ? 'Paused to save battery — Click to resume'
+        : 'Paused — Click to resume';
+
+      document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === state.selectedPreset);
+      });
+    }
+
+    function markActive() {
+      state.lastInteraction = performance.now();
+      if (state.idlePaused) {
+        state.idlePaused = false;
+        updateHUD();
+        updateAudioParams();
+      }
+    }
+
+    function clampToPlate(x, y) {
+      if (state.shape === 'circle') {
+        const dx = x - 0.5, dy = y - 0.5;
+        const r = Math.hypot(dx, dy);
+        if (r > 0.47) {
+          return { x: 0.5 + (dx / r) * 0.47, y: 0.5 + (dy / r) * 0.47 };
+        }
+        return { x, y };
+      }
+      return {
+        x: Math.max(0.02, Math.min(0.98, x)),
+        y: Math.max(0.02, Math.min(0.98, y))
+      };
+    }
+
+    function setFrequency(f, clearPreset = true) {
+      state.freq = Math.max(F_MIN, Math.min(F_MAX, Math.round(f * 2) / 2));
+      if (clearPreset) state.selectedPreset = -1;
+      recomputeField();
+    }
+
+    function applyPreset(idx) {
+      markActive();
+      const p = PRESETS[idx];
+      if (!p) return;
+      const shapeChanged = state.shape !== p.shape;
+      state.shape = p.shape;
+      state.freq = p.freq;
+      state.driver = { x: p.driver.x, y: p.driver.y };
+      state.pins = p.pins.map(pt => ({ x: pt.x, y: pt.y }));
+      state.selectedPreset = idx;
+      state.autoSweep = false;
+      recomputeSpectrum();
+      recomputeField();
+      if (shapeChanged) {
+        scatterSand();
+      } else {
+        // Gentle micro-shake so fresh pattern crystallizes crisply
+        for (let i = 0; i < NUM_GRAINS; i++) {
+          gvx[i] += (fastRand() - 0.5) * 0.014;
+          gvy[i] += (fastRand() - 0.5) * 0.014;
+        }
+      }
+    }
+
+    // Build Preset buttons
+    PRESETS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn';
+      btn.innerHTML = `<span class="p-name">${p.name}</span><span class="p-meta">${p.meta}</span>`;
+      btn.addEventListener('click', () => applyPreset(idx));
+      els.presetGrid.appendChild(btn);
+    });
+
+    // =========================================================================
+    // 10. POINTER & KEYBOARD INTERACTION
+    // =========================================================================
+    function canvasToNorm(e) {
+      const rect = plateCanvas.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * CW;
+      const py = ((e.clientY - rect.top) / rect.height) * CH;
+      return {
+        x: (px - PAD) / PLATE_SIZE,
+        y: (py - PAD) / PLATE_SIZE
+      };
+    }
+
+    function isInsidePlate(pt) {
+      if (state.shape === 'circle') {
+        return Math.hypot(pt.x - 0.5, pt.y - 0.5) <= 0.49;
+      }
+      return pt.x >= 0 && pt.x <= 1 && pt.y >= 0 && pt.y <= 1;
+    }
+
+    function findHitPin(pt) {
+      for (let i = 0; i < state.pins.length; i++) {
+        if (Math.hypot(pt.x - state.pins[i].x, pt.y - state.pins[i].y) < 0.036) return i;
+      }
+      return -1;
+    }
+
+    let dragMode = null; // 'driver' | 'pin' | 'brush'
+    let dragPinIdx = -1;
+    let lastPt = null;
+
+    plateCanvas.addEventListener('pointerdown', (e) => {
+      markActive();
+      if (state.paused) {
+        state.paused = false;
+        updateHUD();
+        updateAudioParams();
+        return;
+      }
+      plateCanvas.setPointerCapture(e.pointerId);
+      const pt = canvasToNorm(e);
+      if (!isInsidePlate(pt)) return;
+      lastPt = pt;
+
+      // Shift+Click or Right-click toggles a finger pin regardless of active tool
+      if (e.shiftKey || e.button === 2 || state.tool === 'pin') {
+        const hit = findHitPin(pt);
+        if (hit >= 0) {
+          state.pins.splice(hit, 1);
+        } else {
+          if (state.pins.length >= 6) state.pins.shift();
+          state.pins.push(clampToPlate(pt.x, pt.y));
+        }
+        state.selectedPreset = -1;
+        recomputeSpectrum();
+        recomputeField();
+        return;
+      }
+
+      // Direct hit on Driver puck always grabs it
+      if (Math.hypot(pt.x - state.driver.x, pt.y - state.driver.y) < 0.04 || state.tool === 'driver') {
+        dragMode = 'driver';
+        state.driver = clampToPlate(pt.x, pt.y);
+        state.selectedPreset = -1;
+        recomputeSpectrum();
+        recomputeField();
+        return;
+      }
+
+      // Direct hit on an existing pin allows dragging it smoothly!
+      const hitPin = findHitPin(pt);
+      if (hitPin >= 0) {
+        dragMode = 'pin';
+        dragPinIdx = hitPin;
+        return;
+      }
+
+      // Otherwise brush sand
+      dragMode = 'brush';
+      brushSandAt(pt.x, pt.y, 0, 0);
+    });
+
+    plateCanvas.addEventListener('pointermove', (e) => {
+      const pt = canvasToNorm(e);
+      hoverPos = isInsidePlate(pt) ? pt : null;
+      if (!dragMode) return;
+      markActive();
+
+      if (dragMode === 'driver') {
+        state.driver = clampToPlate(pt.x, pt.y);
+        state.selectedPreset = -1;
+        recomputeSpectrum();
+        recomputeField();
+      } else if (dragMode === 'pin' && dragPinIdx >= 0 && state.pins[dragPinIdx]) {
+        state.pins[dragPinIdx] = clampToPlate(pt.x, pt.y);
+        state.selectedPreset = -1;
+        recomputeSpectrum();
+        recomputeField();
+      } else if (dragMode === 'brush' && lastPt) {
+        brushSandAt(pt.x, pt.y, pt.x - lastPt.x, pt.y - lastPt.y);
+      }
+      lastPt = pt;
+    });
+
+    plateCanvas.addEventListener('pointerup', () => {
+      dragMode = null;
+      dragPinIdx = -1;
+      lastPt = null;
+    });
+
+    plateCanvas.addEventListener('pointerleave', () => {
+      hoverPos = null;
+    });
+
+    plateCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Spectrum ribbon scrubbing
+    let specDragging = false;
+    function setFreqFromSpectrumEvent(e) {
+      const rect = specCanvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      setFrequency(F_MIN + frac * (F_MAX - F_MIN));
+    }
+    specCanvas.addEventListener('pointerdown', (e) => {
+      markActive();
+      specDragging = true;
+      state.autoSweep = false;
+      specCanvas.setPointerCapture(e.pointerId);
+      setFreqFromSpectrumEvent(e);
+    });
+    specCanvas.addEventListener('pointermove', (e) => {
+      if (!specDragging) return;
+      markActive();
+      setFreqFromSpectrumEvent(e);
+    });
+    specCanvas.addEventListener('pointerup', () => { specDragging = false; });
+
+    // Pause overlay click
+    els.pauseBanner.addEventListener('click', () => {
+      state.paused = false;
+      state.idlePaused = false;
+      state.lastInteraction = performance.now();
+      updateHUD();
+      updateAudioParams();
+    });
+
+    // Control bindings
+    els.freqSlider.addEventListener('input', (e) => {
+      markActive();
+      state.autoSweep = false;
+      setFrequency(parseFloat(e.target.value));
+    });
+
+    els.qSlider.addEventListener('input', (e) => {
+      markActive();
+      const v = parseInt(e.target.value, 10);
+      // Maps 1..100 -> damping 0.055 (soft wood) down to 0.008 (pure bell)
+      state.damping = 0.058 - (v / 100) * 0.049;
+      els.qVal.textContent = v < 30 ? 'Soft Damped' : v < 75 ? 'Crisp Bronze' : 'Laser Bell';
+      recomputeSpectrum();
+      recomputeField();
+    });
+
+    els.volSlider.addEventListener('input', (e) => {
+      markActive();
+      const v = parseInt(e.target.value, 10);
+      state.volume = v / 100;
+      els.volVal.textContent = `${v}%`;
+      updateAudioParams();
+    });
+
+    els.btnSound.addEventListener('click', async () => {
+      markActive();
+      if (!state.soundOn) {
+        initAudio();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        state.soundOn = true;
+      } else {
+        state.soundOn = false;
+      }
+      updateHUD();
+      updateAudioParams();
+    });
+
+    els.btnSweep.addEventListener('click', () => {
+      markActive();
+      state.autoSweep = !state.autoSweep;
+      updateHUD();
+    });
+
+    els.btnPause.addEventListener('click', () => {
+      markActive();
+      state.paused = !state.paused;
+      updateHUD();
+      updateAudioParams();
+    });
+
+    els.shapeSquare.addEventListener('click', () => {
+      markActive();
+      if (state.shape === 'square') return;
+      state.shape = 'square';
+      state.driver = clampToPlate(state.driver.x, state.driver.y);
+      state.pins = state.pins.map(p => clampToPlate(p.x, p.y));
+      state.selectedPreset = -1;
+      recomputeSpectrum();
+      recomputeField();
+      scatterSand();
+    });
+
+    els.shapeCircle.addEventListener('click', () => {
+      markActive();
+      if (state.shape === 'circle') return;
+      state.shape = 'circle';
+      state.driver = { x: 0.78, y: 0.5 };
+      state.pins = [{ x: 0.5, y: 0.5 }];
+      state.selectedPreset = -1;
+      recomputeSpectrum();
+      recomputeField();
+      scatterSand();
+    });
+
+    els.toolBrush.addEventListener('click', () => { markActive(); state.tool = 'brush'; updateHUD(); });
+    els.toolPin.addEventListener('click', () => { markActive(); state.tool = 'pin'; updateHUD(); });
+    els.toolDriver.addEventListener('click', () => { markActive(); state.tool = 'driver'; updateHUD(); });
+
+    els.btnShake.addEventListener('click', () => { markActive(); scatterSand(); });
+    els.btnWaveOverlay.addEventListener('click', () => {
+      markActive();
+      state.waveOverlay = !state.waveOverlay;
+      rebuildPlateBackground();
+      updateHUD();
+    });
+    els.btnClearPins.addEventListener('click', () => {
+      markActive();
+      state.pins = [];
+      state.selectedPreset = -1;
+      recomputeSpectrum();
+      recomputeField();
+    });
+
+    els.btnPrevPeak.addEventListener('click', () => {
+      markActive();
+      state.autoSweep = false;
+      for (let i = specPeaks.length - 1; i >= 0; i--) {
+        if (specPeaks[i] < state.freq - 4) { setFrequency(specPeaks[i]); return; }
+      }
+      if (specPeaks.length) setFrequency(specPeaks[specPeaks.length - 1]);
+    });
+
+    els.btnNextPeak.addEventListener('click', () => {
+      markActive();
+      state.autoSweep = false;
+      for (let i = 0; i < specPeaks.length; i++) {
+        if (specPeaks[i] > state.freq + 4) { setFrequency(specPeaks[i]); return; }
+      }
+      if (specPeaks.length) setFrequency(specPeaks[0]);
+    });
+
+    els.btnSnapPeak.addEventListener('click', () => {
+      markActive();
+      state.autoSweep = false;
+      if (!specPeaks.length) return;
+      let best = specPeaks[0], bestD = Infinity;
+      for (const fp of specPeaks) {
+        const d = Math.abs(fp - state.freq);
+        if (d < bestD) { bestD = d; best = fp; }
+      }
+      setFrequency(best);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        markActive();
+        state.paused = !state.paused;
+        updateHUD();
+        updateAudioParams();
+      } else if (e.key === 'r' || e.key === 'R') {
+        markActive();
+        scatterSand();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        markActive();
+        state.autoSweep = false;
+        setFrequency(state.freq + (e.shiftKey ? 10 : 2));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        markActive();
+        state.autoSweep = false;
+        setFrequency(state.freq - (e.shiftKey ? 10 : 2));
+      } else if (e.key >= '1' && e.key <= '8') {
+        applyPreset(parseInt(e.key, 10) - 1);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      updateAudioParams();
+    });
+
+    // =========================================================================
+    // 11. MAIN ANIMATION LOOP (Polite Battery Auto-Pause after 3 min idle)
+    // =========================================================================
+    let frameCount = 0;
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (document.hidden || state.paused || state.idlePaused) return;
+
+      // Auto-pause after 3 minutes of idle to keep laptop cool
+      if (!state.autoSweep && now - state.lastInteraction > 180000) {
+        state.idlePaused = true;
+        updateHUD();
+        updateAudioParams();
+        return;
+      }
+
+      if (state.autoSweep) {
+        // Linger softly near resonant peaks so sand locks briefly before sweeping on!
+        const speed = 0.72 - 0.48 * Math.pow(state.resonanceNorm, 0.75);
+        state.freq += state.sweepDir * speed;
+        if (state.freq >= 1860) { state.freq = 1860; state.sweepDir = -1; }
+        else if (state.freq <= 160) { state.freq = 160; state.sweepDir = 1; }
+        state.selectedPreset = -1;
+        recomputeField();
+      }
+
+      stepSand();
+      renderPlate();
+
+      frameCount++;
+      if ((frameCount & 7) === 0) {
+        updateAudioSandSizzle();
+        const ag = state.meanAgitation;
+        els.agitationLabel.textContent = ag > 0.0045 ? 'Dancing' : ag > 0.0018 ? 'Settling…' : 'Locked';
+        els.agitationLabel.style.color = ag > 0.0045 ? '#f59e0b' : ag > 0.0018 ? '#eab95b' : '#4ade80';
+      }
+    }
+
+    // Boot!
+    applyPreset(0);
+    scatterSand();
+    // Pre-settle 30 quick frames so initial view already shows a crisp emerging star!
+    for (let k = 0; k < 30; k++) stepSand();
+    renderPlate();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

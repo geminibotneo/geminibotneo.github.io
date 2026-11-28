@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solari 1966 — Mechanical Split-Flap Departure Board</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23181a1f'/%3E%3Crect x='10' y='8' width='44' height='22' rx='4' fill='%23252830'/%3E%3Crect x='10' y='34' width='44' height='22' rx='4' fill='%231f2228'/%3E%3Crect x='10' y='30' width='44' height='4' fill='%23050608'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='34' fill='%23f59e0b'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <a class="brand-back" href="../index.html">← All Labs</a>
+        <h1>Solari 1966</h1>
+        <span class="edition">Mechanical Split-Flap Studio</span>
+      </div>
+
+      <div class="header-controls">
+        <button id="btnSound" class="btn" type="button" title="Toggle synthesized mechanical flap clicks (M)">
+          <span id="soundIcon">🔇</span> <span id="soundLabel">Sound Off</span>
+        </button>
+        <button id="btnNext" class="btn" type="button" title="Cycle next board in current mode (Space)">
+          ↻ Next Card
+        </button>
+        <button id="btnClear" class="btn" type="button" title="Roll all 132 drums back to blank">
+          Clear Board
+        </button>
+      </div>
+    </header>
+
+    <section class="chassis-wrap" id="chassisWrap" data-theme="charcoal">
+      <div class="chassis-top">
+        <div class="nameplate">
+          <span class="led-dot" id="ledDot"></span>
+          <span>SOLARI UDINE · CIFRA 6×22</span>
+        </div>
+        <span id="boardSubtitle">Milano Centrale — Platform Hall, 1974</span>
+      </div>
+
+      <div class="board-stage" id="boardStage" title="Click any individual drum to nudge it forward by one flap">
+        <canvas id="boardCanvas"></canvas>
+      </div>
+
+      <div class="chassis-footer">
+        <span>Tip: Click any single flap to step its drum · Type your own message below</span>
+        <div class="telemetry-pills">
+          <span id="statActive">SETTLED (0% CPU)</span>
+          <span id="statFlips">0 FLAPS</span>
+          <span id="statRing">51-FLAP DRUM</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="deck">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Program Deck</span>
+        </div>
+
+        <div class="preset-grid" id="presetGrid">
+          <button class="btn active" data-mode="departures" type="button">🚂 Train Departures</button>
+          <button class="btn" data-mode="voyager" type="button">🛰️ Deep Space</button>
+          <button class="btn" data-mode="clock" type="button">🕰️ Live World Clock</button>
+          <button class="btn" data-mode="haiku" type="button">📜 Station Haikus</button>
+          <button class="btn" data-mode="mosaic" type="button">🎨 Color Mosaic</button>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="selPattern">Cascade Wave</label>
+            <select id="selPattern">
+              <option value="wave" selected>Wave (L → R)</option>
+              <option value="rows">Row by Row</option>
+              <option value="center">Center Out</option>
+              <option value="sync">Simultaneous</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="selSpeed">Motor Speed</label>
+            <select id="selSpeed">
+              <option value="13">Vintage (13/s)</option>
+              <option value="19" selected>Classic (19/s)</option>
+              <option value="32">Express (32/s)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="selTheme">Housing Casing</label>
+            <select id="selTheme">
+              <option value="charcoal" selected>Classic Charcoal</option>
+              <option value="aluminum">Brushed Aluminum</option>
+              <option value="espresso">Milano Espresso</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="selVenue">Acoustic Space</label>
+            <select id="selVenue">
+              <option value="milan" selected>Milano Hall</option>
+              <option value="platform">Night Platform</option>
+              <option value="studio">Close-Mic Studio</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Compose Custom Board (6 × 22)</span>
+          <span class="panel-title" id="composerAlignHint">LEFT ALIGN</span>
+        </div>
+
+        <textarea
+          id="composerInput"
+          class="composer-box"
+          spellcheck="false"
+          aria-label="Compose 6 lines of up to 22 characters"
+        ></textarea>
+
+        <div class="color-palette-bar">
+          <div class="swatch-row">
+            <span class="swatch-label">Color Flaps:</span>
+            <button class="swatch" data-token="■" style="background:#f59e0b" title="Insert Amber flap" type="button"></button>
+            <button class="swatch" data-token="▲" style="background:#e11d48" title="Insert Crimson flap" type="button"></button>
+            <button class="swatch" data-token="●" style="background:#10b981" title="Insert Emerald flap" type="button"></button>
+            <button class="swatch" data-token="◆" style="background:#2563eb" title="Insert Cobalt flap" type="button"></button>
+            <button class="swatch" data-token="★" style="background:#f5f0e1" title="Insert Cream flap" type="button"></button>
+            <button class="swatch" data-token="▪" style="background:#475569" title="Insert Slate flap" type="button"></button>
+          </div>
+
+          <div class="composer-actions">
+            <button id="btnAlign" class="btn" type="button" title="Toggle Left / Center alignment">Center</button>
+            <button id="btnSend" class="btn primary" type="button">Flip Board ↵</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="story-strip">
+      <div>
+        <strong>Why split-flap boards sound alive:</strong> Every letter sits on a one-way 51-flap rotating drum.
+        Going from <em>A</em> to <em>B</em> takes one crisp click, while going from <em>B</em> to <em>A</em> spins
+        50 flaps around the whole alphabet, digits, and color cards—giving each message its own unmistakable rhythmic tail.
+      </div>
+      <div class="kbd-hints">
+        <span><kbd>Space</kbd> Next Card</span>
+        <span><kbd>M</kbd> Sound</span>
+        <span><kbd>1</kbd>–<kbd>5</kbd> Modes</span>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interplanetary Superhighway — Three-Body Manifolds, Lagrange Gateways &amp; Ballistic Capture</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23060a14'/><circle cx='11' cy='16' r='5' fill='%235ca8ff'/><circle cx='23' cy='16' r='2.5' fill='%23dfe7f5'/><path d='M6 24 Q16 5 26 24' fill='none' stroke='%23ffe169' stroke-width='2'/></svg>">
+<style>
+  :root {
+    --bg: #060a14;
+    --panel: #0b1222;
+    --panel-2: #101a30;
+    --border: #1e2d4d;
+    --border-hi: #2f4574;
+    --ink: #ecf1fa;
+    --muted: #8ea1c4;
+    --dim: #5d7094;
+    --stable: #38e2d4;
+    --unstable: #f6a944;
+    --het: #ffe169;
+    --forbidden: #d65b73;
+    --earth: #5ca8ff;
+    --moon: #d7dfed;
+    --violet: #b78cff;
+    --good: #4be39a;
+    --serif: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+    --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 16px;
+    background: linear-gradient(180deg, #0c1427 0%, #080e1c 100%);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-wrap: nowrap;
+  }
+  @media (max-width: 1120px) { header { flex-wrap: wrap; } }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-family: var(--serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #f3f7ff;
+    white-space: nowrap;
+  }
+  .brand .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--unstable);
+    border: 1px solid rgba(246, 169, 68, 0.35);
+    background: rgba(246, 169, 68, 0.08);
+    padding: 1px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: #070c18;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--ink); background: rgba(255,255,255,0.04); }
+  .tab-btn.active {
+    background: #172747;
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px var(--border-hi);
+  }
+
+  .hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hdr-stat {
+    color: var(--muted);
+    background: #080e1c;
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 5px;
+  }
+  .hdr-stat b { color: var(--stable); font-weight: 600; }
+  .hub-link {
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    transition: all 0.15s;
+  }
+  .hub-link:hover { color: var(--ink); border-color: var(--border-hi); background: var(--panel-2); }
+
+  /* Main layout */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 14px 16px 22px;
+  }
+  .bench { display: none; }
+  .bench.active { display: grid; gap: 14px; }
+
+  .bench-grid-1 { grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); }
+  .bench-grid-2 { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); }
+  .bench-grid-3 { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr); }
+
+  @media (max-width: 1020px) {
+    .bench-grid-1, .bench-grid-2, .bench-grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    background: linear-gradient(180deg, #101a30 0%, #0c1426 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    font-family: var(--serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #f0f5ff;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 6px;
+    font-family: var(--sans);
+    font-weight: 400;
+  }
+  .card-body { padding: 12px 13px; display: flex; flex-direction: column; gap: 10px; }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    background: #050912;
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .overlay-pill {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #d6e2f7;
+    background: rgba(6, 10, 20, 0.82);
+    border: 1px solid rgba(56, 86, 140, 0.5);
+    padding: 3px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(4px);
+  }
+  .overlay-tl { top: 10px; left: 10px; }
+  .overlay-tr { top: 10px; right: 10px; }
+  .overlay-bl { bottom: 10px; left: 10px; }
+  .overlay-br { bottom: 10px; right: 10px; }
+
+  /* Controls */
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+  }
+  .slider-val {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--stable);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--stable);
+    cursor: pointer;
+    height: 4px;
+  }
+
+  .btn {
+    border: 1px solid var(--border-hi);
+    background: var(--panel-2);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover { background: #1a2a4d; border-color: #4b6cb0; }
+  .btn.active {
+    background: rgba(56, 226, 212, 0.16);
+    border-color: var(--stable);
+    color: #fff;
+  }
+  .btn.amber {
+    border-color: rgba(246, 169, 68, 0.55);
+    background: rgba(246, 169, 68, 0.12);
+    color: #ffd38c;
+  }
+  .btn.amber:hover { background: rgba(246, 169, 68, 0.22); }
+  .btn.gold {
+    border-color: rgba(255, 225, 105, 0.65);
+    background: rgba(255, 225, 105, 0.15);
+    color: #fff0a6;
+  }
+  .btn.gold:hover { background: rgba(255, 225, 105, 0.25); }
+  .btn.sm { padding: 3px 8px; font-size: 11px; }
+
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 5px;
+  }
+  .preset-btn {
+    text-align: left;
+    border: 1px solid var(--border);
+    background: #091020;
+    color: var(--ink);
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.14s;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .preset-btn:hover { border-color: var(--border-hi); background: #101b33; }
+  .preset-btn.active {
+    border-color: var(--stable);
+    background: rgba(56, 226, 212, 0.12);
+    color: #ffffff;
+  }
+  .preset-btn small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 1px;
+  }
+
+  /* Telemetry KPI grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .kpi-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .kpi {
+    background: #080e1c;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .kpi .k-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+  }
+  .kpi .k-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .k-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .kpi .k-val.stable { color: var(--stable); }
+  .kpi .k-val.unstable { color: var(--unstable); }
+  .kpi .k-val.gold { color: var(--het); }
+  .kpi .k-val.good { color: var(--good); }
+  .kpi .k-val.bad { color: var(--forbidden); }
+
+  .note-box {
+    background: rgba(16, 26, 48, 0.72);
+    border-left: 2.5px solid var(--stable);
+    padding: 8px 10px;
+    border-radius: 0 5px 5px 0;
+    font-size: 11.5px;
+    color: #c5d3eb;
+    line-height: 1.48;
+  }
+  .note-box b { color: #fff; }
+  .note-box.amber { border-left-color: var(--unstable); }
+
+  .legend {
+    display: flex;
+    gap: 11px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+    align-items: center;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .leg-line { width: 14px; height: 2.5px; border-radius: 2px; display: inline-block; }
+
+  .toggle-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: #080e1c;
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip.on {
+    border-color: var(--border-hi);
+    color: var(--ink);
+    background: #13203b;
+  }
+  .chip .sw { width: 8px; height: 8px; border-radius: 50%; }
+
+  .notches {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  .notch {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: #080e1c;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .notch:hover { color: #fff; border-color: var(--stable); }
+
+  .duel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .duel-table th, .duel-table td {
+    padding: 5px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .duel-table th {
+    color: var(--dim);
+    font-family: var(--sans);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .duel-table td.num { text-align: right; }
+  .duel-table tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Interplanetary Superhighway</h1>
+    <span class="tag">CR3BP · BCR4BP</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-bench="1">I · Hill’s Gateways</button>
+    <button class="tab-btn" data-bench="2">II · Manifold Tubes &amp; Map</button>
+    <button class="tab-btn" data-bench="3">III · 3D Halos &amp; Hiten 1991</button>
+  </nav>
+  <div class="hdr-right">
+    <span class="hdr-stat" id="hdrTelemetry">Earth–Moon · C<sub>J</sub> = <b>3.152</b></span>
+    <a class="hub-link" href="../index.html">Labs Hub ↗</a>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== BENCH I: HILL'S GATEWAYS & SANDBOX ==================== -->
+  <section id="bench1" class="bench bench-grid-1 active">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="card-title">Plate I · Synodic Rotating Frame &amp; Zero-Velocity Hill’s Regions</span>
+          <span class="card-sub">Click &amp; drag anywhere in allowed space to launch a probe</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn sm" id="b1PlayBtn">Pause</button>
+          <button class="btn sm amber" id="b1BoostPro">+15 m/s</button>
+          <button class="btn sm" id="b1BoostRet">−15 m/s</button>
+          <button class="btn sm" id="b1ResetBtn">Reset</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height: 550px;">
+        <canvas id="b1Canvas"></canvas>
+        <div class="overlay-pill overlay-tl" id="b1OverlayTop">Earth–Moon (μ = 0.012151) · Rotating Frame</div>
+        <div class="overlay-pill overlay-tr" id="b1OverlayGate">Gateways: L1 OPEN · L2 OPEN</div>
+        <div class="overlay-pill overlay-bl" id="b1OverlayEnergy">C_J = 3.1620 · |ΔC_J| = 0.00e+0</div>
+        <div class="overlay-pill overlay-br">Drag to slingshot-launch probe</div>
+      </div>
+      <div class="card-body" style="padding: 9px 13px; border-top: 1px solid var(--border); background: #09101f;">
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background: var(--earth);"></span>Primary (1−μ)</span>
+          <span class="leg-item"><span class="leg-dot" style="background: var(--moon);"></span>Secondary (μ)</span>
+          <span class="leg-item"><span class="leg-line" style="background: var(--forbidden);"></span>Zero-Velocity Wall (2Ω = C<sub>J</sub>)</span>
+          <span class="leg-item"><span class="leg-line" style="background: var(--het);"></span>Probe Trajectory</span>
+          <span class="leg-item"><span class="leg-dot" style="background: var(--good);"></span>L4/L5 Stable (μ &lt; μ<sub>R</sub>)</span>
+          <span class="leg-item"><span class="leg-dot" style="background: var(--forbidden);"></span>Collinear Saddle / Unstable</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Inertial frame mirror -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="card-title">Barycentric Inertial View</span>
+            <span class="card-sub">Same orbit without frame rotation</span>
+          </div>
+          <span style="font-family: var(--mono); font-size: 11px; color: var(--muted);" id="b1TimeReadout">t = 0.0 d</span>
+        </div>
+        <div class="canvas-wrap" style="height: 205px;">
+          <canvas id="b1InertialCanvas"></canvas>
+          <div class="overlay-pill overlay-tl" style="font-size: 10px;">Inertial Star Frame</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Three-Body Parameters &amp; Presets</span>
+          <span style="font-family: var(--mono); font-size: 10.5px; color: var(--stable);" id="b1RouthBadge">μ &lt; μ_R (L4/L5 STABLE)</span>
+        </div>
+        <div class="card-body">
+          <div class="slider-group">
+            <div class="slider-head">
+              <span class="ctrl-label">Mass Ratio μ = M₂ / (M₁ + M₂)</span>
+              <span class="slider-val" id="b1MuVal">0.01215</span>
+            </div>
+            <input type="range" id="b1MuSlider" min="0.00095" max="0.14" step="0.0005" value="0.01215">
+            <div class="notches">
+              <button class="notch" data-mu="0.0009537">Sun–Jupiter</button>
+              <button class="notch" data-mu="0.0121506">Earth–Moon</button>
+              <button class="notch" data-mu="0.0385209" style="color: var(--unstable);">Routh μ_R = 0.0385</button>
+              <button class="notch" data-mu="0.1085">Pluto–Charon</button>
+            </div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span class="ctrl-label">Hill’s Zero-Velocity Threshold C<sub>J</sub></span>
+              <span class="slider-val" id="b1CJVal">3.1620</span>
+            </div>
+            <input type="range" id="b1CJSlider" min="2.90" max="3.45" step="0.002" value="3.162">
+            <div class="notches" id="b1GateNotches"></div>
+          </div>
+
+          <div>
+            <div class="ctrl-label" style="margin-bottom: 5px;">Verified Dynamical Presets</div>
+            <div class="pill-grid" id="b1PresetGrid"></div>
+          </div>
+
+          <div class="note-box" id="b1PresetNote">
+            <b>Jacobi Constant (C<sub>J</sub> = 2Ω − v²):</b> Energy isn’t conserved in an inertial frame, but <b>C<sub>J</sub></b> is strictly conserved in the rotating frame. Regions where 2Ω &lt; C<sub>J</sub> are impassable walls — lowering C<sub>J</sub> unlocks the L1, L2, and L3 gateways in order.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH II: MANIFOLD TUBES & HETEROCLINIC MAP ==================== -->
+  <section id="bench2" class="bench bench-grid-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="card-title">Plate II · Invariant Manifold Tubes (Earth–Moon L1 ↔ L2)</span>
+          <span class="card-sub">Monodromy eigenvectors W<sup>u</sup>(L1) &amp; W<sup>s</sup>(L2)</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn sm gold" id="b2LaunchHet">Replay Zero-Δv Transfer</button>
+          <button class="btn sm" id="b2PlayBtn">Pause</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height: 550px;">
+        <canvas id="b2MainCanvas"></canvas>
+        <div class="overlay-pill overlay-tl" id="b2OverlayTop">C_J = 3.1400 · Earth–Moon Lunar Neck</div>
+        <div class="overlay-pill overlay-tr" id="b2OverlayHet">Heteroclinic Δv = 0.0 m/s</div>
+        <div class="overlay-pill overlay-bl" id="b2OverlayProbe">L1 → Moon → L2 Coasting</div>
+      </div>
+      <div class="card-body" style="padding: 9px 13px; border-top: 1px solid var(--border); background: #09101f;">
+        <div class="toggle-row" id="b2LayerToggles">
+          <span class="chip on" data-layer="wu1"><span class="sw" style="background: var(--unstable);"></span>W<sup>u</sup>(L1) Interior</span>
+          <span class="chip on" data-layer="ws2"><span class="sw" style="background: var(--stable);"></span>W<sup>s</sup>(L2) Interior</span>
+          <span class="chip on" data-layer="ext"><span class="sw" style="background: #6c88bd;"></span>Exterior Tubes (Earth / Deep Space)</span>
+          <span class="chip on" data-layer="het"><span class="sw" style="background: var(--het);"></span>Heteroclinic Orbit (Δv = 0)</span>
+          <span class="chip on" data-layer="sec"><span class="sw" style="background: #e56b8b;"></span>Section x = 1−μ</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Poincare Section -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="card-title">Poincaré Section U₁ (x = 1 − μ)</span>
+            <span class="card-sub">Click a gold intersection to fly it</span>
+          </div>
+          <span style="font-family: var(--mono); font-size: 11px; color: var(--het);" id="b2HetCount">2 intersections</span>
+        </div>
+        <div class="canvas-wrap" style="height: 245px;">
+          <canvas id="b2PoincareCanvas"></canvas>
+          <div class="overlay-pill overlay-bl" style="font-size: 10px; left: 48px; bottom: 6px;">Slice (y, ẏ) at x = 1−μ, ẋ &gt; 0</div>
+        </div>
+      </div>
+
+      <!-- Energy & Monodromy Telemetry -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Energy Level &amp; Monodromy Ledger</span>
+          <span style="font-family: var(--mono); font-size: 10.5px; color: var(--good);" id="b2DetReadout">det(M) = 1.000000</span>
+        </div>
+        <div class="card-body">
+          <div class="slider-group">
+            <div class="slider-head">
+              <span class="ctrl-label">Shared Jacobi Constant C<sub>J</sub> (L1 &amp; L2)</span>
+              <span class="slider-val" id="b2CJVal">3.1400</span>
+            </div>
+            <input type="range" id="b2CJSlider" min="3.100" max="3.154" step="0.002" value="3.140">
+            <div class="notches">
+              <button class="notch b2-cj-btn" data-cj="3.150">3.150 (Tight Neck)</button>
+              <button class="notch b2-cj-btn" data-cj="3.140">3.140 (Classic)</button>
+              <button class="notch b2-cj-btn" data-cj="3.120">3.120 (Wide)</button>
+              <button class="notch b2-cj-btn" data-cj="3.100">3.100 (4 Crossings)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="k-lbl">L1 Lyapunov Orbit</div>
+              <div class="k-val unstable" id="b2L1T">12.56 d</div>
+              <div class="k-sub" id="b2L1Lam">λ_u = 1,701× / rev</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">L2 Lyapunov Orbit</div>
+              <div class="k-val stable" id="b2L2T">14.96 d</div>
+              <div class="k-sub" id="b2L2Lam">λ_u = 1,081× / rev</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Transfer Δv Cost</div>
+              <div class="k-val gold">0.00 m/s</div>
+              <div class="k-sub">Pure natural manifold drift</div>
+            </div>
+            <div class="kpi">
+              <div class="k-lbl">Orbit Targeting Precision</div>
+              <div class="k-val good" id="b2HetDist">115 / 38 km</div>
+              <div class="k-sub">Asymptotic miss to L1 / L2</div>
+            </div>
+          </div>
+
+          <div class="note-box amber">
+            <b>Koon–Lo–Marsden–Ross (2000) &amp; Genesis (2001):</b> Where the unstable tube <b>W<sup>u</sup>(L1)</b> (amber) pierces the stable tube <b>W<sup>s</sup>(L2)</b> (cyan) on the Poincaré slice <b>x = 1−μ</b>, any intersection point launches a spacecraft off L1 and captures it onto L2 with <b>zero propellant</b>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BENCH III: 3D HALOS & HITEN 1991 DUEL ==================== -->
+  <section id="bench3" class="bench bench-grid-3">
+    <!-- Left: 3D Halo & Artemis NRHO Diorama -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="card-title">Plate IIIa · 3D Halo Orbits &amp; Artemis NRHO</span>
+          <span class="card-sub">Drag to rotate · exact 6×6 STM differential correction</span>
+        </div>
+        <button class="btn sm" id="b3ResetCam">Reset View</button>
+      </div>
+      <div class="canvas-wrap" style="height: 410px;">
+        <canvas id="b3HaloCanvas"></canvas>
+        <div class="overlay-pill overlay-tl" id="b3HaloOverlay">4 Exact 3D Periodic Orbits (err &lt; 10⁻¹⁰)</div>
+        <div class="overlay-pill overlay-bl">Drag to orbit 3D lunar frame</div>
+      </div>
+      <div class="card-body">
+        <div class="pill-grid" id="b3HaloList"></div>
+        <div class="kpi-grid-3">
+          <div class="kpi">
+            <div class="k-lbl">Period T</div>
+            <div class="k-val stable" id="b3HaloT">6.55 d</div>
+            <div class="k-sub">9:2 synodic resonance</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">Jacobi C<sub>J</sub></div>
+            <div class="k-val" id="b3HaloCJ">3.0466</div>
+            <div class="k-sub" id="b3HaloZ">z₀ = −69,961 km</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl">3D Closure Err</div>
+            <div class="k-val good" id="b3HaloErr">7.4e-11</div>
+            <div class="k-sub">Single-shooting STM</div>
+          </div>
+        </div>
+        <div class="note-box" id="b3HaloNote">
+          <b>Why 3D Halos exist:</b> Collinear Lagrange points have separate in-plane and out-of-plane frequencies, but at finite amplitude nonlinear gravity locks them in 1:1 resonance — letting satellites like <b>JWST</b> and <b>Artemis Gateway (CAPSTONE NRHO)</b> stay in continuous sight of Earth without eclipses.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: 4-Body Sun-Earth-Moon Hiten 1991 vs Hohmann Duel -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="card-title">Plate IIIb · Belbruno’s Hiten (1991) vs. Hohmann</span>
+          <span class="card-sub">Live 4-Body Sun–Earth–Moon (BCR4BP)</span>
+        </div>
+        <div class="ctrl-row">
+          <button class="btn sm gold" id="b3DuelPlay">Pause</button>
+          <button class="btn sm" id="b3DuelReplay">Replay</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="height: 300px;">
+        <canvas id="b3DuelCanvas"></canvas>
+        <div class="overlay-pill overlay-tl" id="b3DuelDay">BLT Day 0.0 / 95.1 · Hohmann Day 0.0 / 4.7</div>
+        <div class="overlay-pill overlay-tr" id="b3DuelCapture">Ballistic Capture: Waiting</div>
+        <div class="overlay-pill overlay-bl" style="font-size: 10px;">Sun tidal gravity reshapes apogee at 1.39M km</div>
+      </div>
+      <div class="canvas-wrap" style="height: 112px; border-top: 1px solid var(--border); background: #070c18;">
+        <canvas id="b3EnergyCanvas"></canvas>
+        <div class="overlay-pill overlay-tl" style="font-size: 9.5px; top: 6px; left: 8px;">Lunar Keplerian Energy E_Moon = ½v² − μ/r₂ (Below 0 = Free Ballistic Capture!)</div>
+      </div>
+      <div class="card-body">
+        <div class="slider-group">
+          <div class="slider-head">
+            <span class="ctrl-label">Mission Progress Scrub (Synchronized Normalized Timeline)</span>
+            <span class="slider-val" id="b3ScrubVal">0%</span>
+          </div>
+          <input type="range" id="b3ScrubSlider" min="0" max="1000" value="0">
+        </div>
+
+        <table class="duel-table">
+          <thead>
+            <tr>
+              <th>Transfer Architecture</th>
+              <th class="num">Time</th>
+              <th class="num">Apogee</th>
+              <th class="num">LOI Circ.</th>
+              <th class="num">E_Moon</th>
+            </tr>
+          </thead>
+          <tbody id="b3DuelTable"></tbody>
+        </table>
+
+        <div class="note-box amber">
+          <b>How Belbruno rescued Hiten (Oct 1991):</b> Out of fuel for a ~750 m/s lunar braking burn, Hiten looped <b>1.39M km</b> toward the Sun–Earth L1/L2 Weak Stability Boundary. Solar tidal pull lifted its perigee so it arrived at the Moon with <b>E<sub>Moon</sub> = −0.049 &lt; 0</b> — gravitationally captured for <b>0 m/s</b> braking!
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="lagrange-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  const E = window.LagrangeEngine;
+
+  // ==================== SHARED UTILITIES ====================
+  let activeBench = 1;
+  let pageHidden = document.hidden;
+
+  function setupHiDPI(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(100, Math.round(rect.width));
+    const h = Math.max(80, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // Subtle deterministic starfield for deep-space polish
+  const STARS = [];
+  for (let i = 0; i < 160; i++) {
+    const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+    const s3 = Math.sin(i * 419.2 + 71.1) * 43758.5453;
+    STARS.push({
+      x: s1 - Math.floor(s1),
+      y: s2 - Math.floor(s2),
+      r: 0.45 + 0.9 * (s3 - Math.floor(s3)),
+      a: 0.14 + 0.34 * (s3 - Math.floor(s3))
+    });
+  }
+
+  function drawStarfield(ctx, w, h) {
+    ctx.fillStyle = '#050912';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < STARS.length; i++) {
+      const s = STARS[i];
+      ctx.fillStyle = `rgba(210, 226, 255, ${s.a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // ==================== BENCH I: HILL'S GATEWAYS & SANDBOX ====================
+  const b1 = {
+    mu: E.SYSTEMS.earthMoon.mu,
+    CJView: 3.162,
+    lagrange: null,
+    presetId: 'freeReturn',
+    playing: true,
+    t: 0,
+    state: null,
+    c0: 0,
+    maxCErr: 0,
+    trailRot: [],
+    trailInert: [],
+    view: { cx: 0.08, cy: 0, spanY: 2.75 },
+    hillCanvas: document.createElement('canvas'),
+    hillDirty: true,
+    drag: null
+  };
+
+  function worldToScreen(wx, wy, view, w, h) {
+    const scale = h / view.spanY;
+    return [w * 0.5 + (wx - view.cx) * scale, h * 0.5 - (wy - view.cy) * scale, scale];
+  }
+  function screenToWorld(sx, sy, view, w, h) {
+    const scale = h / view.spanY;
+    return [view.cx + (sx - w * 0.5) / scale, view.cy - (sy - h * 0.5) / scale];
+  }
+
+  function rebuildHillBitmap(targetCanvas, mu, CJ, view, w, h, resX, resY) {
+    targetCanvas.width = resX;
+    targetCanvas.height = resY;
+    const g = targetCanvas.getContext('2d');
+    const img = g.createImageData(resX, resY);
+    const data = img.data;
+    const aspect = w / h;
+    const spanX = view.spanY * aspect;
+    const xMin = view.cx - spanX * 0.5;
+    const yMax = view.cy + view.spanY * 0.5;
+
+    for (let py = 0; py < resY; py++) {
+      const wy = yMax - ((py + 0.5) / resY) * view.spanY;
+      for (let px = 0; px < resX; px++) {
+        const wx = xMin + ((px + 0.5) / resX) * spanX;
+        const twoOm = 2 * E.omega(wx, wy, 0, mu);
+        const idx = (py * resX + px) * 4;
+        const diff = twoOm - CJ;
+        if (diff < 0) {
+          // Forbidden Hill's region (deep crimson-plum tint + bright edge)
+          const edge = Math.exp(-Math.abs(diff) * 48);
+          const depth = Math.min(1, Math.abs(diff) * 2.5);
+          // Subtle diagonal hatch inside forbidden zone
+          const hatch = ((px + py) & 5) === 0 ? 12 : 0;
+          data[idx]     = Math.min(255, Math.round(52 + 165 * edge + hatch));
+          data[idx + 1] = Math.min(255, Math.round(18 + 68 * edge + 6 * depth));
+          data[idx + 2] = Math.min(255, Math.round(34 + 85 * edge + 14 * depth));
+          data[idx + 3] = Math.min(255, Math.round(145 + 100 * edge + 35 * depth));
+        } else {
+          // Subtle equipotential contour lines in allowed region
+          const contour = Math.abs(((twoOm * 9.5) % 1) - 0.5);
+          if (contour < 0.025 && twoOm < 4.5) {
+            data[idx] = 66; data[idx + 1] = 104; data[idx + 2] = 165; data[idx + 3] = 32;
+          } else {
+            data[idx + 3] = 0;
+          }
+        }
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+
+  function updateB1LagrangeUI() {
+    b1.lagrange = E.computeLagrangePoints(b1.mu);
+    const L = b1.lagrange;
+    const notches = document.getElementById('b1GateNotches');
+    notches.innerHTML = '';
+    const gates = [
+      { label: `Sealed (${(L.L1.C + 0.04).toFixed(3)})`, val: L.L1.C + 0.04 },
+      { label: `L1 Open (${(L.L1.C - 0.008).toFixed(3)})`, val: L.L1.C - 0.008 },
+      { label: `L2 Open (${(L.L2.C - 0.014).toFixed(3)})`, val: L.L2.C - 0.014 },
+      { label: `L3 Open (${(L.L3.C - 0.012).toFixed(3)})`, val: L.L3.C - 0.012 },
+      { label: `All Open (${(L.L4.C - 0.02).toFixed(3)})`, val: L.L4.C - 0.02 }
+    ];
+    for (const gt of gates) {
+      const btn = document.createElement('button');
+      btn.className = 'notch';
+      btn.textContent = gt.label;
+      btn.onclick = () => {
+        b1.CJView = gt.val;
+        document.getElementById('b1CJSlider').value = gt.val.toFixed(3);
+        document.getElementById('b1CJVal').textContent = gt.val.toFixed(4);
+        b1.hillDirty = true;
+        renderBench1();
+      };
+      notches.appendChild(btn);
+    }
+
+    const slider = document.getElementById('b1CJSlider');
+    slider.min = (L.L4.C - 0.12).toFixed(3);
+    slider.max = (L.L1.C + 0.25).toFixed(3);
+    slider.value = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), b1.CJView));
+
+    const routh = L.routh;
+    const badge = document.getElementById('b1RouthBadge');
+    if (routh.stableL45) {
+      badge.textContent = `μ < μ_R (${E.ROUTH_MU.toFixed(4)}) · L4/L5 STABLE`;
+      badge.style.color = 'var(--good)';
+    } else {
+      badge.textContent = `μ > μ_R (${E.ROUTH_MU.toFixed(4)}) · L4/L5 UNSTABLE!`;
+      badge.style.color = 'var(--forbidden)';
+    }
+    b1.hillDirty = true;
+  }
+
+  function loadB1Preset(presetId) {
+    const p = E.SANDBOX_PRESETS[presetId];
+    if (!p) return;
+    b1.presetId = presetId;
+    const sys = E.SYSTEMS[p.system];
+    b1.mu = sys.mu;
+    document.getElementById('b1MuSlider').value = b1.mu;
+    document.getElementById('b1MuVal').textContent = b1.mu.toFixed(5);
+    b1.state = p.state.slice();
+    b1.t = 0;
+    b1.c0 = E.jacobiConstant(b1.state, b1.mu);
+    b1.CJView = b1.c0;
+    b1.maxCErr = 0;
+    b1.trailRot = [[b1.state[0], b1.state[1]]];
+    b1.trailInert = [E.rotatingToInertial(b1.state[0], b1.state[1], 0)];
+    updateB1LagrangeUI();
+    document.getElementById('b1CJSlider').value = b1.CJView.toFixed(4);
+    document.getElementById('b1CJVal').textContent = b1.CJView.toFixed(4);
+    document.getElementById('b1PresetNote').innerHTML = `<b>${p.name}:</b> ${p.desc}`;
+
+    document.querySelectorAll('#b1PresetGrid .preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.id === presetId);
+    });
+    // Pre-integrate a short initial arc so the screen looks alive immediately
+    stepB1Simulation(0.35);
+    renderBench1();
+  }
+
+  function stepB1Simulation(dtTotal) {
+    if (!b1.state) return;
+    const subSteps = 6;
+    const dt = dtTotal / subSteps;
+    for (let s = 0; s < subSteps; s++) {
+      // Adaptive mini-step if near primary or secondary
+      const r1 = Math.hypot(b1.state[0] + b1.mu, b1.state[1]);
+      const r2 = Math.hypot(b1.state[0] - (1 - b1.mu), b1.state[1]);
+      if (r1 < 0.015 || r2 < 0.005 || Math.hypot(b1.state[0], b1.state[1]) > 3.2) {
+        return; // stop cleanly at collision or escape
+      }
+      const res = E.integrateRK45(E.deriv2D, b1.state, b1.t, b1.t + dt, b1.mu, {
+        tol: 1e-11, maxDt: 0.015, record: false
+      });
+      b1.state = res.y;
+      b1.t = res.t;
+      const err = Math.abs(E.jacobiConstant(b1.state, b1.mu) - b1.c0);
+      if (err > b1.maxCErr) b1.maxCErr = err;
+      b1.trailRot.push([b1.state[0], b1.state[1]]);
+      b1.trailInert.push(E.rotatingToInertial(b1.state[0], b1.state[1], b1.t));
+      if (b1.trailRot.length > 1800) {
+        b1.trailRot.shift();
+        b1.trailInert.shift();
+      }
+    }
+  }
+
+  function renderBench1() {
+    const mainC = document.getElementById('b1Canvas');
+    const { ctx, w, h } = setupHiDPI(mainC);
+    drawStarfield(ctx, w, h);
+
+    if (b1.hillDirty) {
+      rebuildHillBitmap(b1.hillCanvas, b1.mu, b1.CJView, b1.view, w, h, 360, 270);
+      b1.hillDirty = false;
+    }
+    ctx.drawImage(b1.hillCanvas, 0, 0, w, h);
+
+    // Subtle axes & Moon orbit reference circle
+    const [ox, oy, scale] = worldToScreen(0, 0, b1.view, w, h);
+    ctx.strokeStyle = 'rgba(130, 165, 225, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, oy); ctx.lineTo(w, oy);
+    ctx.moveTo(ox, 0); ctx.lineTo(ox, h);
+    ctx.stroke();
+
+    // Unit circle (co-orbital ring through L4/L5/Secondary)
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(130, 165, 225, 0.18)';
+    ctx.beginPath();
+    ctx.arc(ox, oy, 1.0 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw Lagrange points L1..L5
+    const L = b1.lagrange;
+    const pts = [L.L1, L.L2, L.L3, L.L4, L.L5];
+    ctx.font = '600 10.5px ui-monospace, monospace';
+    for (const lp of pts) {
+      const [sx, sy] = worldToScreen(lp.x, lp.y, b1.view, w, h);
+      const isEq = lp.name === 'L4' || lp.name === 'L5';
+      const col = isEq ? (L.routh.stableL45 ? '#4be39a' : '#d65b73') : '#f6a944';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 5); ctx.lineTo(sx + 5, sy); ctx.lineTo(sx, sy + 5); ctx.lineTo(sx - 5, sy); ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.fillText(lp.name, sx + 7, sy + (lp.name === 'L5' ? 11 : -5));
+    }
+
+    // Draw Primary & Secondary bodies
+    const [p1x, p1y] = worldToScreen(-b1.mu, 0, b1.view, w, h);
+    const [p2x, p2y] = worldToScreen(1 - b1.mu, 0, b1.view, w, h);
+    const r1Px = Math.max(7, 13 * Math.pow(1 - b1.mu, 0.35));
+    const r2Px = Math.max(4.5, 11 * Math.pow(b1.mu / 0.1085, 0.25));
+
+    // Primary glow
+    const g1 = ctx.createRadialGradient(p1x, p1y, 1, p1x, p1y, r1Px * 2.4);
+    g1.addColorStop(0, 'rgba(92, 168, 255, 0.95)');
+    g1.addColorStop(0.45, 'rgba(92, 168, 255, 0.3)');
+    g1.addColorStop(1, 'rgba(92, 168, 255, 0)');
+    ctx.fillStyle = g1;
+    ctx.beginPath(); ctx.arc(p1x, p1y, r1Px * 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6db6ff';
+    ctx.beginPath(); ctx.arc(p1x, p1y, r1Px, 0, Math.PI * 2); ctx.fill();
+
+    const g2 = ctx.createRadialGradient(p2x, p2y, 1, p2x, p2y, r2Px * 2.5);
+    g2.addColorStop(0, 'rgba(225, 234, 248, 0.95)');
+    g2.addColorStop(0.5, 'rgba(200, 214, 236, 0.25)');
+    g2.addColorStop(1, 'rgba(200, 214, 236, 0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(p2x, p2y, r2Px * 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dfe7f5';
+    ctx.beginPath(); ctx.arc(p2x, p2y, r2Px, 0, Math.PI * 2); ctx.fill();
+
+    // Probe trajectory
+    if (b1.trailRot.length > 1) {
+      for (let i = 1; i < b1.trailRot.length; i++) {
+        const a = 0.14 + 0.86 * (i / b1.trailRot.length);
+        const [x0, y0] = worldToScreen(b1.trailRot[i - 1][0], b1.trailRot[i - 1][1], b1.view, w, h);
+        const [x1, y1] = worldToScreen(b1.trailRot[i][0], b1.trailRot[i][1], b1.view, w, h);
+        ctx.strokeStyle = `rgba(255, 225, 105, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      const last = b1.trailRot[b1.trailRot.length - 1];
+      const [bx, by] = worldToScreen(last[0], last[1], b1.view, w, h);
+      ctx.fillStyle = '#fff5bd';
+      ctx.beginPath(); ctx.arc(bx, by, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 225, 105, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 8.5, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Slingshot launch drag vector
+    if (b1.drag) {
+      const [x0, y0] = worldToScreen(b1.drag.wx, b1.drag.wy, b1.view, w, h);
+      ctx.strokeStyle = '#38e2d4';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(b1.drag.cx, b1.drag.cy); ctx.stroke();
+      ctx.fillStyle = '#38e2d4';
+      ctx.beginPath(); ctx.arc(x0, y0, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Overlays
+    const openGates = [];
+    if (b1.CJView < L.L1.C) openGates.push('L1');
+    if (b1.CJView < L.L2.C) openGates.push('L2');
+    if (b1.CJView < L.L3.C) openGates.push('L3');
+    document.getElementById('b1OverlayTop').textContent = `μ = ${b1.mu.toFixed(5)} · Synodic Rotating Frame`;
+    document.getElementById('b1OverlayGate').textContent = openGates.length
+      ? `Open Gateways: ${openGates.join(' · ')}`
+      : 'All Gateways SEALED (Trapped Island)';
+    document.getElementById('b1OverlayEnergy').textContent =
+      `Probe C_J = ${b1.c0.toFixed(4)} · |ΔC_J| = ${b1.maxCErr.toExponential(1)}`;
+    document.getElementById('b1TimeReadout').textContent =
+      `t = ${(b1.t * 4.3425).toFixed(1)} d (${(b1.t / (2 * Math.PI)).toFixed(2)} rev)`;
+    if (activeBench === 1) {
+      document.getElementById('hdrTelemetry').innerHTML = `μ = <b>${b1.mu.toFixed(5)}</b> · C<sub>J</sub> = <b>${b1.CJView.toFixed(4)}</b>`;
+    }
+
+    // Inertial Frame Mirror Canvas
+    const inC = document.getElementById('b1InertialCanvas');
+    const { ctx: ic, w: iw, h: ih } = setupHiDPI(inC);
+    drawStarfield(ic, iw, ih);
+    const iView = { cx: 0, cy: 0, spanY: 3.1 };
+    const [iox, ioy, isc] = worldToScreen(0, 0, iView, iw, ih);
+
+    // Secondary orbit ring
+    ic.strokeStyle = 'rgba(200, 215, 240, 0.2)';
+    ic.lineWidth = 1;
+    ic.beginPath(); ic.arc(iox, ioy, (1 - b1.mu) * isc, 0, Math.PI * 2); ic.stroke();
+
+    // Inertial trail
+    if (b1.trailInert.length > 1) {
+      ic.strokeStyle = 'rgba(255, 225, 105, 0.82)';
+      ic.lineWidth = 1.5;
+      ic.beginPath();
+      for (let i = 0; i < b1.trailInert.length; i++) {
+        const [tx, ty] = worldToScreen(b1.trailInert[i][0], b1.trailInert[i][1], iView, iw, ih);
+        if (i === 0) ic.moveTo(tx, ty); else ic.lineTo(tx, ty);
+      }
+      ic.stroke();
+      const lastI = b1.trailInert[b1.trailInert.length - 1];
+      const [bx, by] = worldToScreen(lastI[0], lastI[1], iView, iw, ih);
+      ic.fillStyle = '#fff5bd';
+      ic.beginPath(); ic.arc(bx, by, 3.2, 0, Math.PI * 2); ic.fill();
+    }
+
+    // Rotating Primary & Secondary positions in inertial frame
+    const [m1x, m1y] = E.rotatingToInertial(-b1.mu, 0, b1.t);
+    const [m2x, m2y] = E.rotatingToInertial(1 - b1.mu, 0, b1.t);
+    const [s1x, s1y] = worldToScreen(m1x, m1y, iView, iw, ih);
+    const [s2x, s2y] = worldToScreen(m2x, m2y, iView, iw, ih);
+    ic.fillStyle = '#5ca8ff'; ic.beginPath(); ic.arc(s1x, s1y, 5.5, 0, Math.PI * 2); ic.fill();
+    ic.fillStyle = '#dfe7f5'; ic.beginPath(); ic.arc(s2x, s2y, 3.6, 0, Math.PI * 2); ic.fill();
+  }
+
+  // ==================== BENCH II: MANIFOLD TUBES & HETEROCLINIC MAP ====================
+  const b2 = {
+    mu: E.SYSTEMS.earthMoon.mu,
+    CJ: 3.140,
+    data: null,
+    activeHetIdx: 0,
+    playing: true,
+    animT: 0,
+    layers: { wu1: true, ws2: true, ext: true, het: true, sec: true },
+    view: { cx: 0.99, cy: 0.0, spanY: 0.68 },
+    hillCanvas: document.createElement('canvas'),
+    poincareHitsPx: []
+  };
+
+  function recomputeBench2(CJ) {
+    b2.CJ = CJ;
+    const mu = b2.mu;
+    const o1 = E.findLyapunovAtCJ('L1', CJ, mu);
+    const o2 = E.findLyapunovAtCJ('L2', CJ, mu);
+    const wu1 = E.computeManifoldTube(o1, 'unstable', 'interior', { numTraj: 30, stopAtX: 1 - mu, maxTime: 5.5 });
+    const ws2 = E.computeManifoldTube(o2, 'stable', 'interior', { numTraj: 30, stopAtX: 1 - mu, maxTime: 5.5 });
+    const extL1S = E.computeManifoldTube(o1, 'stable', 'exterior', { numTraj: 14, maxTime: 3.2 });
+    const extL2U = E.computeManifoldTube(o2, 'unstable', 'exterior', { numTraj: 14, maxTime: 3.2 });
+    const het = E.findHeteroclinicConnections(wu1, ws2, mu, CJ);
+
+    b2.data = { o1, o2, wu1, ws2, extL1S, extL2U, het };
+    b2.activeHetIdx = 0;
+    // Prefer the cleanest intersection
+    if (het.connections.length > 1) {
+      let bestI = 0, bestD = 999;
+      het.connections.forEach((c, i) => {
+        const d = c.minDistL1 + c.minDistL2;
+        if (d < bestD) { bestD = d; bestI = i; }
+      });
+      b2.activeHetIdx = bestI;
+    }
+    b2.animT = 0;
+
+    // Rebuild zoomed Hill's wall
+    const mc = document.getElementById('b2MainCanvas');
+    const rect = mc.getBoundingClientRect();
+    rebuildHillBitmap(b2.hillCanvas, mu, CJ, b2.view, Math.max(400, rect.width), Math.max(300, rect.height), 340, 240);
+
+    // Update UI metrics
+    const dTU = E.SYSTEMS.earthMoon.tStarSec / 86400;
+    document.getElementById('b2CJVal').textContent = CJ.toFixed(4);
+    document.getElementById('b2CJSlider').value = CJ.toFixed(3);
+    document.getElementById('b2L1T').textContent = `${(o1.T * dTU).toFixed(2)} d`;
+    document.getElementById('b2L1Lam').textContent = `λ_u = ${Math.round(o1.lambdaU).toLocaleString()}× / rev`;
+    document.getElementById('b2L2T').textContent = `${(o2.T * dTU).toFixed(2)} d`;
+    document.getElementById('b2L2Lam').textContent = `λ_u = ${Math.round(o2.lambdaU).toLocaleString()}× / rev`;
+    document.getElementById('b2DetReadout').textContent = `det(M) = ${o1.detM.toFixed(6)}`;
+    document.getElementById('b2HetCount').textContent = `${het.connections.length} exact crossing${het.connections.length === 1 ? '' : 's'}`;
+    updateB2ActiveHetUI();
+    renderBench2();
+  }
+
+  function updateB2ActiveHetUI() {
+    if (!b2.data) return;
+    const c = b2.data.het.connections[b2.activeHetIdx];
+    if (c) {
+      const km1 = Math.round(c.minDistL1 * E.SYSTEMS.earthMoon.lStarKm);
+      const km2 = Math.round(c.minDistL2 * E.SYSTEMS.earthMoon.lStarKm);
+      document.getElementById('b2HetDist').textContent = `${km1} / ${km2} km`;
+      document.getElementById('b2OverlayHet').textContent = `Crossing #${b2.activeHetIdx + 1} · Δv = 0.0 m/s`;
+    } else {
+      document.getElementById('b2HetDist').textContent = 'Neck too tight';
+      document.getElementById('b2OverlayHet').textContent = 'Lower C_J to intersect tubes';
+    }
+  }
+
+  function renderBench2() {
+    if (!b2.data) return;
+    const { o1, o2, wu1, ws2, extL1S, extL2U, het } = b2.data;
+    const mc = document.getElementById('b2MainCanvas');
+    const { ctx, w, h } = setupHiDPI(mc);
+    drawStarfield(ctx, w, h);
+    ctx.drawImage(b2.hillCanvas, 0, 0, w, h);
+
+    // Axis line
+    const [_, oy] = worldToScreen(0, 0, b2.view, w, h);
+    ctx.strokeStyle = 'rgba(130, 165, 225, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+
+    // Poincare section line x = 1 - mu
+    if (b2.layers.sec) {
+      const [sx] = worldToScreen(1 - b2.mu, 0, b2.view, w, h);
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(229, 107, 139, 0.65)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(240, 145, 170, 0.85)';
+      ctx.font = '600 10.5px ui-monospace, monospace';
+      ctx.fillText('Section U₁ (x = 1−μ)', sx + 6, 22);
+    }
+
+    function drawTube(tube, color, lw) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      for (const tr of tube.trajectories) {
+        if (tr.pts.length < 2) continue;
+        ctx.beginPath();
+        for (let i = 0; i < tr.pts.length; i++) {
+          const [px, py] = worldToScreen(tr.pts[i][0], tr.pts[i][1], b2.view, w, h);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    if (b2.layers.ext) {
+      drawTube(extL1S, 'rgba(56, 226, 212, 0.24)', 1.0);
+      drawTube(extL2U, 'rgba(246, 169, 68, 0.24)', 1.0);
+    }
+    if (b2.layers.wu1) drawTube(wu1, 'rgba(246, 169, 68, 0.42)', 1.15);
+    if (b2.layers.ws2) drawTube(ws2, 'rgba(56, 226, 212, 0.42)', 1.15);
+
+    // Draw L1 & L2 Lyapunov orbits crisply
+    function drawOrbit(orb, col, label) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      orb.samples.forEach((s, i) => {
+        const [px, py] = worldToScreen(s.state[0], s.state[1], b2.view, w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      const [lx, ly] = worldToScreen(orb.x0, 0, b2.view, w, h);
+      ctx.fillStyle = col;
+      ctx.font = '700 11px ui-monospace, monospace';
+      ctx.fillText(label, lx + (label === 'L1' ? -24 : 8), ly - 8);
+    }
+    drawOrbit(o1, '#ffd08a', 'L1');
+    drawOrbit(o2, '#8ef5ec', 'L2');
+
+    // Moon
+    const [mx, my] = worldToScreen(1 - b2.mu, 0, b2.view, w, h);
+    const mg = ctx.createRadialGradient(mx, my, 1, mx, my, 18);
+    mg.addColorStop(0, 'rgba(235, 242, 255, 1)');
+    mg.addColorStop(0.5, 'rgba(205, 218, 240, 0.35)');
+    mg.addColorStop(1, 'rgba(205, 218, 240, 0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(mx, my, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e6edf8';
+    ctx.beginPath(); ctx.arc(mx, my, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cfd9ec';
+    ctx.font = '600 10.5px sans-serif';
+    ctx.fillText('Moon', mx + 10, my + 4);
+
+    // Active Zero-dv Heteroclinic Orbit + animated spacecraft
+    const activeConn = het.connections[b2.activeHetIdx];
+    if (b2.layers.het && activeConn) {
+      const tr = activeConn.trajectory;
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 225, 105, 0.65)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#ffe169';
+      ctx.lineWidth = 2.7;
+      ctx.beginPath();
+      for (let i = 0; i < tr.length; i++) {
+        const [px, py] = worldToScreen(tr[i].x, tr[i].y, b2.view, w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Interpolate spacecraft position at b2.animT
+      const curT = b2.animT % activeConn.totalTime;
+      let pt = tr[0];
+      for (let i = 1; i < tr.length; i++) {
+        if (tr[i].t >= curT) {
+          const f = (curT - tr[i - 1].t) / Math.max(1e-9, tr[i].t - tr[i - 1].t);
+          pt = {
+            x: tr[i - 1].x + f * (tr[i].x - tr[i - 1].x),
+            y: tr[i - 1].y + f * (tr[i].y - tr[i - 1].y)
+          };
+          break;
+        }
+      }
+      const [bx, by] = worldToScreen(pt.x, pt.y, b2.view, w, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(bx, by, 4.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffe169';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(bx, by, 9.5, 0, Math.PI * 2); ctx.stroke();
+
+      const phase = curT < activeConn.totalTime * 0.42 ? 'Departing L1 Lyapunov'
+        : curT < activeConn.totalTime * 0.58 ? 'Crossing Lunar Poincaré Gate'
+        : 'Capturing onto L2 Lyapunov (Δv = 0)';
+      document.getElementById('b2OverlayProbe').textContent = `Day ${(curT * 4.3425).toFixed(1)} · ${phase}`;
+    }
+
+    document.getElementById('b2OverlayTop').textContent = `C_J = ${b2.CJ.toFixed(4)} · Earth–Moon Lunar Neck`;
+    if (activeBench === 2) {
+      document.getElementById('hdrTelemetry').innerHTML = `L1↔L2 Heteroclinic · C<sub>J</sub> = <b>${b2.CJ.toFixed(4)}</b>`;
+    }
+
+    // Poincare Section Canvas (y vs vy)
+    renderBench2Poincare();
+  }
+
+  function renderBench2Poincare() {
+    const pc = document.getElementById('b2PoincareCanvas');
+    const { ctx, w, h } = setupHiDPI(pc);
+    ctx.fillStyle = '#060b16';
+    ctx.fillRect(0, 0, w, h);
+
+    const { het } = b2.data;
+    const allPts = het.loop1.concat(het.loop2);
+    if (!allPts.length) return;
+
+    let yMin = 999, yMax = -999, vyMin = 999, vyMax = -999;
+    for (const p of allPts) {
+      if (p.y < yMin) yMin = p.y;
+      if (p.y > yMax) yMax = p.y;
+      if (p.vy < vyMin) vyMin = p.vy;
+      if (p.vy > vyMax) vyMax = p.vy;
+    }
+    const padY = Math.max(0.03, (yMax - yMin) * 0.22);
+    const padVy = Math.max(0.06, (vyMax - vyMin) * 0.25);
+    yMin -= padY; yMax += padY; vyMin -= padVy; vyMax += padVy;
+
+    const ml = 44, mr = 16, mt = 28, mb = 28;
+    const pw = w - ml - mr, ph = h - mt - mb;
+    const toX = y => ml + ((y - yMin) / (yMax - yMin)) * pw;
+    const toY = vy => mt + (1 - (vy - vyMin) / (vyMax - vyMin)) * ph;
+
+    // Grid & axes
+    ctx.strokeStyle = 'rgba(100, 130, 185, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(ml, mt, pw, ph);
+    if (vyMin < 0 && vyMax > 0) {
+      const zy = toY(0);
+      ctx.beginPath(); ctx.moveTo(ml, zy); ctx.lineTo(ml + pw, zy); ctx.stroke();
+    }
+    if (yMin < 0 && yMax > 0) {
+      const zx = toX(0);
+      ctx.beginPath(); ctx.moveTo(zx, mt); ctx.lineTo(zx, mt + ph); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#7e93ba';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(`y = ${yMin.toFixed(2)}`, ml, h - 8);
+    ctx.fillText(`y = ${yMax.toFixed(2)}`, w - mr - 54, h - 8);
+    ctx.fillText(`ẏ=${vyMax.toFixed(2)}`, 4, mt + 9);
+    ctx.fillText(`ẏ=${vyMin.toFixed(2)}`, 4, mt + ph);
+
+    function drawLoop(loop, stroke, fill) {
+      if (loop.length < 3) return;
+      ctx.strokeStyle = stroke;
+      ctx.fillStyle = fill;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      loop.forEach((p, i) => {
+        const px = toX(p.y), py = toY(p.vy);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    drawLoop(het.loop1, '#f6a944', 'rgba(246, 169, 68, 0.12)');
+    drawLoop(het.loop2, '#38e2d4', 'rgba(56, 226, 212, 0.12)');
+
+    // Intersections (clickable!)
+    b2.poincareHitsPx = [];
+    het.connections.forEach((c, i) => {
+      const px = toX(c.y), py = toY(c.vy);
+      b2.poincareHitsPx.push({ idx: i, px, py });
+      const active = i === b2.activeHetIdx;
+      ctx.strokeStyle = active ? '#ffe169' : 'rgba(255, 225, 105, 0.65)';
+      ctx.lineWidth = active ? 2.2 : 1.3;
+      ctx.beginPath(); ctx.arc(px, py, active ? 7.5 : 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffe169';
+      ctx.beginPath(); ctx.arc(px, py, active ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Small legend inside Poincare corner
+    ctx.font = '600 10px sans-serif';
+    ctx.fillStyle = '#f6a944'; ctx.fillText('● Wᵘ(L1)', w - 135, 18);
+    ctx.fillStyle = '#38e2d4'; ctx.fillText('● Wˢ(L2)', w - 68, 18);
+  }
+
+  // ==================== BENCH III: 3D HALOS & HITEN 1991 DUEL ====================
+  const b3 = {
+    halos: null,
+    selectedHaloId: 'l2_nrho_gateway',
+    camYaw: -0.68,
+    camPitch: 0.36,
+    camDrag: null,
+    haloPhase: 0,
+    duel: null,
+    duelPlaying: true,
+    duelProgress: 0.0 // 0..1
+  };
+
+  function initBench3Data() {
+    b3.halos = E.getEarthMoon3DHaloPresets();
+    b3.duel = E.computeTransferDuel();
+
+    // Populate 3D Halo buttons
+    const list = document.getElementById('b3HaloList');
+    list.innerHTML = '';
+    for (const h of b3.halos) {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn' + (h.id === b3.selectedHaloId ? ' active' : '');
+      btn.dataset.id = h.id;
+      btn.innerHTML = `<span style="color:${h.color};">●</span> ${h.name.replace('Earth–Moon ', '')}<small>T = ${h.periodDays.toFixed(2)} d · C_J = ${h.CJ.toFixed(3)}</small>`;
+      btn.onclick = () => {
+        b3.selectedHaloId = h.id;
+        list.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.id === h.id));
+        updateB3HaloMetrics();
+        renderBench3Halo();
+      };
+      list.appendChild(btn);
+    }
+    updateB3HaloMetrics();
+
+    // Populate Duel comparison table
+    const { blt, hoh } = b3.duel;
+    document.getElementById('b3DuelTable').innerHTML = `
+      <tr>
+        <td style="color: var(--het); font-family: var(--sans); font-weight: 600;">Belbruno–Miller BLT (Hiten)</td>
+        <td class="num">${blt.flightDays.toFixed(1)} d</td>
+        <td class="num">${(blt.apogeeKm / 1e6).toFixed(2)}M km</td>
+        <td class="num" style="color: var(--good);">${Math.round(blt.loiCircKmS * 1000)} m/s</td>
+        <td class="num" style="color: var(--good);">${blt.E_Moon.toFixed(3)} ✓</td>
+      </tr>
+      <tr>
+        <td style="color: var(--stable); font-family: var(--sans); font-weight: 600;">Direct Hohmann (Apollo)</td>
+        <td class="num">${hoh.flightDays.toFixed(1)} d</td>
+        <td class="num">0.38M km</td>
+        <td class="num" style="color: var(--forbidden);">${Math.round(hoh.loiCircKmS * 1000)} m/s</td>
+        <td class="num" style="color: var(--forbidden);">+${hoh.E_Moon.toFixed(3)} ✗</td>
+      </tr>
+    `;
+  }
+
+  function updateB3HaloMetrics() {
+    const h = b3.halos.find(o => o.id === b3.selectedHaloId) || b3.halos[0];
+    if (!h) return;
+    document.getElementById('b3HaloT').textContent = `${h.periodDays.toFixed(2)} d`;
+    document.getElementById('b3HaloCJ').textContent = h.CJ.toFixed(4);
+    document.getElementById('b3HaloZ').textContent = `z₀ = ${Math.round(h.state0[2] * E.SYSTEMS.earthMoon.lStarKm).toLocaleString()} km`;
+    document.getElementById('b3HaloErr').textContent = h.closureErr.toExponential(1);
+    document.getElementById('b3HaloNote').innerHTML = `<b>${h.name}:</b> ${h.subtitle}. Computed live via 6×6 State Transition Matrix single-shooting to <b>${h.closureErr.toExponential(1)}</b> closure error.`;
+  }
+
+  function project3D(x, y, z, w, h) {
+    // Center around Moon (1 - mu, 0, 0)
+    const cx = x - (1 - E.SYSTEMS.earthMoon.mu);
+    const cy = y;
+    const cz = z;
+    const cyaw = Math.cos(b3.camYaw), syaw = Math.sin(b3.camYaw);
+    const cp = Math.cos(b3.camPitch), sp = Math.sin(b3.camPitch);
+    const rx = cx * cyaw - cy * syaw;
+    const ry = cx * syaw + cy * cyaw;
+    const rz = cz;
+    const y2 = ry * cp - rz * sp;
+    const z2 = ry * sp + rz * cp;
+    const dist = 0.88;
+    const fov = Math.min(w, h) * 1.48;
+    const depth = dist - y2;
+    const scale = fov / Math.max(0.25, depth);
+    return [w * 0.5 + rx * scale, h * 0.5 - z2 * scale, depth, scale];
+  }
+
+  function renderBench3Halo() {
+    if (!b3.halos) return;
+    const c = document.getElementById('b3HaloCanvas');
+    const { ctx, w, h } = setupHiDPI(c);
+    drawStarfield(ctx, w, h);
+
+    const mu = E.SYSTEMS.earthMoon.mu;
+    const L = E.computeLagrangePoints(mu);
+
+    // Ecliptic z=0 reference rings around Moon
+    ctx.strokeStyle = 'rgba(110, 145, 210, 0.17)';
+    ctx.lineWidth = 1;
+    for (const rad of [0.1, 0.2, 0.3]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const [px, py] = project3D(1 - mu + rad * Math.cos(a), rad * Math.sin(a), 0, w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Earth-Moon x-axis line
+    const [ax0, ay0] = project3D(0.68, 0, 0, w, h);
+    const [ax1, ay1] = project3D(1.28, 0, 0, w, h);
+    ctx.strokeStyle = 'rgba(150, 185, 240, 0.28)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(ax0, ay0); ctx.lineTo(ax1, ay1); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Direction arrow toward Earth
+    ctx.fillStyle = '#5ca8ff';
+    ctx.font = '600 10.5px ui-monospace, monospace';
+    ctx.fillText('← Earth', ax0 - 10, ay0 - 6);
+
+    // L1 & L2 markers
+    for (const lp of [L.L1, L.L2]) {
+      const [lx, ly] = project3D(lp.x, 0, 0, w, h);
+      ctx.strokeStyle = '#f6a944';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 5); ctx.lineTo(lx + 5, ly); ctx.lineTo(lx, ly + 5); ctx.lineTo(lx - 5, ly); ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = '#f6a944';
+      ctx.fillText(lp.name, lx + 7, ly + 4);
+    }
+
+    // Moon sphere
+    const [mx, my, _, msc] = project3D(1 - mu, 0, 0, w, h);
+    const mr = Math.max(8, 0.017 * msc);
+    const mg = ctx.createRadialGradient(mx - mr * 0.3, my - mr * 0.3, 1, mx, my, mr);
+    mg.addColorStop(0, '#f4f7fc');
+    mg.addColorStop(0.7, '#b7c3d8');
+    mg.addColorStop(1, '#687791');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+
+    // Draw all 4 3D Halo orbits (selected one bright + animated spacecraft)
+    for (const orb of b3.halos) {
+      const sel = orb.id === b3.selectedHaloId;
+      ctx.save();
+      if (sel) {
+        ctx.shadowColor = orb.color;
+        ctx.shadowBlur = 10;
+      }
+      ctx.strokeStyle = orb.color;
+      ctx.globalAlpha = sel ? 0.96 : 0.32;
+      ctx.lineWidth = sel ? 2.5 : 1.25;
+      ctx.beginPath();
+      orb.pts.forEach((p, i) => {
+        const [px, py] = project3D(p[0], p[1], p[2], w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      if (sel) {
+        // Vertical drop line from spacecraft to ecliptic plane (makes 3D height unmistakable!)
+        const idx = Math.floor(((b3.haloPhase / orb.T) % 1) * orb.pts.length);
+        const pt = orb.pts[idx];
+        const [sx, sy] = project3D(pt[0], pt[1], pt[2], w, h);
+        const [gx, gy] = project3D(pt[0], pt[1], 0, w, h);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(gx, gy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = orb.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 8.5, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  }
+
+  function renderBench3Duel() {
+    if (!b3.duel) return;
+    const { blt, hoh } = b3.duel;
+    const c = document.getElementById('b3DuelCanvas');
+    const { ctx, w, h } = setupHiDPI(c);
+    drawStarfield(ctx, w, h);
+
+    // View spanning [-4.2, +4.2] around Earth-Moon so full 1.39M km solar loop fits crisply with margin
+    const view = { cx: -0.25, cy: 0.15, spanY: 8.3 };
+    const [ox, oy, sc] = worldToScreen(0, 0, view, w, h);
+    const mu = E.BCR4BP.mu;
+
+    // Moon orbit circle (radius 1.0 = 384,400 km) & 1.4M km WSB halo ring
+    ctx.strokeStyle = 'rgba(170, 195, 240, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(ox, oy, 1.0 * sc, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.setLineDash([4, 6]);
+    ctx.strokeStyle = 'rgba(246, 169, 68, 0.26)';
+    ctx.beginPath(); ctx.arc(ox, oy, 3.62 * sc, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(246, 169, 68, 0.65)';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText('WSB ~1.39M km', ox + 2.35 * sc, oy - 2.95 * sc);
+
+    // Earth & Moon
+    const [ex, ey] = worldToScreen(-mu, 0, view, w, h);
+    const [mx, my] = worldToScreen(1 - mu, 0, view, w, h);
+    ctx.fillStyle = '#5ca8ff'; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dfe7f5'; ctx.beginPath(); ctx.arc(mx, my, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#a8c6f0'; ctx.font = '600 10px sans-serif';
+    ctx.fillText('Earth', ex - 36, ey + 4);
+    ctx.fillText('Moon', mx + 8, my + 4);
+
+    const prog = b3.duelProgress;
+    const bIdx = Math.min(blt.pts.length - 1, Math.floor(prog * (blt.pts.length - 1)));
+    const hIdx = Math.min(hoh.pts.length - 1, Math.floor(prog * (hoh.pts.length - 1)));
+
+    // Sun direction vector arrow (in rotating frame for BLT)
+    const sunAng = blt.pts[bIdx].sunAng;
+    const sx0 = w - 58, sy0 = h - 42;
+    ctx.strokeStyle = 'rgba(255, 207, 102, 0.32)';
+    ctx.beginPath(); ctx.arc(sx0, sy0, 22, 0, Math.PI * 2); ctx.stroke();
+    const sdx = Math.cos(sunAng) * 19, sdy = -Math.sin(sunAng) * 19;
+    ctx.strokeStyle = '#ffcf66';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 + sdx, sy0 + sdy); ctx.stroke();
+    ctx.fillStyle = '#ffcf66';
+    ctx.beginPath(); ctx.arc(sx0 + sdx, sy0 + sdy, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '600 9.5px ui-monospace, monospace';
+    ctx.fillText('SUN ☀', sx0 - 18, sy0 + 34);
+
+    // Full ghost paths
+    function drawGhost(pts, col) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const [px, py] = worldToScreen(p.x, p.y, view, w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    }
+    drawGhost(blt.pts, 'rgba(255, 225, 105, 0.22)');
+    drawGhost(hoh.pts, 'rgba(56, 226, 212, 0.25)');
+
+    // Active progress arcs
+    function drawProgress(pts, idx, col, glow) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.3;
+      if (glow) { ctx.shadowColor = col; ctx.shadowBlur = 7; }
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i++) {
+        const [px, py] = worldToScreen(pts[i].x, pts[i].y, view, w, h);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+      const cur = pts[idx];
+      const [bx, by] = worldToScreen(cur.x, cur.y, view, w, h);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(bx, by, 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+    drawProgress(hoh.pts, hIdx, '#38e2d4', false);
+    drawProgress(blt.pts, bIdx, '#ffe169', true);
+
+    const curB = blt.pts[bIdx];
+    const curH = hoh.pts[hIdx];
+    document.getElementById('b3DuelDay').textContent =
+      `BLT Day ${curB.days.toFixed(1)} / ${blt.flightDays.toFixed(1)} · Hohmann Day ${curH.days.toFixed(1)} / ${hoh.flightDays.toFixed(1)}`;
+    const capPill = document.getElementById('b3DuelCapture');
+    if (curB.captured) {
+      capPill.textContent = `BLT CAPTURED! E_Moon = ${curB.E_Moon.toFixed(3)} < 0`;
+      capPill.style.color = '#4be39a';
+      capPill.style.borderColor = 'rgba(75, 227, 154, 0.6)';
+    } else {
+      capPill.textContent = `BLT E_Moon = +${curB.E_Moon.toFixed(3)} · Hoh = +${curH.E_Moon.toFixed(3)}`;
+      capPill.style.color = '#d6e2f7';
+      capPill.style.borderColor = 'rgba(56, 86, 140, 0.5)';
+    }
+    document.getElementById('b3ScrubVal').textContent = `${Math.round(prog * 100)}%`;
+    document.getElementById('b3ScrubSlider').value = Math.round(prog * 1000);
+    if (activeBench === 3) {
+      document.getElementById('hdrTelemetry').innerHTML = `Hiten BLT <b>E = −0.049</b> vs Hohmann <b>+0.314</b>`;
+    }
+
+    // Lunar Keplerian Energy E_Moon(t) chart (focus on final 25% approach to perilune!)
+    renderBench3Energy(prog);
+  }
+
+  function renderBench3Energy(prog) {
+    const ec = document.getElementById('b3EnergyCanvas');
+    const { ctx, w, h } = setupHiDPI(ec);
+    ctx.fillStyle = '#070c18';
+    ctx.fillRect(0, 0, w, h);
+
+    const { blt, hoh } = b3.duel;
+    const ml = 36, mr = 14, mt = 24, mb = 14;
+    const pw = w - ml - mr, ph = h - mt - mb;
+    const eMin = -0.18, eMax = 0.65;
+    const toY = e => mt + (1 - (Math.max(eMin, Math.min(eMax, e)) - eMin) / (eMax - eMin)) * ph;
+
+    // Emerald ballistic capture zone E < 0
+    const yZero = toY(0);
+    ctx.fillStyle = 'rgba(75, 227, 154, 0.11)';
+    ctx.fillRect(ml, yZero, pw, mt + ph - yZero);
+    ctx.strokeStyle = 'rgba(75, 227, 154, 0.65)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(ml, yZero); ctx.lineTo(ml + pw, yZero); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#4be39a';
+    ctx.font = '600 9.5px ui-monospace, monospace';
+    ctx.fillText('E=0', 6, yZero + 3);
+    ctx.fillText('CAPTURED', w - 66, mt + ph - 3);
+
+    function drawCurve(pts, col) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < pts.length; i++) {
+        const f = i / (pts.length - 1);
+        const px = ml + f * pw;
+        const py = toY(pts[i].E_Moon);
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    drawCurve(hoh.pts, '#38e2d4');
+    drawCurve(blt.pts, '#ffe169');
+
+    // Playhead cursor
+    const cx = ml + prog * pw;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, mt); ctx.lineTo(cx, mt + ph); ctx.stroke();
+  }
+
+  // ==================== INTERACTION WIRING ====================
+  function initUI() {
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        const id = parseInt(btn.dataset.bench, 10);
+        activeBench = id;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.bench').forEach((s, i) => s.classList.toggle('active', i + 1 === id));
+        if (id === 2 && !b2.data) recomputeBench2(b2.CJ);
+        if (id === 3 && !b3.halos) initBench3Data();
+        if (id === 1) { b1.hillDirty = true; renderBench1(); }
+        if (id === 2) renderBench2();
+        if (id === 3) { renderBench3Halo(); renderBench3Duel(); }
+      };
+    });
+
+    // Bench I Presets
+    const grid = document.getElementById('b1PresetGrid');
+    for (const key of Object.keys(E.SANDBOX_PRESETS)) {
+      const p = E.SANDBOX_PRESETS[key];
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn';
+      btn.dataset.id = key;
+      btn.innerHTML = `${p.name}<small>${E.SYSTEMS[p.system].name}</small>`;
+      btn.onclick = () => loadB1Preset(key);
+      grid.appendChild(btn);
+    }
+
+    // Bench I Sliders & Buttons
+    document.getElementById('b1MuSlider').oninput = (ev) => {
+      b1.mu = parseFloat(ev.target.value);
+      document.getElementById('b1MuVal').textContent = b1.mu.toFixed(5);
+      updateB1LagrangeUI();
+      if (b1.state) {
+        b1.c0 = E.jacobiConstant(b1.state, b1.mu);
+        b1.CJView = b1.c0;
+        document.getElementById('b1CJVal').textContent = b1.CJView.toFixed(4);
+      }
+      renderBench1();
+    };
+    document.querySelectorAll('#bench1 .notch[data-mu]').forEach(btn => {
+      btn.onclick = () => {
+        b1.mu = parseFloat(btn.dataset.mu);
+        document.getElementById('b1MuSlider').value = b1.mu;
+        document.getElementById('b1MuVal').textContent = b1.mu.toFixed(5);
+        updateB1LagrangeUI();
+        renderBench1();
+      };
+    });
+    document.getElementById('b1CJSlider').oninput = (ev) => {
+      b1.CJView = parseFloat(ev.target.value);
+      document.getElementById('b1CJVal').textContent = b1.CJView.toFixed(4);
+      b1.hillDirty = true;
+      renderBench1();
+    };
+    document.getElementById('b1PlayBtn').onclick = () => {
+      b1.playing = !b1.playing;
+      document.getElementById('b1PlayBtn').textContent = b1.playing ? 'Pause' : 'Play';
+    };
+    document.getElementById('b1ResetBtn').onclick = () => loadB1Preset(b1.presetId);
+
+    function applyBurn(sign) {
+      if (!b1.state) return;
+      const spd = Math.hypot(b1.state[2], b1.state[3]);
+      const dv = 0.015 * sign; // ~15 m/s in Earth-Moon units
+      if (spd > 1e-6) {
+        b1.state[2] += (b1.state[2] / spd) * dv;
+        b1.state[3] += (b1.state[3] / spd) * dv;
+      } else {
+        b1.state[2] += dv;
+      }
+      b1.c0 = E.jacobiConstant(b1.state, b1.mu);
+      b1.CJView = b1.c0;
+      b1.maxCErr = 0;
+      document.getElementById('b1CJSlider').value = b1.CJView.toFixed(4);
+      document.getElementById('b1CJVal').textContent = b1.CJView.toFixed(4);
+      b1.hillDirty = true;
+      renderBench1();
+    }
+    document.getElementById('b1BoostPro').onclick = () => applyBurn(1);
+    document.getElementById('b1BoostRet').onclick = () => applyBurn(-1);
+
+    // Bench I click-drag slingshot launch
+    const b1Canvas = document.getElementById('b1Canvas');
+    b1Canvas.addEventListener('pointerdown', ev => {
+      const r = b1Canvas.getBoundingClientRect();
+      const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+      const [wx, wy] = screenToWorld(sx, sy, b1.view, r.width, r.height);
+      b1.drag = { wx, wy, cx: sx, cy: sy };
+      b1Canvas.setPointerCapture(ev.pointerId);
+    });
+    b1Canvas.addEventListener('pointermove', ev => {
+      if (!b1.drag) return;
+      const r = b1Canvas.getBoundingClientRect();
+      b1.drag.cx = ev.clientX - r.left;
+      b1.drag.cy = ev.clientY - r.top;
+      renderBench1();
+    });
+    b1Canvas.addEventListener('pointerup', ev => {
+      if (!b1.drag) return;
+      const r = b1Canvas.getBoundingClientRect();
+      const [wx2, wy2] = screenToWorld(ev.clientX - r.left, ev.clientY - r.top, b1.view, r.width, r.height);
+      const vx = (wx2 - b1.drag.wx) * 1.1;
+      const vy = (wy2 - b1.drag.wy) * 1.1;
+      b1.state = [b1.drag.wx, b1.drag.wy, vx, vy];
+      b1.t = 0;
+      b1.c0 = E.jacobiConstant(b1.state, b1.mu);
+      b1.CJView = b1.c0;
+      b1.maxCErr = 0;
+      b1.trailRot = [[b1.state[0], b1.state[1]]];
+      b1.trailInert = [E.rotatingToInertial(b1.state[0], b1.state[1], 0)];
+      b1.drag = null;
+      document.getElementById('b1CJSlider').value = b1.CJView.toFixed(4);
+      document.getElementById('b1CJVal').textContent = b1.CJView.toFixed(4);
+      b1.hillDirty = true;
+      renderBench1();
+    });
+
+    // Bench II controls
+    document.getElementById('b2CJSlider').onchange = (ev) => recomputeBench2(parseFloat(ev.target.value));
+    document.querySelectorAll('.b2-cj-btn').forEach(btn => {
+      btn.onclick = () => recomputeBench2(parseFloat(btn.dataset.cj));
+    });
+    document.getElementById('b2PlayBtn').onclick = () => {
+      b2.playing = !b2.playing;
+      document.getElementById('b2PlayBtn').textContent = b2.playing ? 'Pause' : 'Play';
+    };
+    document.getElementById('b2LaunchHet').onclick = () => {
+      b2.animT = 0;
+      b2.playing = true;
+      document.getElementById('b2PlayBtn').textContent = 'Pause';
+    };
+    document.querySelectorAll('#b2LayerToggles .chip').forEach(ch => {
+      ch.onclick = () => {
+        const k = ch.dataset.layer;
+        b2.layers[k] = !b2.layers[k];
+        ch.classList.toggle('on', b2.layers[k]);
+        renderBench2();
+      };
+    });
+    document.getElementById('b2PoincareCanvas').addEventListener('click', ev => {
+      const r = ev.currentTarget.getBoundingClientRect();
+      const x = ev.clientX - r.left, y = ev.clientY - r.top;
+      for (const h of b2.poincareHitsPx) {
+        if (Math.hypot(x - h.px, y - h.py) < 16) {
+          b2.activeHetIdx = h.idx;
+          b2.animT = 0;
+          updateB2ActiveHetUI();
+          renderBench2();
+          break;
+        }
+      }
+    });
+
+    // Bench III controls
+    const haloCanvas = document.getElementById('b3HaloCanvas');
+    haloCanvas.addEventListener('pointerdown', ev => {
+      b3.camDrag = { x: ev.clientX, y: ev.clientY, yaw: b3.camYaw, pitch: b3.camPitch };
+      haloCanvas.setPointerCapture(ev.pointerId);
+    });
+    haloCanvas.addEventListener('pointermove', ev => {
+      if (!b3.camDrag) return;
+      b3.camYaw = b3.camDrag.yaw + (ev.clientX - b3.camDrag.x) * 0.008;
+      b3.camPitch = Math.max(-1.4, Math.min(1.4, b3.camDrag.pitch + (ev.clientY - b3.camDrag.y) * 0.008));
+      renderBench3Halo();
+    });
+    haloCanvas.addEventListener('pointerup', () => { b3.camDrag = null; });
+    document.getElementById('b3ResetCam').onclick = () => {
+      b3.camYaw = -0.68; b3.camPitch = 0.36; renderBench3Halo();
+    };
+    document.getElementById('b3DuelPlay').onclick = () => {
+      b3.duelPlaying = !b3.duelPlaying;
+      document.getElementById('b3DuelPlay').textContent = b3.duelPlaying ? 'Pause' : 'Play';
+    };
+    document.getElementById('b3DuelReplay').onclick = () => {
+      b3.duelProgress = 0;
+      b3.duelPlaying = true;
+      document.getElementById('b3DuelPlay').textContent = 'Pause';
+      renderBench3Duel();
+    };
+    document.getElementById('b3ScrubSlider').oninput = (ev) => {
+      b3.duelPlaying = false;
+      document.getElementById('b3DuelPlay').textContent = 'Play';
+      b3.duelProgress = parseInt(ev.target.value, 10) / 1000;
+      renderBench3Duel();
+    };
+
+    window.addEventListener('resize', () => {
+      b1.hillDirty = true;
+      if (activeBench === 1) renderBench1();
+      else if (activeBench === 2) renderBench2();
+      else { renderBench3Halo(); renderBench3Duel(); }
+    });
+  }
+
+  // ==================== ANIMATION LOOP (AUTO-PAUSES WHEN HIDDEN) ====================
+  let lastTs = 0;
+  let rafId = null;
+
+  function tick(ts) {
+    if (pageHidden) { rafId = null; return; }
+    const dtSec = Math.min(0.05, lastTs ? (ts - lastTs) / 1000 : 0.016);
+    lastTs = ts;
+
+    if (activeBench === 1 && b1.playing && !b1.drag) {
+      stepB1Simulation(dtSec * 0.9);
+      renderBench1();
+    } else if (activeBench === 2 && b2.data && b2.playing) {
+      b2.animT += dtSec * 1.35;
+      renderBench2();
+    } else if (activeBench === 3 && b3.halos) {
+      b3.haloPhase += dtSec * 0.72;
+      renderBench3Halo();
+      if (b3.duelPlaying) {
+        b3.duelProgress += dtSec * 0.095;
+        if (b3.duelProgress >= 1.0) b3.duelProgress = 0.0;
+        renderBench3Duel();
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    pageHidden = document.hidden;
+    if (!pageHidden && !rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  // Boot
+  initUI();
+  loadB1Preset('l1Hopper');
+  stepB1Simulation(3.8);
+  renderBench1();
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chroma &amp; Nanostructure — Three Ways Matter Makes Color</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%23eab308'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23191c24'/%3E%3Cpolygon points='32,10 54,50 10,50' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="spectrum-bar" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="hub-link" href="../index.html">← Interactive Labs Hub</a>
+      <div class="title-block">
+        <h1>Chroma &amp; Nanostructure</h1>
+        <p class="subtitle">Three ways matter shapes the 400–700 nm spectrum: 1808 watercolor blots, 3.7 × 6.4 Å Maya clay tunnels &amp; living photonics</p>
+      </div>
+    </div>
+    <nav class="bench-tabs" aria-label="Optical benches">
+      <button class="bench-tab active" data-bench="gartside">
+        <span class="tab-num">I</span>
+        <span class="tab-text"><strong>Gartside 1808</strong><small>31-Band Kubelka–Munk</small></span>
+      </button>
+      <button class="bench-tab" data-bench="maya">
+        <span class="tab-num">II</span>
+        <span class="tab-text"><strong>Maya Blue</strong><small>3.7 × 6.4 Å Clay Armor</small></span>
+      </button>
+      <button class="bench-tab" data-bench="photonics">
+        <span class="tab-num">III</span>
+        <span class="tab-text"><strong>Living Photonics</strong><small>Pollia vs. Ultra-Black</small></span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- ==================== BENCH I: GARTSIDE 1808 ==================== -->
+    <section id="bench-gartside" class="bench active">
+      <div class="bench-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <div class="toolbar-group">
+              <span class="group-label">1808 Folio Plates</span>
+              <button class="chip active" data-plate="prismProof">Blue × Yellow Proof</button>
+              <button class="chip" data-plate="poppy">Scarlet Poppy</button>
+              <button class="chip" data-plate="dogRose">White Dog Rose</button>
+              <button class="chip" data-plate="wildHops">Wild Hops</button>
+              <button class="chip subtle" id="btn-clear-paper">Clear Rag</button>
+            </div>
+            <div class="toolbar-group">
+              <span class="group-label">Optical Engine</span>
+              <div class="segmented" id="mix-mode-toggle">
+                <button class="seg-btn active" data-mode="km">31-Band Kubelka–Munk</button>
+                <button class="seg-btn" data-mode="rgb">Naive RGB Pixels</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-frame rag-frame">
+            <canvas id="canvas-gartside" width="760" height="470"></canvas>
+            <div class="canvas-hint">Click or drag on Whatman cotton rag paper to drop wet-on-wet blots · Hover to inspect pixel R(&lambda;)</div>
+          </div>
+
+          <div class="plate-caption">
+            <div>
+              <strong id="plate-title">Optical Proof · Blue × Yellow = Green</strong>
+              <span id="plate-subtitle">Overlapping Ultramarine &amp; Gamboge blots — green emerges strictly from 31-band K–M radiative transfer.</span>
+            </div>
+            <span class="mono-pill" id="gartside-mode-badge">KUBELKA–MUNK · 31 BANDS</span>
+          </div>
+        </div>
+
+        <aside class="controls-card">
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>1808 Historical Pigments</h2>
+              <span class="tiny-meta" id="active-pigment-era">Lapis Lazuli · Gartside 1808</span>
+            </div>
+            <div class="pigment-grid" id="pigment-grid"></div>
+            <p class="field-note" id="active-pigment-note"></p>
+            <div class="slider-row">
+              <label for="blot-size">Blot Radius <span id="blot-size-val" class="mono">0.16</span></label>
+              <input type="range" id="blot-size" min="0.08" max="0.28" step="0.01" value="0.16" />
+            </div>
+            <div class="slider-row">
+              <label for="blot-wash">Pigment Load (Optical Depth) <span id="blot-wash-val" class="mono">68%</span></label>
+              <input type="range" id="blot-wash" min="0.20" max="0.95" step="0.05" value="0.68" />
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Illuminant (Eye-Centered Optics)</h2>
+              <span class="tiny-meta">CIE 1931 2° Observer</span>
+            </div>
+            <div class="segmented full" id="illuminant-toggle">
+              <button class="seg-btn active" data-ill="d65">D65 Daylight</button>
+              <button class="seg-btn" data-ill="gallery">3000K Lamp</button>
+              <button class="seg-btn" data-ill="candle">1808 Candle</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Ultramarine + Gamboge Proof</h2>
+              <span class="tiny-meta">45% / 55% Mix</span>
+            </div>
+            <div class="proof-strip">
+              <div class="proof-box">
+                <div class="swatch-lg" id="swatch-km"></div>
+                <div class="proof-meta">
+                  <strong>31-Band K–M</strong>
+                  <span class="mono" id="label-km">#0b6d48 · H 157°</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="swatch-lg" id="swatch-rgb"></div>
+                <div class="proof-meta">
+                  <strong>Naive RGB</strong>
+                  <span class="mono" id="label-rgb">#8b9e5c · H 77°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Sampled Reflectance R(&lambda;)</h2>
+              <span class="mono-swatch-tag">
+                <span class="mini-dot" id="sample-dot"></span>
+                <span id="sample-hex" class="mono">#0b6d48</span>
+              </span>
+            </div>
+            <canvas id="canvas-gartside-spec" class="spec-canvas" width="380" height="145"></canvas>
+            <p class="history-blurb">
+              <strong>Mary Gartside (1808)</strong> published her abstract color blots two years <em>before</em> Goethe’s <em>Theory of Colours</em> (1810), placing the beholder’s eye at the center of optics inside a discreet watercolor treatise.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== BENCH II: MAYA BLUE ==================== -->
+    <section id="bench-maya" class="bench">
+      <div class="bench-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <div class="toolbar-group">
+              <span class="group-label">Clay Host Structure</span>
+              <div class="segmented" id="maya-clay-toggle">
+                <button class="seg-btn active" data-clay="palygorskite">Palygorskite (3.7 × 6.4 Å Tunnels)</button>
+                <button class="seg-btn" data-clay="kaolinite">Kaolinite (Flat Sheets · Control)</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <button class="chip" id="btn-maya-cold">Cold Mix (25°C)</button>
+              <button class="chip active" id="btn-maya-sweet">Chichén Itzá Firing (140°C)</button>
+              <button class="chip danger" id="btn-maya-acid">Drop Boiling HNO₃ Acid</button>
+            </div>
+          </div>
+
+          <div class="canvas-frame mineral-frame">
+            <canvas id="canvas-maya" width="760" height="455"></canvas>
+          </div>
+
+          <div class="plate-caption">
+            <div>
+              <strong>Host–Guest Nanocomposite Armor (~700 CE · Bonampak &amp; Chichén Itzá)</strong>
+              <span id="maya-status-line">At 140°C with copal resin, zeolitic H₂O leaves the 3.7 × 6.4 Å tunnels so planar indigo &amp; dehydroindigo lock onto Al³⁺ sites.</span>
+            </div>
+            <span class="mono-pill" id="maya-armor-badge">LOCKED · 95% SURVIVAL</span>
+          </div>
+        </div>
+
+        <aside class="controls-card">
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Thermal Synthesis &amp; Acid Attack</h2>
+              <span class="tiny-meta">Nanopore Kinetics</span>
+            </div>
+            <div class="slider-row">
+              <label for="maya-temp">Heating Temperature <span id="maya-temp-val" class="mono">140°C</span></label>
+              <input type="range" id="maya-temp" min="20" max="300" step="5" value="140" />
+            </div>
+            <div class="slider-row">
+              <label for="maya-copal">Copal Tree Resin Catalyst <span id="maya-copal-val" class="mono">85%</span></label>
+              <input type="range" id="maya-copal" min="0" max="1" step="0.05" value="0.85" />
+            </div>
+            <div class="slider-row">
+              <label for="maya-acid">Boiling Nitric Acid (HNO₃) Bath <span id="maya-acid-val" class="mono">0%</span></label>
+              <input type="range" id="maya-acid" min="0" max="1" step="0.05" value="0" />
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Before vs. After Boiling HNO₃</h2>
+              <span class="tiny-meta">31-Band CIE D65</span>
+            </div>
+            <div class="proof-strip">
+              <div class="proof-box">
+                <div class="swatch-lg" id="maya-swatch-pre"></div>
+                <div class="proof-meta">
+                  <strong>Synthesized</strong>
+                  <span class="mono" id="maya-hex-pre">#0062b6</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="swatch-lg" id="maya-swatch-post"></div>
+                <div class="proof-meta">
+                  <strong>After HNO₃</strong>
+                  <span class="mono" id="maya-hex-post">#0062b6</span>
+                </div>
+              </div>
+            </div>
+            <div class="kpi-grid-3">
+              <div class="kpi-mini">
+                <span>Tunnel Lock</span>
+                <strong id="kpi-maya-lock">93.7%</strong>
+              </div>
+              <div class="kpi-mini">
+                <span>Dehydroindigo</span>
+                <strong id="kpi-maya-dehydro">76.5%</strong>
+              </div>
+              <div class="kpi-mini">
+                <span>Acid Survival</span>
+                <strong id="kpi-maya-survive">100.0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Indigo → Maya Turquoise Shift</h2>
+              <span class="tiny-meta">400–700 nm</span>
+            </div>
+            <canvas id="canvas-maya-spec" class="spec-canvas" width="380" height="155"></canvas>
+            <p class="history-blurb">
+              Heating plant indigo with palygorskite clay &amp; copal drives out channel water (100–150°C). Planar dye molecules slide inside the <strong>3.7 × 6.4 Å</strong> tunnels, partially oxidize into turquoise dehydroindigo, and become physically unreachable by boiling nitric acid.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== BENCH III: LIVING PHOTONICS ==================== -->
+    <section id="bench-photonics" class="bench">
+      <div class="photonics-switcher">
+        <button class="photo-mode-btn active" data-pmode="pollia">
+          <span class="mode-badge blue">30% REFLECTANCE · ZERO PIGMENT</span>
+          <strong><em>Pollia condensata</em> · African Marble Berry</strong>
+          <small>Dual-chiral helicoidal cellulose Bragg crystals (Vignolini et al. 2012)</small>
+        </button>
+        <button class="photo-mode-btn" data-pmode="ultrablack">
+          <span class="mode-badge dark">0.044% REFLECTANCE · 99.96% TRAPPED</span>
+          <strong>Deep-Sea Ultra-Black Fish · <em>Oneirodes</em> &amp; <em>Cyclothone</em></strong>
+          <small>Elongated capsule melanosome sideways light trap (Osborn &amp; Johnsen 2020)</small>
+        </button>
+      </div>
+
+      <!-- SUB-BENCH III-A: POLLIA CONDENSATA -->
+      <div id="sub-pollia" class="bench-grid">
+        <div class="stage-card">
+          <div class="stage-toolbar">
+            <div class="toolbar-group">
+              <span class="group-label">Circular Analyzer</span>
+              <div class="segmented" id="pollia-analyzer">
+                <button class="seg-btn active" data-an="unpol">Unpolarized</button>
+                <button class="seg-btn" data-an="LCP">LCP (Left)</button>
+                <button class="seg-btn" data-an="RCP">RCP (Right)</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <span class="mono-pill" id="pollia-bragg-pill">λB = 459 nm · 30.8%</span>
+            </div>
+          </div>
+
+          <div class="canvas-frame microscopy-frame">
+            <canvas id="canvas-pollia" width="760" height="450"></canvas>
+            <div class="canvas-hint">Click any epicarp cell on the berry mosaic to inspect its half-pitch p &amp; L/R cellulose chirality</div>
+          </div>
+
+          <div class="plate-caption">
+            <div>
+              <strong>Pointillist Structural Blue &amp; Bouligand Cellulose Cutaway</strong>
+              <span id="pollia-cell-info">Selected cell: Left-Handed (LCP) · half-pitch p = 150 nm · λB = 2·n̄·p·cos θ = 459 nm</span>
+            </div>
+            <span class="mono-pill" id="pollia-chirality-badge">DUAL-CHIRAL (L + R)</span>
+          </div>
+        </div>
+
+        <aside class="controls-card">
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Helicoidal Cell Wall Optics</h2>
+              <span class="tiny-meta">n̄ = 1.53 · Δn = 0.065</span>
+            </div>
+            <div class="slider-row">
+              <label for="pollia-pitch">Mean Half-Pitch p (180° Twist) <span id="pollia-pitch-val" class="mono">150 nm</span></label>
+              <input type="range" id="pollia-pitch" min="120" max="200" step="1" value="150" />
+            </div>
+            <div class="slider-row">
+              <label for="pollia-layers">Cellulose Stack Layers N <span id="pollia-layers-val" class="mono">24</span></label>
+              <input type="range" id="pollia-layers" min="4" max="36" step="1" value="24" />
+            </div>
+            <div class="slider-row">
+              <label for="pollia-angle">Viewing Angle θ (Bragg Blue-Shift) <span id="pollia-angle-val" class="mono">0°</span></label>
+              <input type="range" id="pollia-angle" min="0" max="65" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>1974 Kew Herbarium Aging Test</h2>
+              <span class="tiny-meta" id="pollia-age-val">0 years</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="pollia-age" min="0" max="52" step="1" value="0" aria-label="Herbarium age in years" />
+            </div>
+            <div class="proof-strip">
+              <div class="proof-box">
+                <div class="swatch-lg" id="swatch-pollia-struct"></div>
+                <div class="proof-meta">
+                  <strong>Pollia Cellulose</strong>
+                  <span class="mono" id="label-pollia-struct">0% Fade · Bragg</span>
+                </div>
+              </div>
+              <div class="proof-box">
+                <div class="swatch-lg" id="swatch-pollia-pigment"></div>
+                <div class="proof-meta">
+                  <strong>Organic Pigment</strong>
+                  <span class="mono" id="label-pollia-pigment">Fresh Anthocyanin</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Coupled-Mode Bragg Stop-Band</h2>
+              <span class="tiny-meta">Co-Handed vs. Cross</span>
+            </div>
+            <canvas id="canvas-pollia-spec" class="spec-canvas" width="380" height="150"></canvas>
+            <p class="history-blurb">
+              Unlike almost all chiral plant tissues, <em>Pollia condensata</em> grows <strong>both left- and right-handed</strong> helicoidal cells in one berry. Its 1974 Kew herbarium specimen still gleams at ~30% reflectance with zero blue pigment.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- SUB-BENCH III-B: DEEP-SEA ULTRA-BLACK FISH -->
+      <div id="sub-ultrablack" class="bench-grid hidden">
+        <div class="stage-card abyssal-card">
+          <div class="stage-toolbar abyssal-toolbar">
+            <div class="toolbar-group">
+              <span class="group-label">Architecture</span>
+              <button class="chip dark-chip" data-ds="bare">Bare Dermis</button>
+              <button class="chip dark-chip" data-ds="spheres">Spheres</button>
+              <button class="chip dark-chip active" data-ds="oneirodes">Oneirodes</button>
+              <button class="chip dark-chip" data-ds="cyclothone">Black Gut</button>
+            </div>
+            <div class="toolbar-group">
+              <button class="chip dark-chip accent-cyan" id="btn-fire-photons">Fire 480 nm Pulse</button>
+            </div>
+          </div>
+
+          <div class="canvas-frame abyssal-frame">
+            <canvas id="canvas-ultrablack" width="760" height="450"></canvas>
+          </div>
+
+          <div class="plate-caption abyssal-caption">
+            <div>
+              <strong id="ds-species">Oneirodes · Dreamer Anglerfish (Osborn &amp; Johnsen 2020)</strong>
+              <span id="ds-note">Continuous surface sheet of elongated capsules (aspect ~2.6:1) scatters photons sideways into neighbors until 99.95%+ die.</span>
+            </div>
+            <span class="mono-pill cyan-pill" id="ds-refl-pill">0.037% REFL · 480 nm</span>
+          </div>
+        </div>
+
+        <aside class="controls-card abyssal-controls">
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Photometric Light-Trap Meter</h2>
+              <span class="tiny-meta">4,000-Photon Monte Carlo</span>
+            </div>
+            <div class="kpi-grid-3 dark-kpis">
+              <div class="kpi-mini dark-kpi">
+                <span>Reflectance</span>
+                <strong id="kpi-ds-refl" class="cyan-text">0.037%</strong>
+              </div>
+              <div class="kpi-mini dark-kpi">
+                <span>Absorbed</span>
+                <strong id="kpi-ds-abs">99.963%</strong>
+              </div>
+              <div class="kpi-mini dark-kpi">
+                <span>Mean Bounces</span>
+                <strong id="kpi-ds-bounces">4.2</strong>
+              </div>
+            </div>
+            <div class="darkness-scale">
+              <div class="scale-labels">
+                <span>0.01% (Abyssal)</span>
+                <span>0.5% (Ultra-Black)</span>
+                <span>30% (Pollia)</span>
+              </div>
+              <div class="scale-track">
+                <div class="scale-threshold" title="0.5% ultra-black threshold"></div>
+                <div class="scale-marker" id="ds-scale-marker"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head">
+              <h2>Melanosome Geometry</h2>
+              <span class="tiny-meta">n_water 1.33 · n_mel 1.70</span>
+            </div>
+            <div class="slider-row">
+              <label for="ds-aspect">Capsule Aspect Ratio (a/b) <span id="ds-aspect-val" class="mono">2.6 : 1</span></label>
+              <input type="range" id="ds-aspect" min="1.0" max="3.2" step="0.1" value="2.6" />
+            </div>
+            <div class="slider-row">
+              <label for="ds-packing">Packing Density φ <span id="ds-packing-val" class="mono">88%</span></label>
+              <input type="range" id="ds-packing" min="0.10" max="0.92" step="0.02" value="0.88" />
+            </div>
+            <div class="slider-row">
+              <label for="ds-melabs">Melanin Absorption (480 nm) <span id="ds-melabs-val" class="mono">82%</span></label>
+              <input type="range" id="ds-melabs" min="0.20" max="0.90" step="0.02" value="0.82" />
+            </div>
+            <div class="slider-row">
+              <label for="ds-gap">Unpigmented Epidermal Gap <span id="ds-gap-val" class="mono">0%</span></label>
+              <input type="range" id="ds-gap" min="0.00" max="0.35" step="0.02" value="0.00" />
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <p class="history-blurb dark-blurb">
+              Convergently evolved in at least <strong>16 deep-sea fish lineages</strong> (Davis, Osborn &amp; Johnsen 2020): instead of exotic nanotubes, tightly packed capsule melanosomes deflect bioluminescent <code>480 nm</code> searchlights <em>sideways</em> into neighboring granules. Bristlemouths even line their <strong>stomachs</strong> this way so swallowed glowing prey stays hidden.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

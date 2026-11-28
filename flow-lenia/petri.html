@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flow Lenia — Live Interactive Petri Dish</title>
+<style>
+  :root {
+    --bg: #060911;
+    --panel: #0d1321;
+    --panel2: #11192c;
+    --border: #1e2a45;
+    --text: #e2ebfa;
+    --muted: #8295b5;
+    --accent: #38e8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 25% 0%, #101b33 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 18px 22px;
+  }
+  .shell { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.02em; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .nav-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.85rem;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  .nav-link:hover { border-color: var(--accent); }
+  .layout {
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .dish-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  canvas#dish {
+    width: 528px;
+    height: 528px;
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid #22304f;
+    background: #06080f;
+    cursor: crosshair;
+    image-rendering: auto;
+  }
+  .bar-wrap {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .share-bar {
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: #080c16;
+    border: 1px solid var(--border);
+  }
+  .share-seg { height: 100%; transition: width 0.15s linear; }
+  .hint {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .card h2 {
+    margin: 0 0 10px 0;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat .k { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+  .stat .v { font-size: 1.02rem; font-weight: 600; color: var(--accent); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.83rem;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #050a14; border-color: var(--accent); font-weight: 600; }
+  button.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .sp-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    padding: 7px 10px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  .sp-share { margin-left: auto; color: var(--muted); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 115px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+  }
+  .slider-row:last-child { margin-bottom: 0; }
+  input[type=range] { accent-color: var(--accent); width: 100%; }
+  .val-lbl { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>Flow Lenia — Live Interactive Petri Dish</h1>
+      <div class="sub">Real-time Float64 2D FFT + Exact 3×3 Reintegration Tracking + Localized 12-D Genomes</div>
+    </div>
+    <div class="btn-row">
+      <a class="nav-link" href="gallery.html">← Experiments Gallery</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="dish-card">
+      <canvas id="dish" width="528" height="528"></canvas>
+      <div class="bar-wrap">
+        <div class="share-bar" id="share-bar"></div>
+        <div class="hint">Click or drag on the petri dish to seed organisms · Exact mass conservation holds continuously</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="card">
+        <h2>Live Conservation & Telemetry</h2>
+        <div class="stats-grid">
+          <div class="stat"><div class="k">Step</div><div class="v" id="st-step">0</div></div>
+          <div class="stat"><div class="k">FPS</div><div class="v" id="st-fps">0.0</div></div>
+          <div class="stat"><div class="k">Total Mass</div><div class="v" id="st-mass">0.00</div></div>
+          <div class="stat"><div class="k">Rel Mass Drift</div><div class="v" id="st-drift">0.00e+0</div></div>
+          <div class="stat"><div class="k">Active Area</div><div class="v" id="st-active">0.0%</div></div>
+          <div class="stat"><div class="k">Grid</div><div class="v" id="st-grid">96×96</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Simulation & Presets</h2>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button id="btn-play" class="primary">Pause</button>
+          <button id="btn-step">Step +1</button>
+          <button id="btn-clear">Clear Dish</button>
+        </div>
+        <div class="btn-row">
+          <button onclick="loadPreset('soup')">Primordial Soup</button>
+          <button onclick="loadPreset('gliders')">Dipole Glider Race</button>
+          <button onclick="loadPreset('collision')">Dense Collision</button>
+          <button onclick="toggleGrid()" id="btn-grid">Grid: 96×96</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Species Brush (Click Dish to Seed)</h2>
+        <div class="species-grid" id="species-grid"></div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button id="btn-dipole" class="active" onclick="toggleDipole()">Seed: Asymmetric Dipole</button>
+          <button onclick="randomizeBrush()">+ Mutate Current</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Physics & Rendering</h2>
+        <div class="slider-row">
+          <span>Timestep dt</span>
+          <input id="sl-dt" type="range" min="0.20" max="2.50" step="0.05" value="1.40" />
+          <span class="val-lbl" id="lbl-dt">1.40</span>
+        </div>
+        <div class="slider-row">
+          <span>Repulsion θ_A</span>
+          <input id="sl-theta" type="range" min="0.9" max="2.6" step="0.05" value="1.60" />
+          <span class="val-lbl" id="lbl-theta">1.60</span>
+        </div>
+        <div class="slider-row">
+          <span>Mutation Rate</span>
+          <input id="sl-mut" type="range" min="0" max="0.004" step="0.0002" value="0.0004" />
+          <span class="val-lbl" id="lbl-mut">0.0004</span>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="active" id="vm-hybrid" onclick="setViewMode('hybrid')">Hybrid Glow</button>
+          <button id="vm-channels" onclick="setViewMode('channels')">Chemical RGB</button>
+          <button id="vm-species" onclick="setViewMode('species')">Species ID</button>
+          <button id="btn-flow" onclick="toggleFlow()">Flow Arrows: Off</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === Exact Float64 Radix-2 2D FFT (Supports N=64, 128) ===
+// For 96x96 we actually use N=64 or N=128 (power of 2). Default N=64 (ultra smooth 50+ FPS) or N=128 (crisp HD)!
+let N = 128;
+
+function makeFFT(n) {
+  const cos = new Float64Array(n >> 1);
+  const sin = new Float64Array(n >> 1);
+  for (let i = 0; i < (n >> 1); i++) {
+    const ang = -2 * Math.PI * i / n;
+    cos[i] = Math.cos(ang);
+    sin[i] = Math.sin(ang);
+  }
+  const bitrev = new Int32Array(n);
+  const bits = Math.round(Math.log2(n));
+  for (let i = 0; i < n; i++) {
+    let r = 0, x = i;
+    for (let b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; }
+    bitrev[i] = r;
+  }
+
+  function fft1d(re, im, inv) {
+    for (let i = 0; i < n; i++) {
+      const j = bitrev[i];
+      if (j > i) {
+        let t = re[i]; re[i] = re[j]; re[j] = t;
+        t = im[i]; im[i] = im[j]; im[j] = t;
+      }
+    }
+    const sign = inv ? -1 : 1;
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1;
+      const step = n / size;
+      for (let i = 0; i < n; i += size) {
+        for (let k = 0; k < half; k++) {
+          const idx = k * step;
+          const wr = cos[idx];
+          const wi = sign * sin[idx];
+          const a = i + k, b = a + half;
+          const tr = wr * re[b] - wi * im[b];
+          const ti = wr * im[b] + wi * re[b];
+          re[b] = re[a] - tr;
+          im[b] = im[a] - ti;
+          re[a] += tr;
+          im[a] += ti;
+        }
+      }
+    }
+    if (inv) {
+      const invN = 1 / n;
+      for (let i = 0; i < n; i++) { re[i] *= invN; im[i] *= invN; }
+    }
+  }
+
+  const tmpRe = new Float64Array(n);
+  const tmpIm = new Float64Array(n);
+
+  function fft2d(re, im, inv) {
+    // Rows
+    for (let y = 0; y < n; y++) {
+      const off = y * n;
+      for (let x = 0; x < n; x++) { tmpRe[x] = re[off + x]; tmpIm[x] = im[off + x]; }
+      fft1d(tmpRe, tmpIm, inv);
+      for (let x = 0; x < n; x++) { re[off + x] = tmpRe[x]; im[off + x] = tmpIm[x]; }
+    }
+    // Cols
+    for (let x = 0; x < n; x++) {
+      for (let y = 0; y < n; y++) { tmpRe[y] = re[y * n + x]; tmpIm[y] = im[y * n + x]; }
+      fft1d(tmpRe, tmpIm, inv);
+      for (let y = 0; y < n; y++) { re[y * n + x] = tmpRe[y]; im[y * n + x] = tmpIm[y]; }
+    }
+  }
+  return { fft2d };
+}
+
+// === Species Library ===
+const SPECIES = [
+  { name: 'Cyan Glider',    color: '#33e6ff', rgb: [0.20, 0.90, 1.00], genome: [1.2, 1.0, 1.0, 0.5, 0.3, 0.3,  0.9, 0.9, 0.9, -0.4, -0.4, -0.4] },
+  { name: 'Coral Ring',     color: '#ff598c', rgb: [1.00, 0.35, 0.55], genome: [0.6, 1.3, 0.7, 1.1, 1.0, 0.6,  0.4, -0.3, 0.5, 0.7, 0.2, -0.2] },
+  { name: 'Lime Swimmer',   color: '#8cff4d', rgb: [0.55, 1.00, 0.30], genome: [0.9, 0.9, 1.1, 0.2, 0.8, 0.4,  1.2, -0.6, 0.8, -0.8, 1.1, -0.5] },
+  { name: 'Manta Glider',   color: '#ffc726', rgb: [1.00, 0.78, 0.15], genome: [1.206, 0.692, 0.357, 1.162, 0.876, 0.713, -0.65, 0.81, -0.314, -1.184, 1.306, -1.218] },
+  { name: 'Rocket Dipole',  color: '#b86bff', rgb: [0.72, 0.42, 1.00], genome: [0.98, 0.55, 1.018, 0.573, 1.036, 0.28, -0.544, -1.212, -1.073, 0.198, -0.674, 0.093] },
+  { name: 'Tangerine Pulse',color: '#ff852e', rgb: [1.00, 0.52, 0.18], genome: [0.8, 0.6, 0.9, 0.7, 0.7, -0.4, 1.3, 0.8, -0.6, 0.9, -0.3, 1.0] },
+];
+
+const KERNEL_SPECS = [
+  [0, 0, 1.00, [0.50], [0.15], [1.0], 0.15, 0.025],
+  [1, 1, 1.00, [0.50], [0.15], [1.0], 0.16, 0.028],
+  [2, 2, 1.00, [0.50], [0.15], [1.0], 0.14, 0.024],
+  [0, 0, 0.85, [0.28, 0.72], [0.12, 0.12], [1.0, 0.7], 0.20, 0.035],
+  [1, 1, 0.90, [0.30, 0.75], [0.11, 0.13], [0.8, 1.0], 0.18, 0.032],
+  [2, 2, 0.80, [0.35, 0.78], [0.13, 0.11], [1.0, 0.6], 0.22, 0.040],
+  [0, 1, 0.95, [0.50], [0.16], [1.0], 0.15, 0.035],
+  [1, 2, 0.95, [0.50], [0.16], [1.0], 0.15, 0.035],
+  [2, 0, 0.95, [0.50], [0.16], [1.0], 0.15, 0.035],
+  [1, 0, 0.70, [0.45], [0.18], [1.0], 0.19, 0.045],
+  [2, 1, 0.70, [0.45], [0.18], [1.0], 0.19, 0.045],
+  [0, 2, 0.70, [0.45], [0.18], [1.0], 0.19, 0.045],
+];
+
+const C = 3;
+const M = KERNEL_SPECS.length;
+
+let sim = null;
+let running = true;
+let selectedSpecies = 3;
+let dipoleMode = true;
+let viewMode = 'hybrid';
+let showFlow = false;
+
+function overlap1D(mu, k, s) {
+  const hi = Math.min(mu + s, k + 0.5);
+  const lo = Math.max(mu - s, k - 0.5);
+  return hi > lo ? (hi - lo) / (2 * s) : 0;
+}
+
+class FlowLeniaJS {
+  constructor(size) {
+    this.N = size;
+    this.NN = size * size;
+    this.baseR = size >= 128 ? 12 : 9;
+    this.dt = 1.40;
+    this.thetaA = 1.60;
+    this.nRep = 2.0;
+    this.spreadS = 0.65;
+    this.maxStep = 2.5;
+    this.mutRate = 0.0004;
+    this.stepCount = 0;
+    this.refMass = 0;
+
+    this.fft = makeFFT(size);
+    this.A = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.newA = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.P = new Float64Array(this.NN * M);
+    this.newP = new Float64Array(this.NN * M);
+    this.sid = new Int8Array(this.NN).fill(-1);
+    this.newSid = new Int8Array(this.NN).fill(-1);
+    this.bestScore = new Float64Array(this.NN);
+
+    this.U = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.Asum = new Float64Array(this.NN);
+    this.Fy = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.Fx = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.dAy = new Float64Array(this.NN);
+    this.dAx = new Float64Array(this.NN);
+    this.dUy = new Float64Array(this.NN);
+    this.dUx = new Float64Array(this.NN);
+
+    this.fftRe = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.fftIm = [new Float64Array(this.NN), new Float64Array(this.NN), new Float64Array(this.NN)];
+    this.convRe = new Float64Array(this.NN);
+    this.convIm = new Float64Array(this.NN);
+
+    // Precompute 12 kernel FFTs
+    this.kerRe = [];
+    this.kerIm = [];
+    for (let m = 0; m < M; m++) {
+      const [src, dst, rad, centers, widths, heights] = KERNEL_SPECS[m];
+      const R = Math.max(3, rad * this.baseR);
+      const kr = new Float64Array(this.NN);
+      const ki = new Float64Array(this.NN);
+      let sum = 0;
+      for (let y = 0; y < size; y++) {
+        const dy = y <= size / 2 ? y : y - size;
+        for (let x = 0; x < size; x++) {
+          const dx = x <= size / 2 ? x : x - size;
+          const dist = Math.hypot(dy, dx) / R;
+          if (dist <= 1.0) {
+            let v = 0;
+            for (let r = 0; r < centers.length; r++) {
+              const t = (dist - centers[r]) / widths[r];
+              v += heights[r] * Math.exp(-0.5 * t * t);
+            }
+            kr[y * size + x] = v;
+            sum += v;
+          }
+        }
+      }
+      if (sum > 0) for (let i = 0; i < this.NN; i++) kr[i] /= sum;
+      this.fft.fft2d(kr, ki, false);
+      this.kerRe.push(kr);
+      this.kerIm.push(ki);
+    }
+  }
+
+  clear() {
+    for (let c = 0; c < C; c++) this.A[c].fill(0);
+    this.P.fill(0);
+    this.sid.fill(-1);
+    this.stepCount = 0;
+    this.refMass = 0;
+  }
+
+  totalMass() {
+    let s = 0;
+    for (let c = 0; c < C; c++) {
+      const ac = this.A[c];
+      for (let i = 0; i < this.NN; i++) s += ac[i];
+    }
+    return s;
+  }
+
+  seedBlob(cy, cx, radius, genome, spIdx, density = 1.05, weights = [0.34, 0.33, 0.33]) {
+    const n = this.N;
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const dist = Math.hypot(dy, dx);
+        if (dist > radius) continue;
+        const env = Math.max(0, 1 - (dist / radius) ** 2);
+        const y = ((cy + dy) % n + n) % n;
+        const x = ((cx + dx) % n + n) % n;
+        const idx = y * n + x;
+        for (let c = 0; c < C; c++) {
+          const noise = 0.25 + 0.75 * Math.random();
+          this.A[c][idx] += density * weights[c] * env * noise;
+        }
+        const off = idx * M;
+        for (let m = 0; m < M; m++) this.P[off + m] = genome[m];
+        this.sid[idx] = spIdx;
+      }
+    }
+    this.refMass = this.totalMass();
+  }
+
+  seedDipole(cy, cx, genome, spIdx) {
+    const r = this.N >= 128 ? 10 : 7;
+    const d = this.N >= 128 ? 4 : 3;
+    const ang = Math.random() * Math.PI * 2;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    this.seedBlob(Math.round(cy - sa * d), Math.round(cx - ca * d), r, genome, spIdx, 0.92, [0.80, 0.10, 0.10]);
+    this.seedBlob(Math.round(cy + sa * d), Math.round(cx + ca * d), r, genome, spIdx, 0.92, [0.10, 0.80, 0.10]);
+    this.seedBlob(Math.round(cy - ca * d * 0.8), Math.round(cx + sa * d * 0.8), r, genome, spIdx, 0.92, [0.10, 0.10, 0.80]);
+  }
+
+  sobel(src, outY, outX) {
+    const n = this.N;
+    const mask = n - 1;
+    for (let y = 0; y < n; y++) {
+      const ym = ((y - 1) & mask) * n;
+      const y0 = y * n;
+      const yp = ((y + 1) & mask) * n;
+      for (let x = 0; x < n; x++) {
+        const xm = (x - 1) & mask;
+        const xp = (x + 1) & mask;
+        const ul = src[ym + xm], u = src[ym + x], ur = src[ym + xp];
+        const l  = src[y0 + xm],                  r  = src[y0 + xp];
+        const dl = src[yp + xm], d = src[yp + x], dr = src[yp + xp];
+        outX[y0 + x] = (2 * (r - l) + (ur - ul) + (dr - dl)) * 0.125;
+        outY[y0 + x] = (2 * (d - u) + (dl - ul) + (dr - ur)) * 0.125;
+      }
+    }
+  }
+
+  step() {
+    const n = this.N, NN = this.NN, mask = n - 1;
+
+    // 1. Channel FFTs
+    for (let c = 0; c < C; c++) {
+      this.fftRe[c].set(this.A[c]);
+      this.fftIm[c].fill(0);
+      this.fft.fft2d(this.fftRe[c], this.fftIm[c], false);
+      this.U[c].fill(0);
+    }
+
+    // 2. Affinity map U via 12 radial FFT kernels modulated by local genome P
+    for (let m = 0; m < M; m++) {
+      const spec = KERNEL_SPECS[m];
+      const src = spec[0], dst = spec[1], mu = spec[6], sig = spec[7];
+      const inv2Sig2 = -0.5 / (sig * sig);
+      const aRe = this.fftRe[src], aIm = this.fftIm[src];
+      const kRe = this.kerRe[m], kIm = this.kerIm[m];
+      const cRe = this.convRe, cIm = this.convIm;
+      for (let i = 0; i < NN; i++) {
+        cRe[i] = aRe[i] * kRe[i] - aIm[i] * kIm[i];
+        cIm[i] = aRe[i] * kIm[i] + aIm[i] * kRe[i];
+      }
+      this.fft.fft2d(cRe, cIm, true);
+      const Udst = this.U[dst];
+      const P = this.P;
+      for (let i = 0; i < NN; i++) {
+        const diff = cRe[i] - mu;
+        const g = 2.0 * Math.exp(diff * diff * inv2Sig2) - 1.0;
+        Udst[i] += P[i * M + m] * g;
+      }
+    }
+
+    // 3. Flow field F = (1 - alpha) grad(U) - alpha grad(A_sum)
+    const A0 = this.A[0], A1 = this.A[1], A2 = this.A[2];
+    const Asum = this.Asum;
+    for (let i = 0; i < NN; i++) Asum[i] = A0[i] + A1[i] + A2[i];
+    this.sobel(Asum, this.dAy, this.dAx);
+
+    const invTheta = 1.0 / this.thetaA;
+    for (let c = 0; c < C; c++) {
+      this.sobel(this.U[c], this.dUy, this.dUx);
+      const Fyc = this.Fy[c], Fxc = this.Fx[c];
+      for (let i = 0; i < NN; i++) {
+        let alpha = (Asum[i] * invTheta);
+        alpha = alpha * alpha;
+        if (alpha > 1.0) alpha = 1.0;
+        let sy = this.dt * ((1 - alpha) * this.dUy[i] - alpha * this.dAy[i]);
+        let sx = this.dt * ((1 - alpha) * this.dUx[i] - alpha * this.dAx[i]);
+        const spd = Math.hypot(sy, sx);
+        if (spd > this.maxStep) {
+          const sc = this.maxStep / spd;
+          sy *= sc; sx *= sc;
+        }
+        Fyc[i] = sy;
+        Fxc[i] = sx;
+      }
+    }
+
+    // 4. Exact 3x3 Reintegration Tracking + Gumbel-max stochastic genome advection
+    const s = this.spreadS;
+    for (let c = 0; c < C; c++) this.newA[c].fill(0);
+    this.newP.set(this.P);
+    this.newSid.set(this.sid);
+    this.bestScore.fill(-Infinity);
+
+    for (let c = 0; c < C; c++) {
+      const Ac = this.A[c], nAc = this.newA[c];
+      const Fyc = this.Fy[c], Fxc = this.Fx[c];
+      for (let y = 0; y < n; y++) {
+        const row = y * n;
+        for (let x = 0; x < n; x++) {
+          const i = row + x;
+          const mass = Ac[i];
+          if (mass <= 0) continue;
+          const muy = y + Fyc[i];
+          const mux = x + Fxc[i];
+          const by = Math.floor(muy + 0.5);
+          const bx = Math.floor(mux + 0.5);
+
+          const wy0 = overlap1D(muy, by - 1, s);
+          const wy1 = overlap1D(muy, by,     s);
+          const wy2 = overlap1D(muy, by + 1, s);
+          const wx0 = overlap1D(mux, bx - 1, s);
+          const wx1 = overlap1D(mux, bx,     s);
+          const wx2 = overlap1D(mux, bx + 1, s);
+
+          const wys = [wy0, wy1, wy2];
+          const wxs = [wx0, wx1, wx2];
+          const srcSid = this.sid[i];
+          const srcPOff = i * M;
+
+          for (let iy = 0; iy < 3; iy++) {
+            const wy = wys[iy];
+            if (wy === 0) continue;
+            const dyRow = ((by + iy - 1) & mask) * n;
+            for (let ix = 0; ix < 3; ix++) {
+              const wx = wxs[ix];
+              if (wx === 0) continue;
+              const flux = mass * wy * wx;
+              const dst = dyRow + ((bx + ix - 1) & mask);
+              nAc[dst] += flux;
+              if (flux > 1e-12) {
+                const u = 1e-12 + (1 - 2e-12) * Math.random();
+                const gScore = Math.log(flux) - Math.log(-Math.log(u));
+                if (gScore > this.bestScore[dst]) {
+                  this.bestScore[dst] = gScore;
+                  this.newSid[dst] = srcSid;
+                  const dstOff = dst * M;
+                  for (let m = 0; m < M; m++) this.newP[dstOff + m] = this.P[srcPOff + m];
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Swap buffers
+    for (let c = 0; c < C; c++) {
+      const tmp = this.A[c]; this.A[c] = this.newA[c]; this.newA[c] = tmp;
+    }
+    const tmpP = this.P; this.P = this.newP; this.newP = tmpP;
+    const tmpS = this.sid; this.sid = this.newSid; this.newSid = tmpS;
+
+    // Rare mutation
+    if (this.mutRate > 0) {
+      for (let i = 0; i < NN; i++) {
+        if (this.A[0][i] + this.A[1][i] + this.A[2][i] > 0.05 && Math.random() < this.mutRate) {
+          const off = i * M;
+          for (let m = 0; m < M; m++) {
+            const v = this.P[off + m] + (Math.random() - 0.5) * 0.14;
+            this.P[off + m] = Math.max(-1.5, Math.min(2.0, v));
+          }
+        }
+      }
+    }
+    this.stepCount++;
+  }
+}
+
+// === Rendering & UI ===
+const canvas = document.getElementById('dish');
+const ctx = canvas.getContext('2d');
+let offCanvas = document.createElement('canvas');
+let offCtx = null;
+let imgData = null;
+
+function initSim(size) {
+  N = size;
+  sim = new FlowLeniaJS(size);
+  offCanvas.width = size;
+  offCanvas.height = size;
+  offCtx = offCanvas.getContext('2d');
+  imgData = offCtx.createImageData(size, size);
+  document.getElementById('st-grid').textContent = `${size}×${size}`;
+  document.getElementById('btn-grid').textContent = `Grid: ${size}×${size}`;
+}
+
+function buildSpeciesUI() {
+  const grid = document.getElementById('species-grid');
+  grid.innerHTML = SPECIES.map((sp, i) => `
+    <button class="sp-btn ${i === selectedSpecies ? 'active' : ''}" onclick="selectSpecies(${i})" id="sp-btn-${i}">
+      <span class="dot" style="background:${sp.color}"></span>
+      <span>${sp.name}</span>
+      <span class="sp-share" id="sp-sh-${i}">0%</span>
+    </button>
+  `).join('');
+
+  document.getElementById('share-bar').innerHTML = SPECIES.map((sp, i) =>
+    `<div class="share-seg" id="seg-${i}" style="background:${sp.color}; width:0%;"></div>`
+  ).join('');
+}
+
+function selectSpecies(i) {
+  selectedSpecies = i;
+  SPECIES.forEach((_, j) => {
+    const el = document.getElementById(`sp-btn-${j}`);
+    if (el) el.classList.toggle('active', j === i);
+  });
+}
+
+function toggleDipole() {
+  dipoleMode = !dipoleMode;
+  const btn = document.getElementById('btn-dipole');
+  btn.classList.toggle('active', dipoleMode);
+  btn.textContent = dipoleMode ? 'Seed: Asymmetric Dipole' : 'Seed: Symmetric Blob';
+}
+
+function randomizeBrush() {
+  const sp = SPECIES[selectedSpecies];
+  sp.genome = sp.genome.map((v, i) => {
+    const delta = (Math.random() - 0.5) * 0.55;
+    return Number(Math.max(i < 6 ? 0.1 : -1.5, Math.min(1.6, v + delta)).toFixed(3));
+  });
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  ['hybrid', 'channels', 'species'].forEach(m => {
+    document.getElementById(`vm-${m}`).classList.toggle('active', m === mode);
+  });
+}
+
+function toggleFlow() {
+  showFlow = !showFlow;
+  const btn = document.getElementById('btn-flow');
+  btn.classList.toggle('active', showFlow);
+  btn.textContent = showFlow ? 'Flow Arrows: On' : 'Flow Arrows: Off';
+}
+
+function toggleGrid() {
+  initSim(N === 128 ? 64 : 128);
+  loadPreset('gliders');
+}
+
+function loadPreset(kind) {
+  sim.clear();
+  const s = sim.N;
+  if (kind === 'soup') {
+    const pos = [[0.28,0.28],[0.28,0.72],[0.50,0.20],[0.50,0.80],[0.74,0.34],[0.74,0.68]];
+    pos.forEach(([fy, fx], i) => {
+      sim.seedDipole(Math.round(fy * s), Math.round(fx * s), SPECIES[i].genome, i);
+    });
+  } else if (kind === 'gliders') {
+    const picks = [3, 4, 2, 0, 3, 4];
+    for (let k = 0; k < picks.length; k++) {
+      const ang = (k / picks.length) * Math.PI * 2;
+      const cy = Math.round(s * (0.5 + 0.28 * Math.sin(ang)));
+      const cx = Math.round(s * (0.5 + 0.28 * Math.cos(ang)));
+      const sp = picks[k];
+      sim.seedDipole(cy, cx, SPECIES[sp].genome, sp);
+    }
+  } else if (kind === 'collision') {
+    let idx = 0;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        const cy = Math.round(s * (0.20 + r * 0.30));
+        const cx = Math.round(s * (0.16 + c * 0.23 + (r % 2 ? 0.08 : 0)));
+        const sp = idx % SPECIES.length;
+        sim.seedDipole(cy, cx, SPECIES[sp].genome, sp);
+        idx++;
+      }
+    }
+  }
+}
+
+function renderDish() {
+  const data = imgData.data;
+  const NN = sim.NN;
+  const A0 = sim.A[0], A1 = sim.A[1], A2 = sim.A[2];
+  const sid = sim.sid;
+  const shares = new Float64Array(SPECIES.length);
+  let totalMass = 0;
+  let active = 0;
+
+  for (let i = 0; i < NN; i++) {
+    const a0 = A0[i], a1 = A1[i], a2 = A2[i];
+    const sum = a0 + a1 + a2;
+    totalMass += sum;
+    if (sum > 0.05) active++;
+    const sp = sid[i];
+    if (sp >= 0 && sp < SPECIES.length) shares[sp] += sum;
+
+    const lum = Math.tanh(sum / 0.95);
+    const ch0 = Math.tanh(a0 / 0.55);
+    const ch1 = Math.tanh(a1 / 0.55);
+    const ch2 = Math.tanh(a2 / 0.55);
+    const col = sp >= 0 ? SPECIES[sp].rgb : [0.5, 0.6, 0.8];
+
+    let r, g, b;
+    if (viewMode === 'channels') {
+      r = ch0; g = ch1; b = ch2;
+    } else if (viewMode === 'species') {
+      r = col[0] * lum; g = col[1] * lum; b = col[2] * lum;
+    } else {
+      const av = Math.min(1, lum * 1.4);
+      const hr = Math.min(1, 0.62 * col[0] * lum + 0.45 * ch0);
+      const hg = Math.min(1, 0.62 * col[1] * lum + 0.45 * ch1);
+      const hb = Math.min(1, 0.62 * col[2] * lum + 0.45 * ch2);
+      r = 0.024 * (1 - av) + hr * av;
+      g = 0.032 * (1 - av) + hg * av;
+      b = 0.056 * (1 - av) + hb * av;
+    }
+    const p = i * 4;
+    data[p]     = (r * 255) | 0;
+    data[p + 1] = (g * 255) | 0;
+    data[p + 2] = (b * 255) | 0;
+    data[p + 3] = 255;
+  }
+
+  offCtx.putImageData(imgData, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+
+  if (showFlow) {
+    ctx.strokeStyle = 'rgba(255, 240, 140, 0.55)';
+    ctx.lineWidth = 1;
+    const stride = sim.N >= 128 ? 8 : 4;
+    const scale = canvas.width / sim.N;
+    ctx.beginPath();
+    for (let y = stride >> 1; y < sim.N; y += stride) {
+      for (let x = stride >> 1; x < sim.N; x += stride) {
+        const i = y * sim.N + x;
+        if (A0[i] + A1[i] + A2[i] < 0.08) continue;
+        const vy = (sim.Fy[0][i] + sim.Fy[1][i] + sim.Fy[2][i]) * 2.5;
+        const vx = (sim.Fx[0][i] + sim.Fx[1][i] + sim.Fx[2][i]) * 2.5;
+        const px = x * scale, py = y * scale;
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + vx * scale, py + vy * scale);
+      }
+    }
+    ctx.stroke();
+  }
+
+  // Update telemetry
+  const drift = sim.refMass > 0 ? Math.abs(totalMass - sim.refMass) / sim.refMass : 0;
+  document.getElementById('st-step').textContent = sim.stepCount;
+  document.getElementById('st-mass').textContent = totalMass.toFixed(2);
+  document.getElementById('st-drift').textContent = drift.toExponential(2);
+  document.getElementById('st-active').textContent = ((active / NN) * 100).toFixed(1) + '%';
+
+  for (let i = 0; i < SPECIES.length; i++) {
+    const pct = totalMass > 0 ? (shares[i] / totalMass) * 100 : 0;
+    document.getElementById(`sp-sh-${i}`).textContent = pct.toFixed(0) + '%';
+    document.getElementById(`seg-${i}`).style.width = pct.toFixed(2) + '%';
+  }
+}
+
+// Mouse seeding
+let painting = false;
+function seedAtEvent(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - rect.left) / rect.width) * sim.N);
+  const y = Math.floor(((e.clientY - rect.top) / rect.height) * sim.N);
+  const sp = SPECIES[selectedSpecies];
+  if (dipoleMode) sim.seedDipole(y, x, sp.genome, selectedSpecies);
+  else sim.seedBlob(y, x, sim.N >= 128 ? 11 : 8, sp.genome, selectedSpecies);
+}
+canvas.addEventListener('pointerdown', e => { painting = true; seedAtEvent(e); });
+window.addEventListener('pointerup', () => { painting = false; });
+canvas.addEventListener('pointermove', e => { if (painting && Math.random() < 0.35) seedAtEvent(e); });
+
+// Controls
+document.getElementById('btn-play').onclick = () => {
+  running = !running;
+  const b = document.getElementById('btn-play');
+  b.textContent = running ? 'Pause' : 'Play';
+  b.classList.toggle('primary', running);
+};
+document.getElementById('btn-step').onclick = () => { sim.step(); renderDish(); };
+document.getElementById('btn-clear').onclick = () => { sim.clear(); renderDish(); };
+
+document.getElementById('sl-dt').oninput = e => {
+  sim.dt = parseFloat(e.target.value);
+  document.getElementById('lbl-dt').textContent = sim.dt.toFixed(2);
+};
+document.getElementById('sl-theta').oninput = e => {
+  sim.thetaA = parseFloat(e.target.value);
+  document.getElementById('lbl-theta').textContent = sim.thetaA.toFixed(2);
+};
+document.getElementById('sl-mut').oninput = e => {
+  sim.mutRate = parseFloat(e.target.value);
+  document.getElementById('lbl-mut').textContent = sim.mutRate.toFixed(4);
+};
+
+// Main loop
+let lastT = performance.now(), fpsSmooth = 0;
+function loop(now) {
+  const dtMs = Math.max(1, now - lastT);
+  lastT = now;
+  if (running) {
+    sim.step();
+    fpsSmooth = fpsSmooth ? fpsSmooth * 0.88 + (1000 / dtMs) * 0.12 : (1000 / dtMs);
+    document.getElementById('st-fps').textContent = fpsSmooth.toFixed(1);
+  }
+  renderDish();
+  requestAnimationFrame(loop);
+}
+
+// Also try loading discovered glider champions if present!
+fetch('out/gliders.json').then(r => r.ok ? r.json() : null).then(list => {
+  if (Array.isArray(list) && list.length >= 2) {
+    SPECIES[3].name = `Glider #1 (${list[0].unwrapped_disp}px)`;
+    SPECIES[3].genome = list[0].genome;
+    SPECIES[4].name = `Glider #2 (${list[1].unwrapped_disp}px)`;
+    SPECIES[4].genome = list[1].genome;
+    buildSpeciesUI();
+    loadPreset('gliders');
+  }
+}).catch(() => {});
+
+initSim(128);
+buildSpeciesUI();
+loadPreset('gliders');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

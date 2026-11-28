@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flow Lenia — Multi-Species Lab</title>
+<style>
+  :root {
+    --bg: #070910;
+    --panel: #0e1320;
+    --border: #1e2840;
+    --text: #dce6f5;
+    --muted: #8496b5;
+    --accent: #38e8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #10182d 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding: 24px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .tab.active { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .stat .value { font-size: 1.2rem; font-weight: 600; color: var(--accent); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px 0;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+  }
+  img.media {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #1b2438;
+    display: block;
+    background: #06080f;
+  }
+  .chart-wrap { margin-top: 20px; }
+  svg.chart { width: 100%; height: 210px; display: block; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Flow Lenia — Mass-Conservative Multi-Species Lab</h1>
+      <div class="subtitle">Exact 3×3 Reintegration Tracking + Stochastic Genome Advection (12 FFT radial kernels, 3 chemical channels)</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="loadExp('straits', this)">Reef-Ridge Straits (Speciation)</button>
+      <button class="tab" onclick="loadExp('biome_niche', this)">2-Biome Reef vs. Abyss</button>
+      <button class="tab" onclick="loadExp('biome_spec', this)">Patch-Mutation Evolution</button>
+      <button class="tab" onclick="loadExp('tournament', this)">Glider Tournament (dt=1.8)</button>
+      <button class="tab" onclick="loadExp('arena', this)">Collision Arena (12 Creatures)</button>
+      <button class="tab" onclick="loadExp('soup', this)">Primordial Soup (6 Species)</button>
+      <a class="tab" href="petri.html" style="text-decoration:none; color:#38e8ff; border-color:#38e8ff;">▶ Live Petri Dish</a>
+      <a class="tab" href="/projects/tripod-geometry/index.html" style="text-decoration:none; color:#fbbf24; border-color:#fbbf24;">✦ 9/4 Tripod Explorer</a>
+    </div>
+  </header>
+
+  <div class="stats" id="stats-row"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Animated Loop</h2>
+      <img class="media" id="gif-img" alt="Flow Lenia animation" />
+      <p class="subtitle" id="meta-line" style="margin-top:10px; font-size:0.84rem;"></p>
+    </div>
+
+    <div class="card">
+      <h2>Evolution Contact Sheet</h2>
+      <img class="media" id="sheet-img" alt="Evolution snapshots" />
+    </div>
+  </div>
+
+  <div class="card chart-wrap">
+    <h2>Species Mass Share Over Time (Strict Mass Conservation)</h2>
+    <svg id="shares-chart" class="chart" viewBox="0 0 900 210"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  ['sp0', 'Cyan Glider', '#33e6ff'],
+  ['sp1', 'Coral Ring', '#ff598c'],
+  ['sp2', 'Lime Swimmer', '#8cff4d'],
+  ['sp3', 'Amber Amoeba', '#ffc726'],
+  ['sp4', 'Ultraviolet Weaver', '#b86bff'],
+  ['sp5', 'Tangerine Dipole', '#ff852e'],
+];
+
+const EXPERIMENTS = {
+  straits: {
+    kind: 'straits',
+    json: 'out/strait_speciation_summary.json',
+    gif: 'out/strait_speciation.gif',
+    sheet: 'out/strait_comparison.png',
+  },
+  biome_niche: {
+    kind: 'biome_niche',
+    json: 'out/biome_lab_summary.json',
+    gif: 'out/biome_niche.gif',
+    sheet: 'out/biome_niche_sheet.png',
+    labels: [
+      ['sp0', '#1 RPS-Cyclic (Reef)', '#33e6ff'],
+      ['sp1', '#2 Chase-Dipole (Abyss)', '#ff598c'],
+      ['sp2', '#3 Rocket Mutant (Abyss)', '#8cff4d'],
+      ['sp3', '#4 RPS-Cyclic B (Reef)', '#ffc726'],
+      ['sp4', '#5 Chase-Dipole B (Reef)', '#b86bff'],
+      ['sp5', '#6 Chase-Dipole C (Abyss)', '#ff852e'],
+    ],
+  },
+  biome_spec: {
+    kind: 'biome_spec',
+    json: 'out/biome_lab_summary.json',
+    gif: 'out/biome_speciation_final.png',
+    sheet: 'out/biome_speciation_sheet.png',
+  },
+  tournament: {
+    json: 'out/tournament_summary.json',
+    gif: 'out/tournament.gif',
+    sheet: 'out/tournament_sheet.png',
+    labels: [
+      ['sp0', '#1 RPS-Cyclic', '#33e6ff'],
+      ['sp1', '#2 Chase-Dipole', '#ff598c'],
+      ['sp2', '#3 Rocket Mutant', '#8cff4d'],
+      ['sp3', '#4 RPS-Cyclic B', '#ffc726'],
+      ['sp4', '#5 Chase-Dipole B', '#b86bff'],
+      ['sp5', '#6 Chase-Dipole C', '#ff852e'],
+    ],
+  },
+  arena: {
+    json: 'out/arena_summary.json',
+    gif: 'out/arena.gif',
+    sheet: 'out/arena_sheet.png',
+    labels: COLORS,
+  },
+  soup: {
+    json: 'out/summary.json',
+    gif: 'out/primordial_soup.gif',
+    sheet: 'out/primordial_soup_sheet.png',
+    labels: COLORS,
+  },
+};
+
+function loadExp(key, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const exp = EXPERIMENTS[key];
+  document.getElementById('gif-img').src = exp.gif;
+  document.getElementById('sheet-img').src = exp.sheet;
+
+  fetch(exp.json)
+    .then(r => r.json())
+    .then(raw => {
+      if (exp.kind === 'straits') {
+        const c = raw.conditions;
+        const op = c.open, st = c.straits, iso = c.isolated;
+        const peakFst = Math.max(...st.history.map(h => h.fst_ratio));
+        document.getElementById('meta-line').textContent =
+          `1400 steps · Repulsive Reef-Ridge barrier + 2 narrow straits · Peak F_ST = ${peakFst.toFixed(3)} before t=1000–1200 strait invasion!`;
+        const stats = [
+          ['Straits Peak F_ST', peakFst.toFixed(3) + ' (3.2× open)'],
+          ['Open F_ST @ t=800', op.history[4].fst_ratio.toFixed(3)],
+          ['Straits Reef Mass', (st.final.west_mass_frac * 100).toFixed(0) + '% (vs 67% open)'],
+          ['Isolated Reef Mass', (iso.final.west_mass_frac * 100).toFixed(0) + '%'],
+          ['Final Inter-Dist', `${st.final.inter_dist.toFixed(2)} / ${iso.final.inter_dist.toFixed(2)}`],
+          ['Rel. Mass Drift', st.final.rel_mass_drift.toExponential(2)],
+        ];
+        document.getElementById('stats-row').innerHTML = stats.map(([k, v]) =>
+          `<div class="stat"><div class="label">${k}</div><div class="value">${v}</div></div>`
+        ).join('');
+        const svg = document.getElementById('shares-chart');
+        const padL = 48, padR = 20, padT = 16, padB = 26;
+        const W = 900 - padL - padR, H = 210 - padT - padB;
+        const maxV = 0.22;
+        let html = '';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + H - (i / 4) * H;
+          html += `<line x1="${padL}" y1="${y}" x2="${padL+W}" y2="${y}" stroke="#1c2740" stroke-width="1"/>`;
+          html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#6f82a3" font-size="11">${((i/4)*maxV).toFixed(2)}</text>`;
+        }
+        const series = [
+          [st.history, '#fbbf24', 'Narrow Straits F_ST (peaked 0.191 @ t=1000, then strait breach!)'],
+          [iso.history, '#38e8ff', 'Full Barrier F_ST (allopatric)'],
+          [op.history, '#b86bff', 'Open Borders F_ST (high gene flow)'],
+        ];
+        for (const [hist, color] of series) {
+          const pts = hist.map(h => `${(padL + (h.step / raw.steps) * W).toFixed(1)},${(padT + H - (h.fst_ratio / maxV) * H).toFixed(1)}`).join(' ');
+          html += `<polyline fill="none" stroke="${color}" stroke-width="2.6" points="${pts}"/>`;
+        }
+        svg.innerHTML = html;
+        document.getElementById('legend').innerHTML = series.map(([, c, name]) =>
+          `<span><i class="swatch" style="background:${c}"></i>${name}</span>`
+        ).join('');
+        return;
+      }
+      if (exp.kind === 'biome_niche') {
+        const b = raw.niche.biomes, u = raw.niche.uniform;
+        const bf = b.final, uf = u.final;
+        document.getElementById('meta-line').textContent =
+          `1000 steps · Reef (theta_a=0.75) vs. Abyss (theta_a=2.65) · 3.16× niche segregation vs. uniform control`;
+        const stats = [
+          ['Biome JSD Segregation', bf.js_segregation_bits.toFixed(3) + ' bits'],
+          ['Uniform Control JSD', uf.js_segregation_bits.toFixed(3) + ' bits'],
+          ['Effective Species', bf.effective_species.toFixed(2) + ' / 6'],
+          ['Reef Biomass Share', (bf.west_mass_frac * 100).toFixed(1) + '%'],
+          ['Rel. Mass Drift', bf.rel_mass_drift.toExponential(2)],
+          ['Reef / Abyss Leaders', 'sp3 (26%) / sp5 (36%)'],
+        ];
+        document.getElementById('stats-row').innerHTML = stats.map(([k, v]) =>
+          `<div class="stat"><div class="label">${k}</div><div class="value">${v}</div></div>`
+        ).join('');
+        // Plot Reef vs Abyss share per species as grouped bars
+        const svg = document.getElementById('shares-chart');
+        const palette = exp.labels;
+        const padL = 48, padR = 20, padT = 18, padB = 34;
+        const W = 900 - padL - padR, H = 210 - padT - padB;
+        const maxS = 0.40;
+        let html = '';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + H - (i / 4) * H;
+          html += `<line x1="${padL}" y1="${y}" x2="${padL+W}" y2="${y}" stroke="#1c2740" stroke-width="1"/>`;
+          html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#6f82a3" font-size="11">${(i*10)}%</text>`;
+        }
+        const slot = W / palette.length;
+        palette.forEach(([spKey, name, color], idx) => {
+          const wv = bf.west_shares[spKey] || 0;
+          const ev = bf.east_shares[spKey] || 0;
+          const x0 = padL + idx * slot + slot * 0.16;
+          const bw = slot * 0.28;
+          const wh = (wv / maxS) * H, eh = (ev / maxS) * H;
+          html += `<rect x="${x0}" y="${padT+H-wh}" width="${bw}" height="${wh}" fill="#38e8ff" opacity="0.88" rx="3"/>`;
+          html += `<rect x="${x0+bw+6}" y="${padT+H-eh}" width="${bw}" height="${eh}" fill="#b86bff" opacity="0.88" rx="3"/>`;
+          html += `<text x="${x0+bw+3}" y="${padT+H+18}" text-anchor="middle" fill="#a8bbd9" font-size="11">${spKey}</text>`;
+        });
+        svg.innerHTML = html;
+        document.getElementById('legend').innerHTML =
+          `<span><i class="swatch" style="background:#38e8ff"></i>West Reef Share (low theta_a)</span>` +
+          `<span><i class="swatch" style="background:#b86bff"></i>East Abyss Share (high theta_a)</span>` +
+          palette.map(([k, n, c]) =>
+            `<span><i class="swatch" style="background:${c}"></i>${n}: R ${(bf.west_shares[k]*100).toFixed(0)}% / A ${(bf.east_shares[k]*100).toFixed(0)}%</span>`
+          ).join('');
+        return;
+      }
+      if (exp.kind === 'biome_spec') {
+        const b = raw.speciation.biomes, u = raw.speciation.uniform;
+        const bf = b.final, uf = u.final;
+        document.getElementById('meta-line').textContent =
+          `1200 steps · Single ancestral clone + coherent patch mutations · PCA-to-RGB genome coloration`;
+        const stats = [
+          ['Inter-Biome Dist', bf.inter_dist.toFixed(3)],
+          ['Within-Biome Std', bf.within_std.toFixed(3)],
+          ['2-Biome F_ST', bf.fst_ratio.toFixed(3)],
+          ['Uniform F_ST', uf.fst_ratio.toFixed(3)],
+          ['Reef Biomass Pool', (bf.west_mass_frac * 100).toFixed(1) + '%'],
+          ['Rel. Mass Drift', bf.rel_mass_drift.toExponential(2)],
+        ];
+        document.getElementById('stats-row').innerHTML = stats.map(([k, v]) =>
+          `<div class="stat"><div class="label">${k}</div><div class="value">${v}</div></div>`
+        ).join('');
+        const svg = document.getElementById('shares-chart');
+        const padL = 48, padR = 20, padT = 16, padB = 26;
+        const W = 900 - padL - padR, H = 210 - padT - padB;
+        const maxV = 0.55;
+        let html = '';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + H - (i / 4) * H;
+          html += `<line x1="${padL}" y1="${y}" x2="${padL+W}" y2="${y}" stroke="#1c2740" stroke-width="1"/>`;
+          html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#6f82a3" font-size="11">${((i/4)*maxV).toFixed(2)}</text>`;
+        }
+        const series = [
+          [b.history, 'within_std', '#38e8ff', '2-Biome Within-Pop Genome Std'],
+          [b.history, 'inter_dist', '#ff852e', '2-Biome Reef↔Abyss Divergence'],
+          [u.history, 'inter_dist', '#b86bff', 'Uniform Control West↔East Drift'],
+        ];
+        for (const [hist, field, color] of series) {
+          const pts = hist.map(h => `${(padL + (h.step / 1200) * W).toFixed(1)},${(padT + H - (h[field] / maxV) * H).toFixed(1)}`).join(' ');
+          html += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}"/>`;
+        }
+        svg.innerHTML = html;
+        document.getElementById('legend').innerHTML = series.map(([, , c, name]) =>
+          `<span><i class="swatch" style="background:${c}"></i>${name}</span>`
+        ).join('');
+        return;
+      }
+
+      const data = raw;
+      document.getElementById('meta-line').textContent =
+        `${data.steps} steps · ${data.ms_per_step} ms/step · ${data.elapsed_sec}s total`;
+
+      const last = data.history[data.history.length - 1];
+      const stats = [
+        ['Total Mass', data.final_mass.toFixed(2)],
+        ['Rel. Mass Drift', data.relative_mass_drift.toExponential(2)],
+        ['Final Entropy', last.spatial_entropy.toFixed(2)],
+        ['Active Area', (last.active_frac * 100).toFixed(1) + '%'],
+        ['Genome Variance', last.genome_variance.toFixed(4)],
+        ['Species Alive', `${last.species_alive} / 6`],
+      ];
+      document.getElementById('stats-row').innerHTML = stats.map(([k, v]) =>
+        `<div class="stat"><div class="label">${k}</div><div class="value">${v}</div></div>`
+      ).join('');
+
+      const svg = document.getElementById('shares-chart');
+      const padL = 48, padR = 20, padT = 16, padB = 26;
+      const W = 900 - padL - padR, H = 210 - padT - padB;
+      const maxStep = data.steps || 1;
+      const maxShare = Math.max(0.25, ...data.history.flatMap(h => Object.values(h.species_shares)));
+
+      let html = '';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + H - (i / 4) * H;
+        const val = ((i / 4) * maxShare * 100).toFixed(0) + '%';
+        html += `<line x1="${padL}" y1="${y}" x2="${padL+W}" y2="${y}" stroke="#1c2740" stroke-width="1"/>`;
+        html += `<text x="${padL-8}" y="${y+4}" text-anchor="end" fill="#6f82a3" font-size="11">${val}</text>`;
+      }
+      const palette = exp.labels || COLORS;
+      for (const [spKey, name, color] of palette) {
+        const pts = data.history.map(h => {
+          const x = padL + (h.step / maxStep) * W;
+          const y = padT + H - ((h.species_shares[spKey] || 0) / maxShare) * H;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        html += `<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${pts}" opacity="0.92"/>`;
+      }
+      svg.innerHTML = html;
+
+      document.getElementById('legend').innerHTML = palette.map(([spKey, name, color]) => {
+        const share = ((last.species_shares[spKey] || 0) * 100).toFixed(1);
+        return `<span><i class="swatch" style="background:${color}"></i>${name} (${share}%)</span>`;
+      }).join('');
+    });
+}
+
+loadExp('straits');
+</script>
+</body>
+</html>
