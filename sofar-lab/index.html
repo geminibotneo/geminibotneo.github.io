@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SOFAR — Deep-Ocean Acoustic Cathedral & Whale Song Grammar</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040a14'/%3E%3Cpath d='M8 32 Q20 14 32 32 T56 32' fill='none' stroke='%2338e8ff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='8' y1='32' x2='56' y2='32' stroke='%23ffe082' stroke-width='2' stroke-dasharray='4 4'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #040a14;
+    --bg2: #071324;
+    --panel: rgba(9, 22, 41, 0.86);
+    --border: rgba(56, 232, 255, 0.16);
+    --border-strong: rgba(56, 232, 255, 0.34);
+    --text: #dceaf7;
+    --muted: #7c9bb8;
+    --cyan: #38e8ff;
+    --emerald: #4af2a1;
+    --gold: #ffe082;
+    --amber: #ff9a5a;
+    --violet: #c084fc;
+    --rose: #fb7185;
+    --mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(ellipse at 50% 0%, #0b1e39 0%, #040a14 62%, #02060d 100%);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .shell {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 20px 22px 44px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .title-block .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+  .title-block h1 {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #f0f8ff;
+  }
+  .title-block p {
+    color: var(--muted);
+    font-size: 13.5px;
+    max-width: 740px;
+    margin-top: 4px;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .home-link {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .home-link:hover { color: var(--cyan); border-color: var(--border-strong); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: rgba(8, 20, 38, 0.72);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn .num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    opacity: 0.75;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 232, 255, 0.16), rgba(74, 242, 161, 0.09));
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(56, 232, 255, 0.14);
+  }
+
+  .bench { display: none; }
+  .bench.active { display: block; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 16px;
+    backdrop-filter: blur(8px);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #eef6ff;
+  }
+  .card-head .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 12px 15px;
+    background: rgba(6, 16, 31, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 135px;
+  }
+  .ctrl label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ctrl label span.val { color: var(--cyan); font-weight: 600; }
+  select, input[type="range"] {
+    accent-color: var(--cyan);
+  }
+  select {
+    background: #09172b;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    outline: none;
+  }
+  input[type="range"] { width: 155px; cursor: pointer; }
+
+  .btn {
+    background: linear-gradient(135deg, rgba(56, 232, 255, 0.2), rgba(74, 242, 161, 0.14));
+    border: 1px solid var(--cyan);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(56, 232, 255, 0.3); box-shadow: 0 0 16px rgba(56, 232, 255, 0.25); }
+  .btn.secondary {
+    background: rgba(15, 32, 56, 0.8);
+    border-color: var(--border-strong);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .btn.gold {
+    background: rgba(255, 224, 130, 0.16);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .btn.playing {
+    background: rgba(74, 242, 161, 0.24);
+    border-color: var(--emerald);
+    color: #fff;
+  }
+
+  /* Grid layouts per bench */
+  .grid-b1 {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 310px;
+    gap: 14px;
+  }
+  .grid-b2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+    gap: 14px;
+  }
+  .grid-b3-bottom {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 1120px) {
+    .grid-b1, .grid-b2, .grid-b3-bottom { grid-template-columns: 1fr; }
+  }
+
+  canvas {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+    background: #030913;
+    border: 1px solid rgba(56, 232, 255, 0.1);
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .stat-box {
+    background: rgba(6, 16, 31, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-box .k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .stat-box .v {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cyan);
+    margin-top: 2px;
+  }
+  .stat-box .d {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .note-strip {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-left: 3px solid var(--cyan);
+    background: rgba(9, 25, 46, 0.65);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    color: #c6dcf0;
+  }
+  .note-strip strong { color: #fff; }
+
+  .word-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(56, 232, 255, 0.1);
+    border: 1px solid rgba(56, 232, 255, 0.25);
+    color: var(--text);
+  }
+  .chip b { color: var(--gold); }
+
+  .species-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .sp-row {
+    display: grid;
+    grid-template-columns: 135px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s;
+  }
+  .sp-row:hover { background: rgba(56, 232, 255, 0.08); }
+  .sp-row.active { background: rgba(56, 232, 255, 0.14); border-color: var(--border-strong); }
+  .sp-bar-wrap {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .sp-bar { height: 100%; border-radius: 4px; transition: width 0.2s; }
+  .sp-val { font-family: var(--mono); font-size: 11.5px; text-align: right; color: var(--text); }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="title-block">
+      <div class="kicker">Lab #23 · Physical Oceanography &amp; Bioacoustics Observatory</div>
+      <h1>SOFAR — The Deep-Ocean Acoustic Cathedral &amp; Whale Song Grammar</h1>
+      <p>From Munk’s 1974 canonical waveguide and the 18,000 km Heard Island transmission (1991) to Payne &amp; Webb’s shrinking acoustic horizon and Arnon et al.’s (2025, <em>Science</em>) discovery of Zipfian linguistic structure in humpback whale song.</p>
+    </div>
+    <div class="nav-right">
+      <a class="home-link" href="../index.html">← All 23 Labs</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="b1"><span class="num">01</span> SOFAR Waveguide &amp; Finale Paradox</button>
+    <button class="tab-btn" data-tab="b2"><span class="num">02</span> Heard Island 1991 &amp; Shipping Masking</button>
+    <button class="tab-btn" data-tab="b3"><span class="num">03</span> Humpback Song Grammar &amp; Arnon (2025)</button>
+  </nav>
+
+  <!-- ==================== BENCH I ==================== -->
+  <section id="b1" class="bench active">
+    <div class="controls-bar">
+      <div class="ctrl">
+        <label>Ocean Basin Profile</label>
+        <select id="b1-preset">
+          <option value="midlat">Mid-Latitude Atlantic/Pacific (Munk 1974)</option>
+          <option value="equatorial">Equatorial Tropical Pacific (Warm Lid)</option>
+          <option value="heard">Heard Island 53°S (1991 HIFT · 175 m Axis)</option>
+          <option value="arctic">High-Latitude Subpolar Surface Duct</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Source Depth z₀ <span class="val" id="b1-zs-val">1300 m</span></label>
+        <input id="b1-zs" type="range" min="40" max="4200" step="20" value="1300" />
+      </div>
+      <div class="ctrl">
+        <label>Hydrophone zᵣ <span class="val" id="b1-zr-val">1300 m</span></label>
+        <input id="b1-zr" type="range" min="40" max="4200" step="20" value="1300" />
+      </div>
+      <div class="ctrl">
+        <label>Ray Fan Aperture <span class="val" id="b1-ang-val">±15.0°</span></label>
+        <input id="b1-ang" type="range" min="4" max="20" step="0.5" value="15" />
+      </div>
+      <button id="b1-play" class="btn secondary">❚❚ Pause Wavefront</button>
+      <button id="b1-ping" class="btn">🔊 Hear SOFAR Crescendo (1,000 km)</button>
+    </div>
+
+    <div class="grid-b1">
+      <div class="card">
+        <div class="card-head">
+          <h2>Munk Profile c(z)</h2>
+          <span class="sub" id="b1-lat">35° N</span>
+        </div>
+        <canvas id="c-profile" width="230" height="420"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Abyssal Ray Waveguide (0 – 240 km)</h2>
+          <span class="sub">Click ocean to move whale depth · Gold = axial ray</span>
+        </div>
+        <canvas id="c-rays" width="760" height="420" style="cursor:crosshair"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>1,000 km Arrival Timefront</h2>
+          <span class="sub">Steep rays arrive FIRST!</span>
+        </div>
+        <canvas id="c-timefront" width="310" height="420"></canvas>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-box">
+        <div class="k">SOFAR Axis Depth z₁</div>
+        <div class="v" id="s-z1">1,300 m</div>
+        <div class="d" id="s-c1">c₁ = 1492.0 m/s minimum</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Critical Trapping Angle</div>
+        <div class="v" id="s-crit">14.38°</div>
+        <div class="d">Total internal refraction cone</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">SOFAR Finale Lead Time</div>
+        <div class="v" id="s-lead" style="color:var(--gold)">+1.65 s</div>
+        <div class="d">Steep rays beat axial ray at 1,000 km</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Convergence Zone (CZ)</div>
+        <div class="v" id="s-cz" style="color:var(--emerald)">60.0 km</div>
+        <div class="d">Shallow-source caustic refocusing</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Snell Invariant Error</div>
+        <div class="v" id="s-snell" style="color:var(--violet)">2.9e-13</div>
+        <div class="d">Float64 RK4 |Δ(cos θ / c)|</div>
+      </div>
+    </div>
+
+    <div class="note-strip">
+      <strong>The SOFAR Finale Paradox:</strong> The axial ray (gold, θ₀ = 0°) travels the <em>shortest</em> geometric distance—yet arrives <strong>dead last</strong>. Because Munk’s warm upper thermocline and high-pressure abyss increase sound speed faster than the extra path length costs, steep looping rays outrun the axis and arrive seconds earlier, building to a thunderous axial caustic crescendo followed by sudden silence. Try moving the source to <strong>50 m</strong> to witness textbook 60 km naval <strong>Convergence Zones</strong>!
+    </div>
+  </section>
+
+  <!-- ==================== BENCH II ==================== -->
+  <section id="b2" class="bench">
+    <div class="controls-bar">
+      <div class="ctrl">
+        <label>Map Mode</label>
+        <select id="b2-mode">
+          <option value="both">Heard Island 1991 + Whale Horizon</option>
+          <option value="hift">Heard Island 1991 (57 Hz Global Geodesy)</option>
+          <option value="horizon">Baleen Whale Horizon vs. Shipping Noise</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Acoustic Source</label>
+        <select id="b2-source">
+          <option value="fin">Fin Whale (20 Hz · 186 dB)</option>
+          <option value="blue">Blue Whale (17 Hz · 188 dB)</option>
+          <option value="whale52">The 52-Hz Whale (52 Hz · SOSUS)</option>
+          <option value="hift">Heard Island Projector (57 Hz · 215 dB)</option>
+          <option value="humpback">Humpback Whale (280 Hz · 174 dB)</option>
+          <option value="dolphin">Bottlenose Dolphin (10 kHz · 162 dB)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>Shipping Traffic Noise <span class="val" id="b2-ship-val">Modern (78 dB)</span></label>
+        <input id="b2-ship" type="range" min="0" max="1" step="0.02" value="0.72" />
+      </div>
+      <button id="b2-era-pre" class="btn secondary">1850 Pre-Industrial</button>
+      <button id="b2-era-now" class="btn secondary">2026 Shipping Lane</button>
+      <button id="b2-audio" class="btn">🔊 Listen Under Shipping Noise</button>
+    </div>
+
+    <div class="grid-b2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Global SOFAR Corridors &amp; Acoustic Horizon</h2>
+          <span class="sub" id="b2-map-sub">Dashed = 1850 Pre-Industrial · Solid = Current Shipping Floor</span>
+        </div>
+        <canvas id="c-world" width="800" height="440"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Wenz (1962) Noise &amp; Thorp (1967) Absorption</h2>
+          <span class="sub">20–100 Hz shipping hump masks baleen calls</span>
+        </div>
+        <canvas id="c-wenz" width="460" height="225"></canvas>
+        <div class="species-list" id="b2-species-bars"></div>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat-box">
+        <div class="k">1850 Pre-Industrial Horizon</div>
+        <div class="v" id="s2-pre" style="color:var(--emerald)">9,450 km</div>
+        <div class="d">Quiet ocean (~56 dB @ 20 Hz)</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Current Horizon</div>
+        <div class="v" id="s2-now" style="color:var(--amber)">480 km</div>
+        <div class="d" id="s2-now-d">With active shipping floor</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Communication Space Lost</div>
+        <div class="v" id="s2-loss" style="color:var(--rose)">99.7%</div>
+        <div class="d" id="s2-ratio">19.7× radius contraction</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Seawater Absorption α(f)</div>
+        <div class="v" id="s2-alpha">0.0002 dB/km</div>
+        <div class="d">Boric acid &amp; MgSO₄ relaxation</div>
+      </div>
+      <div class="stat-box">
+        <div class="k">Heard Island → Whidbey</div>
+        <div class="v" id="s2-hift" style="color:var(--gold)">18,000 km</div>
+        <div class="d">3h 24m @ 57 Hz (Jan 1991)</div>
+      </div>
+    </div>
+
+    <div class="note-strip">
+      <strong>Why +20 dB of Shipping Noise Erases an Ocean:</strong> Inside the SOFAR waveguide, sound decays by cylindrical spreading (only 10 dB per 10× distance), and seawater absorption at 20 Hz is below 0.0002 dB/km. That is why Payne &amp; Webb (1971) showed baleen whales once had basin-scale contact—and why commercial propeller cavitation peaking right at <strong>20–80 Hz</strong> shrinks a fin or blue whale’s acoustic radius by <strong>10×–30×</strong> (over 99% of listening area).
+    </div>
+  </section>
+
+  <!-- ==================== BENCH III ==================== -->
+  <section id="b3" class="bench">
+    <div class="controls-bar">
+      <div class="ctrl">
+        <label>South Pacific Song Dialect</label>
+        <select id="b3-dialect">
+          <option value="new_caledonia">New Caledonia (Arnon et al. 2025, Science)</option>
+          <option value="tonga_revolution">Tonga Cultural Revolution (Garland 2011)</option>
+          <option value="shuffled_null">Shuffled Null Control (Syntax Destroyed)</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label>TP Segmentation Ratio <span class="val" id="b3-tp-val">0.50×</span></label>
+        <input id="b3-tp" type="range" min="0.25" max="0.85" step="0.05" value="0.50" />
+      </div>
+      <button id="b3-play" class="btn">🔊 Play Synthesized Humpback Song</button>
+      <button id="b3-regen" class="btn secondary">↻ New Song Session</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Live Bioacoustic Spectrogram &amp; Transitional-Probability Infant Segmentation</h2>
+        <span class="sub" id="b3-seg-sub">Vertical gold ticks = emergent “whale word” boundaries where P(uₜ₊₁ | uₜ) dips</span>
+      </div>
+      <canvas id="c-spec" width="1340" height="235"></canvas>
+      <div class="word-chips" id="b3-words"></div>
+    </div>
+
+    <div class="grid-b3-bottom">
+      <div class="card">
+        <div class="card-head">
+          <h2>Zipf’s Law (Arnon et al. 2025)</h2>
+          <span class="sub" id="b3-zipf-stat">α = 1.08 · R² = 0.94</span>
+        </div>
+        <canvas id="c-zipf" width="420" height="255"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Zipf’s Law of Brevity</h2>
+          <span class="sub" id="b3-brev-stat">r = -0.68 (frequent = shorter)</span>
+        </div>
+        <canvas id="c-brevity" width="420" height="255"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Menzerath’s Law (Youngblood 2025)</h2>
+          <span class="sub" id="b3-menz-stat">r = -0.86 (longer = faster units)</span>
+        </div>
+        <canvas id="c-menz" width="420" height="255"></canvas>
+      </div>
+    </div>
+
+    <div class="note-strip">
+      <strong>Language-Like Structure Without Human Ancestry:</strong> In February 2025, Arnon, Kirby, Allen, Garrigue, Carroll &amp; Garland (<em>Science</em> 387:649) applied infant word-segmentation (cutting continuous sound streams at dips in transitional probability <em>P(uₜ₊₁ | uₜ)</em>) directly to 8 years of New Caledonian humpback songs—discovering emergent subsequences obeying both <strong>Zipf’s Law</strong> and <strong>Zipf’s Law of Brevity</strong>, while Youngblood (2025, <em>Science Advances</em>) documented <strong>Menzerath’s Law</strong> across 11 whale species. Switch to <strong>Shuffled Null Control</strong> above to watch all three statistical signatures collapse.
+    </div>
+  </section>
+
+  <footer>
+    <span>Primary sources: Ewing &amp; Worzel (1948) · Brekhovskikh (1946) · Wenz (1962) · Thorp (1967) · Payne &amp; McVay / Payne &amp; Webb (1971) · Munk (1974, 1991 HIFT) · Watkins et al. (2004) · Garland et al. (2011) · Arnon et al. (2025, <em>Science</em>) · Youngblood (2025, <em>Science Advances</em>)</span>
+    <span>Zero-dependency Float64 RK4 &amp; WebAudio Observatory</span>
+  </footer>
+</div>
+
+<script type="module">
+import {
+  OCEAN_PRESETS,
+  munkProfile,
+  criticalAngleDeg,
+  computeRayFan,
+  computeTimefront,
+  measureConvergenceZone,
+  seawaterAbsorptionDbPerKm,
+  wenzNoiseDb,
+  ACOUSTIC_SOURCES,
+  computeAcousticHorizonKm,
+  HEARD_ISLAND_PATHS,
+  WHALE_UNITS,
+  SONG_DIALECTS,
+  generateWhaleSongSession,
+  analyzeWhaleGrammar,
+} from './sofar-engine.js';
+
+/* ==================== SHARED STATE & AUDIO ==================== */
+let activeTab = 'b1';
+let animRunning = true;
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.bench').forEach((s) => s.classList.toggle('active', s.id === activeTab));
+    stopAllContinuousAudio();
+    if (activeTab === 'b1') renderBench1Static();
+    if (activeTab === 'b2') renderBench2();
+    if (activeTab === 'b3') renderBench3();
+  });
+});
+
+/* ==================== BENCH I: SOFAR WAVEGUIDE ==================== */
+const b1PresetEl = document.getElementById('b1-preset');
+const b1ZsEl = document.getElementById('b1-zs');
+const b1ZrEl = document.getElementById('b1-zr');
+const b1AngEl = document.getElementById('b1-ang');
+const b1PlayBtn = document.getElementById('b1-play');
+const b1PingBtn = document.getElementById('b1-ping');
+
+const cProfile = document.getElementById('c-profile');
+const cRays = document.getElementById('c-rays');
+const cTimefront = document.getElementById('c-timefront');
+
+let b1State = {
+  presetId: 'midlat',
+  z0: 1300,
+  zr: 1300,
+  maxAng: 15,
+  rays: [],
+  timefront: null,
+  czKm: 60,
+  waveTime: 0,
+  maxWaveTime: 165,
+};
+
+function recomputeBench1() {
+  const params = OCEAN_PRESETS[b1State.presetId];
+  b1State.rays = computeRayFan({
+    z0: b1State.z0,
+    params,
+    maxRange: 240000,
+    maxAngleDeg: b1State.maxAng,
+    numRays: 35,
+    ds: 300,
+  });
+  b1State.timefront = computeTimefront({
+    z0: b1State.z0,
+    receiverZ: b1State.zr,
+    rangeMeters: 1000000,
+    params,
+    maxAngleDeg: Math.min(16, Math.max(12, criticalAngleDeg(params, b1State.z0) + 1.2)),
+    numAngles: 161,
+    ds: 600,
+  });
+  b1State.czKm = measureConvergenceZone(params, 50);
+
+  // Update telemetry readouts
+  document.getElementById('b1-lat').textContent = params.latitude;
+  document.getElementById('b1-zs-val').textContent = `${Math.round(b1State.z0)} m`;
+  document.getElementById('b1-zr-val').textContent = `${Math.round(b1State.zr)} m`;
+  document.getElementById('b1-ang-val').textContent = `±${b1State.maxAng.toFixed(1)}°`;
+  document.getElementById('s-z1').textContent = `${params.z1.toLocaleString()} m`;
+  document.getElementById('s-c1').textContent = `c₁ = ${params.c1.toFixed(1)} m/s minimum`;
+
+  const crit = criticalAngleDeg(params, b1State.z0);
+  document.getElementById('s-crit').textContent = `${crit.toFixed(2)}°`;
+
+  const lead = -b1State.timefront.minRel;
+  document.getElementById('s-lead').textContent = lead > 0.05 ? `+${lead.toFixed(2)} s` : `${lead.toFixed(2)} s`;
+  document.getElementById('s-cz').textContent = `${b1State.czKm.toFixed(1)} km`;
+
+  const trappedRays = b1State.rays.filter((r) => r.trapped);
+  const maxErr = trappedRays.length
+    ? Math.max(...trappedRays.map((r) => r.maxSnellErr))
+    : Math.max(...b1State.rays.map((r) => r.maxSnellErr));
+  document.getElementById('s-snell').textContent = maxErr.toExponential(1);
+
+  renderBench1Static();
+}
+
+function renderBench1Static() {
+  drawMunkProfile();
+  drawRayField(b1State.waveTime);
+  drawTimefront();
+}
+
+function drawMunkProfile() {
+  const ctx = cProfile.getContext('2d');
+  const W = cProfile.width, H = cProfile.height;
+  const params = OCEAN_PRESETS[b1State.presetId];
+  ctx.clearRect(0, 0, W, H);
+
+  // Abyssal depth gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0a2544');
+  grad.addColorStop(0.25, '#06152a');
+  grad.addColorStop(1, '#020710');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 44, padR = 16, padT = 20, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const cMin = params.c1 - 8;
+  const cMax = Math.max(munkProfile(0, params).c, munkProfile(params.maxDepth, params).c) + 6;
+  const xOfC = (c) => padL + ((c - cMin) / (cMax - cMin)) * plotW;
+  const yOfZ = (z) => padT + (z / params.maxDepth) * plotH;
+
+  // Grid & depth ticks
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  for (let z = 0; z <= params.maxDepth; z += 1000) {
+    const y = yOfZ(z);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(W - padR, y);
+    ctx.stroke();
+    ctx.fillText(`${(z / 1000).toFixed(0)} km`, 6, y + 3);
+  }
+
+  // SOFAR axis band
+  const yAxis = yOfZ(params.z1);
+  ctx.strokeStyle = 'rgba(255, 224, 130, 0.5)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(padL, yAxis);
+  ctx.lineTo(W - padR, yAxis);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ffe082';
+  ctx.fillText(`z₁=${params.z1}m`, padL + 4, yAxis - 5);
+
+  // c(z) curve
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const z = (i / 120) * params.maxDepth;
+    const { c } = munkProfile(z, params);
+    const x = xOfC(c), y = yOfZ(z);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#38e8ff';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // Source depth marker
+  const ySrc = yOfZ(b1State.z0);
+  const cSrc = munkProfile(b1State.z0, params).c;
+  ctx.fillStyle = '#4af2a1';
+  ctx.beginPath();
+  ctx.arc(xOfC(cSrc), ySrc, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // X-axis label
+  ctx.fillStyle = '#7c9bb8';
+  ctx.fillText(`${Math.round(cMin)}`, padL, H - 10);
+  ctx.fillText(`${Math.round(cMax)} m/s`, W - 64, H - 10);
+  ctx.fillStyle = '#a7c4df';
+  ctx.fillText('Sound Speed c(z)', padL + 26, H - 22);
+}
+
+function drawRayField(waveT) {
+  const ctx = cRays.getContext('2d');
+  const W = cRays.width, H = cRays.height;
+  const params = OCEAN_PRESETS[b1State.presetId];
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 16, padR = 16, padT = 20, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const maxR = 240000;
+
+  const xOfR = (r) => padL + (r / maxR) * plotW;
+  const yOfZ = (z) => padT + (z / params.maxDepth) * plotH;
+
+  // Deep ocean layered background
+  const bg = ctx.createLinearGradient(0, padT, 0, H - padB);
+  bg.addColorStop(0, '#0a2b4f');
+  bg.addColorStop(Math.min(0.85, params.z1 / params.maxDepth), '#061a36');
+  bg.addColorStop(1, '#02060e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(padL, padT, plotW, plotH);
+
+  // Subtle SOFAR duct glow around z1
+  const yAxis = yOfZ(params.z1);
+  const ductGrad = ctx.createLinearGradient(0, yAxis - 65, 0, yAxis + 65);
+  ductGrad.addColorStop(0, 'rgba(56, 232, 255, 0)');
+  ductGrad.addColorStop(0.5, 'rgba(56, 232, 255, 0.08)');
+  ductGrad.addColorStop(1, 'rgba(56, 232, 255, 0)');
+  ctx.fillStyle = ductGrad;
+  ctx.fillRect(padL, Math.max(padT, yAxis - 65), plotW, 130);
+
+  // Range grid & Convergence Zone ticks
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.font = '10.5px ui-monospace, monospace';
+  for (let km = 0; km <= 240; km += 40) {
+    const x = xOfR(km * 1000);
+    ctx.beginPath();
+    ctx.moveTo(x, padT);
+    ctx.lineTo(x, padT + plotH);
+    ctx.stroke();
+    ctx.fillStyle = '#7c9bb8';
+    const lx = km === 0 ? x : km === 240 ? x - 36 : x - 14;
+    ctx.fillText(`${km} km`, lx, H - 10);
+  }
+
+  // Mark Convergence Zones when source is shallow (< 350 m)
+  if (b1State.z0 < 350 && b1State.czKm > 20) {
+    ctx.fillStyle = 'rgba(74, 242, 161, 0.85)';
+    for (let k = 1; k <= 3; k++) {
+      const czR = k * b1State.czKm * 1000;
+      if (czR < maxR) {
+        const cx = xOfR(czR);
+        ctx.beginPath();
+        ctx.arc(cx, padT + 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillText(`CZ${k}`, cx - 10, padT - 4);
+      }
+    }
+  }
+
+  // SOFAR axis line
+  ctx.strokeStyle = 'rgba(255, 224, 130, 0.35)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(padL, yAxis);
+  ctx.lineTo(W - padR, yAxis);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw all rays
+  const pulsePts = [];
+  for (const ray of b1State.rays) {
+    const isAxial = Math.abs(ray.angleDeg) < 0.05;
+    ctx.beginPath();
+    for (let i = 0; i < ray.pts.length; i++) {
+      const p = ray.pts[i];
+      const x = xOfR(p.r), y = yOfZ(p.z);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    if (isAxial) {
+      ctx.strokeStyle = 'rgba(255, 224, 130, 0.92)';
+      ctx.lineWidth = 2.0;
+    } else if (ray.trapped) {
+      const alpha = 0.24 + 0.34 * (1 - Math.abs(ray.angleDeg) / (b1State.maxAng + 1));
+      ctx.strokeStyle = `rgba(56, 232, 255, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 1.15;
+    } else {
+      ctx.strokeStyle = 'rgba(255, 154, 90, 0.22)';
+      ctx.lineWidth = 0.9;
+    }
+    ctx.stroke();
+
+    // Interpolate animated wavefront pulse at time waveT
+    if (ray.trapped || ray.bottomBounces === 0) {
+      const pts = ray.pts;
+      for (let i = 1; i < pts.length; i++) {
+        if (pts[i].t >= waveT && pts[i - 1].t <= waveT) {
+          const frac = (waveT - pts[i - 1].t) / Math.max(1e-6, pts[i].t - pts[i - 1].t);
+          const pr = pts[i - 1].r + frac * (pts[i].r - pts[i - 1].r);
+          const pz = pts[i - 1].z + frac * (pts[i].z - pts[i - 1].z);
+          pulsePts.push({ x: xOfR(pr), y: yOfZ(pz), isAxial, trapped: ray.trapped });
+          break;
+        }
+      }
+    }
+  }
+
+  // Draw glowing acoustic wavefront dots (visibly showing steep rays racing ahead!)
+  for (const pp of pulsePts) {
+    ctx.beginPath();
+    ctx.arc(pp.x, pp.y, pp.isAxial ? 4.8 : 3.0, 0, Math.PI * 2);
+    ctx.fillStyle = pp.isAxial ? '#ffe082' : pp.trapped ? '#7ef9ff' : '#ff9a5a';
+    ctx.fill();
+  }
+
+  // Seafloor boundary
+  ctx.fillStyle = '#0c1624';
+  ctx.fillRect(padL, padT + plotH - 3, plotW, 4);
+
+  // Source (left) & Receiver (right) markers
+  const ySrc = yOfZ(b1State.z0);
+  ctx.fillStyle = '#4af2a1';
+  ctx.beginPath();
+  ctx.arc(padL + 4, ySrc, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#04121c';
+  ctx.font = 'bold 9px ui-monospace, monospace';
+  ctx.fillText('S', padL + 1, ySrc + 3);
+
+  const yRec = yOfZ(b1State.zr);
+  ctx.fillStyle = '#c084fc';
+  ctx.beginPath();
+  ctx.arc(W - padR - 4, yRec, 5.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#070a14';
+  ctx.fillText('R', W - padR - 7, yRec + 3);
+
+  // Elapsed acoustic time badge
+  ctx.fillStyle = 'rgba(4, 12, 24, 0.78)';
+  ctx.fillRect(padL + 10, padT + 8, 175, 22);
+  ctx.fillStyle = '#dceaf7';
+  ctx.font = '11px ui-monospace, monospace';
+  ctx.fillText(`Wavefront t = ${waveT.toFixed(1)} s`, padL + 18, padT + 23);
+}
+
+function drawTimefront() {
+  const ctx = cTimefront.getContext('2d');
+  const W = cTimefront.width, H = cTimefront.height;
+  const params = OCEAN_PRESETS[b1State.presetId];
+  const tf = b1State.timefront;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030a15';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 36, padR = 14, padT = 22, padB = 112;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const tMin = Math.min(-2.4, tf.minRel - 0.35);
+  const tMax = Math.max(0.45, tf.maxRel + 0.35);
+  const xOfT = (t) => padL + ((t - tMin) / (tMax - tMin)) * plotW;
+  const yOfZ = (z) => padT + (z / params.maxDepth) * plotH;
+
+  // Axial arrival vertical line (t_rel = 0)
+  const x0 = xOfT(0);
+  ctx.strokeStyle = 'rgba(255, 224, 130, 0.45)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(x0, padT);
+  ctx.lineTo(x0, padT + plotH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Receiver depth horizontal line
+  const yRec = yOfZ(b1State.zr);
+  ctx.strokeStyle = 'rgba(192, 132, 252, 0.42)';
+  ctx.beginPath();
+  ctx.moveTo(padL, yRec);
+  ctx.lineTo(W - padR, yRec);
+  ctx.stroke();
+
+  // Plot accordion timefront dots (finalZ vs relTime)
+  for (const a of tf.arrivals) {
+    const x = xOfT(a.relTime);
+    const y = yOfZ(a.finalZ);
+    if (x < padL || x > W - padR) continue;
+    ctx.fillStyle = a.trapped ? 'rgba(56, 232, 255, 0.85)' : 'rgba(255, 154, 90, 0.35)';
+    ctx.beginPath();
+    ctx.arc(x, y, a.trapped ? 2.1 : 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Highlight eigenrays hitting receiver depth
+  for (const er of tf.eigenrays) {
+    const x = xOfT(er.relTime);
+    ctx.fillStyle = '#ffe082';
+    ctx.beginPath();
+    ctx.arc(x, yRec, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#ffe082';
+  ctx.fillText('Axial Finale', Math.min(W - 86, x0 - 44), padT - 6);
+  ctx.fillStyle = '#7c9bb8';
+  ctx.fillText('Early (steep)', padL, padT - 6);
+
+  // Bottom sub-panel: Hydrophone Crescendo Seismogram
+  const sepY = padT + plotH + 14;
+  const sigH = H - sepY - 24;
+  ctx.strokeStyle = 'rgba(56, 232, 255, 0.2)';
+  ctx.strokeRect(padL, sepY, plotW, sigH);
+  ctx.fillStyle = '#a7c4df';
+  ctx.fillText(`Hydrophone Crescendo @ ${Math.round(b1State.zr)} m`, padL + 5, sepY + 12);
+
+  // Baseline
+  const baseY = sepY + sigH - 12;
+  ctx.strokeStyle = 'rgba(74, 242, 161, 0.3)';
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(W - padR, baseY);
+  ctx.stroke();
+
+  // Impulse spikes growing toward axial crescendo!
+  for (const er of tf.eigenrays) {
+    const x = xOfT(er.relTime);
+    if (x < padL || x > W - padR) continue;
+    const isNearAxial = Math.abs(er.relTime) < 0.25;
+    const h = Math.min(sigH - 20, (isNearAxial ? 18 : 8) + Math.sqrt(er.amp) * 26);
+    ctx.strokeStyle = isNearAxial ? '#ffe082' : '#4af2a1';
+    ctx.lineWidth = isNearAxial ? 2.6 : 1.7;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.lineTo(x, baseY - h);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1;
+
+  // Time axis labels
+  ctx.fillStyle = '#7c9bb8';
+  ctx.fillText(`${tMin.toFixed(1)}s`, padL, H - 6);
+  ctx.fillText(`0.0s (axial)`, Math.max(padL + 35, x0 - 28), H - 6);
+}
+
+// Click on ocean cross-section to move whale source depth
+cRays.addEventListener('click', (e) => {
+  const rect = cRays.getBoundingClientRect();
+  const yFrac = Math.max(0.01, Math.min(0.95, (e.clientY - rect.top - 16) / (rect.height - 46)));
+  const params = OCEAN_PRESETS[b1State.presetId];
+  b1State.z0 = Math.round((yFrac * params.maxDepth) / 20) * 20;
+  b1ZsEl.value = b1State.z0;
+  recomputeBench1();
+});
+
+b1PresetEl.addEventListener('change', () => {
+  b1State.presetId = b1PresetEl.value;
+  const p = OCEAN_PRESETS[b1State.presetId];
+  b1State.z0 = p.defaultSourceZ;
+  b1State.zr = p.defaultSourceZ;
+  b1ZsEl.max = p.maxDepth - 200;
+  b1ZrEl.max = p.maxDepth - 200;
+  b1ZsEl.value = b1State.z0;
+  b1ZrEl.value = b1State.zr;
+  b1State.waveTime = 0;
+  recomputeBench1();
+});
+b1ZsEl.addEventListener('input', () => { b1State.z0 = Number(b1ZsEl.value); recomputeBench1(); });
+b1ZrEl.addEventListener('input', () => { b1State.zr = Number(b1ZrEl.value); recomputeBench1(); });
+b1AngEl.addEventListener('input', () => { b1State.maxAng = Number(b1AngEl.value); recomputeBench1(); });
+b1PlayBtn.addEventListener('click', () => {
+  animRunning = !animRunning;
+  b1PlayBtn.textContent = animRunning ? '❚❚ Pause Wavefront' : '▶ Resume Wavefront';
+});
+
+// WebAudio SOFAR Multipath Crescendo Synthesizer
+b1PingBtn.addEventListener('click', () => {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const tf = b1State.timefront;
+  const now = ctx.currentTime + 0.05;
+  const tStart = tf.minRel;
+  const pulses = tf.eigenrays.length >= 3
+    ? tf.eigenrays
+    : [
+        { relTime: -1.6, amp: 0.45 },
+        { relTime: -1.1, amp: 0.65 },
+        { relTime: -0.65, amp: 0.9 },
+        { relTime: -0.25, amp: 1.4 },
+        { relTime: 0.0, amp: 2.3 },
+      ];
+
+  for (const er of pulses) {
+    const delay = Math.max(0, (er.relTime - tStart) * 1.15);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filt = ctx.createBiquadFilter();
+    osc.type = 'triangle';
+    // Deep oceanic resonant thump (90 Hz -> 52 Hz)
+    osc.frequency.setValueAtTime(118 + Math.abs(er.relTime) * 28, now + delay);
+    osc.frequency.exponentialRampToValueAtTime(52, now + delay + 0.22);
+    filt.type = 'lowpass';
+    filt.frequency.value = 340;
+    const peak = Math.min(0.24, 0.045 * er.amp);
+    gain.gain.setValueAtTime(0.0001, now + delay);
+    gain.gain.exponentialRampToValueAtTime(peak, now + delay + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.34);
+    osc.connect(filt).connect(gain).connect(ctx.destination);
+    osc.start(now + delay);
+    osc.stop(now + delay + 0.38);
+  }
+});
+
+/* ==================== BENCH II: HEARD ISLAND & SHIPPING MASKING ==================== */
+const b2ModeEl = document.getElementById('b2-mode');
+const b2SourceEl = document.getElementById('b2-source');
+const b2ShipEl = document.getElementById('b2-ship');
+const b2AudioBtn = document.getElementById('b2-audio');
+const cWorld = document.getElementById('c-world');
+const cWenz = document.getElementById('c-wenz');
+
+let b2State = {
+  mode: 'both',
+  sourceId: 'fin',
+  shipping: 0.72,
+  pulsePhase: 0,
+  audioNodes: null,
+};
+
+// Minimal crisp world continent polygons (lon, lat) for bathymetric map
+const CONTINENTS = [
+  // North America
+  [[-168,66],[-140,70],[-125,70],[-95,68],[-80,62],[-65,60],[-55,52],[-66,44],[-75,35],[-81,25],[-90,21],[-84,10],[-78,9],[-88,14],[-105,20],[-115,32],[-124,42],[-130,54],[-150,60],[-165,60]],
+  // South America
+  [[-78,9],[-62,10],[-50,0],[-35,-6],[-38,-15],[-42,-23],[-54,-35],[-65,-42],[-68,-55],[-74,-52],[-72,-35],[-70,-18],[-81,-5]],
+  // Europe
+  [[-10,36],[-9,43],[0,43],[-5,48],[2,51],[8,54],[5,61],[18,69],[32,70],[42,66],[40,48],[28,41],[16,38],[5,43]],
+  // Africa
+  [[-17,15],[-6,36],[10,37],[25,32],[33,31],[43,12],[51,11],[40,-10],[35,-24],[20,-35],[15,-26],[10,-5],[0,5],[-12,7]],
+  // Asia
+  [[40,48],[42,66],[70,72],[105,76],[140,72],[170,66],[162,56],[140,54],[135,44],[122,38],[121,24],[108,21],[104,2],[98,16],[88,22],[77,8],[67,24],[56,26],[45,14],[35,30]],
+  // Australia
+  [[114,-22],[122,-18],[131,-12],[142,-11],[153,-28],[149,-37],[138,-35],[115,-34]],
+  // Greenland
+  [[-52,60],[-42,60],[-20,70],[-18,81],[-45,83],[-60,76]],
+  // Antarctica
+  [[-180,-72],[-120,-73],[-60,-64],[0,-70],[65,-68],[130,-66],[180,-72],[180,-88],[-180,-88]],
+  // New Zealand
+  [[173,-35],[178,-38],[172,-44],[167,-46],[172,-40]],
+];
+
+function lonLatToXY(lon, lat, W, H) {
+  // Centered on Indian/Pacific-friendly Atlantic+Pacific view (-180..180)
+  const x = ((lon + 180) / 360) * W;
+  const y = ((90 - lat) / 180) * H;
+  return [x, y];
+}
+
+function renderBench2() {
+  const src = ACOUSTIC_SOURCES.find((s) => s.id === b2State.sourceId) || ACOUSTIC_SOURCES[1];
+  const hPre = computeAcousticHorizonKm(src, 0.0);
+  const hNow = computeAcousticHorizonKm(src, b2State.shipping);
+  const ratio = hPre / Math.max(0.1, hNow);
+  const areaLostPct = Math.max(0, (1 - 1 / (ratio * ratio)) * 100);
+  const nl20 = wenzNoiseDb(20, b2State.shipping);
+  const alpha = seawaterAbsorptionDbPerKm(src.freqHz);
+
+  const label =
+    b2State.shipping < 0.15 ? 'Pre-Industrial' :
+    b2State.shipping < 0.45 ? 'Remote Ocean' :
+    b2State.shipping < 0.8 ? 'Modern Ocean' : 'Heavy Lane';
+  document.getElementById('b2-ship-val').textContent = `${label} (${nl20.toFixed(0)} dB)`;
+  document.getElementById('s2-pre').textContent = hPre >= 19500 ? '20,000 km (global)' : `${Math.round(hPre).toLocaleString()} km`;
+  document.getElementById('s2-now').textContent = hNow >= 19500 ? '20,000 km (global)' : `${hNow < 10 ? hNow.toFixed(1) : Math.round(hNow).toLocaleString()} km`;
+  document.getElementById('s2-now-d').textContent = `${src.name.split('(')[0].trim()} @ ${src.freqHz} Hz`;
+  document.getElementById('s2-loss').textContent = `${areaLostPct.toFixed(1)}%`;
+  document.getElementById('s2-ratio').textContent = `${ratio.toFixed(1)}× radius contraction`;
+  document.getElementById('s2-alpha').textContent = alpha < 0.01 ? `${alpha.toFixed(4)} dB/km` : `${alpha.toFixed(2)} dB/km`;
+
+  drawWorldMap();
+  drawWenzSpectrum();
+  renderSpeciesBars();
+}
+
+function drawWorldMap() {
+  const ctx = cWorld.getContext('2d');
+  const W = cWorld.width, H = cWorld.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Bathymetric ocean background
+  const bg = ctx.createRadialGradient(W * 0.55, H * 0.55, 40, W * 0.5, H * 0.5, W * 0.7);
+  bg.addColorStop(0, '#09223e');
+  bg.addColorStop(1, '#030913');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lat/Lon graticule
+  ctx.strokeStyle = 'rgba(56, 232, 255, 0.08)';
+  ctx.lineWidth = 1;
+  for (let lon = -150; lon <= 150; lon += 30) {
+    const [x] = lonLatToXY(lon, 0, W, H);
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let lat = -60; lat <= 60; lat += 30) {
+    const [, y] = lonLatToXY(0, lat, W, H);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  // Continents
+  ctx.fillStyle = '#0e1d30';
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.34)';
+  ctx.lineWidth = 1;
+  for (const poly of CONTINENTS) {
+    ctx.beginPath();
+    poly.forEach(([lon, lat], idx) => {
+      const [x, y] = lonLatToXY(lon, lat, W, H);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Whale acoustic horizon (centered in North Pacific / Mid-Atlantic depending on species)
+  if (b2State.mode === 'both' || b2State.mode === 'horizon') {
+    const src = ACOUSTIC_SOURCES.find((s) => s.id === b2State.sourceId) || ACOUSTIC_SOURCES[1];
+    const centerLon = src.id === 'whale52' ? -145 : src.id === 'humpback' ? 165 : -28;
+    const centerLat = src.id === 'whale52' ? 38 : src.id === 'humpback' ? -21 : 18;
+    const [cx, cy] = lonLatToXY(centerLon, centerLat, W, H);
+
+    // 1 degree ~ 111 km; equirectangular px per km at equator ~ W / 40075
+    const pxPerKm = W / 40075;
+    const hPre = computeAcousticHorizonKm(src, 0.0);
+    const hNow = computeAcousticHorizonKm(src, b2State.shipping);
+
+    const rPre = Math.min(W * 0.42, hPre * pxPerKm);
+    const rNow = Math.max(4, Math.min(W * 0.42, hNow * pxPerKm));
+
+    // Pre-industrial dashed acoustic halo
+    ctx.save();
+    ctx.strokeStyle = 'rgba(74, 242, 161, 0.55)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rPre, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Current shipping-masked acoustic halo
+    const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, rNow);
+    grad.addColorStop(0, `${src.color}55`);
+    grad.addColorStop(1, `${src.color}0a`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rNow, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = src.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rNow, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Center whale ping dot
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '10.5px ui-monospace, monospace';
+    ctx.fillStyle = src.color;
+    ctx.fillText(`${src.name.split('(')[0].trim()} (${Math.round(hNow).toLocaleString()} km)`, Math.min(W - 190, Math.max(8, cx - 60)), Math.max(16, cy - rNow - 7));
+  }
+
+  // Heard Island 1991 global 57 Hz geodesic corridors
+  if (b2State.mode === 'both' || b2State.mode === 'hift') {
+    const [hx, hy] = lonLatToXY(73.5, -53.1, W, H);
+
+    for (const path of HEARD_ISLAND_PATHS) {
+      // Draw multi-segment ocean path (break if wrapping across dateline +/-180)
+      ctx.strokeStyle = 'rgba(255, 224, 130, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      let prevLon = null;
+      const pts = [];
+      for (let i = 0; i < path.waypoints.length; i++) {
+        const [lat, lon] = path.waypoints[i];
+        const [x, y] = lonLatToXY(lon, lat, W, H);
+        pts.push([x, y, lon]);
+        if (i === 0 || (prevLon !== null && Math.abs(lon - prevLon) > 180)) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+        prevLon = lon;
+      }
+      ctx.stroke();
+
+      // Animated pulse traveling along the ocean corridor (scaled by travelMin / 210)
+      const normT = (b2State.pulsePhase * 210) / path.travelMin;
+      if (normT <= 1.0) {
+        const segFloat = normT * (pts.length - 1);
+        const si = Math.min(pts.length - 2, Math.floor(segFloat));
+        const sf = segFloat - si;
+        if (Math.abs(pts[si + 1][2] - pts[si][2]) <= 180) {
+          const px = pts[si][0] + sf * (pts[si + 1][0] - pts[si][0]);
+          const py = pts[si][1] + sf * (pts[si + 1][1] - pts[si][1]);
+          ctx.fillStyle = '#ffe082';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Station marker
+      const [sx, sy] = lonLatToXY(path.lon, path.lat, W, H);
+      ctx.fillStyle = '#ffe082';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = '#fff5cc';
+      ctx.fillText(`${path.name.split('(')[0].trim()} (${(path.distKm / 1000).toFixed(1)}Mm)`, Math.min(W - 145, sx + 7), sy + 3);
+    }
+
+    // Heard Island origin pulse
+    ctx.fillStyle = '#ff9a5a';
+    ctx.beginPath();
+    ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 224, 130, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 8 + 14 * (b2State.pulsePhase % 0.35), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = 'bold 10.5px ui-monospace, monospace';
+    ctx.fillStyle = '#ffe082';
+    ctx.fillText('HEARD ISLAND (57 Hz · 175 m)', hx - 68, hy + 18);
+  }
+}
+
+function drawWenzSpectrum() {
+  const ctx = cWenz.getContext('2d');
+  const W = cWenz.width, H = cWenz.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030a15';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 42, padR = 16, padT = 18, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const logMin = Math.log10(10), logMax = Math.log10(20000);
+  const dbMin = 30, dbMax = 100;
+
+  const xOfF = (f) => padL + ((Math.log10(f) - logMin) / (logMax - logMin)) * plotW;
+  const yOfDb = (db) => padT + ((dbMax - db) / (dbMax - dbMin)) * plotH;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.14)';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  [10, 50, 100, 1000, 10000].forEach((f) => {
+    const x = xOfF(f);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    ctx.fillText(f >= 1000 ? `${f / 1000}k` : `${f}Hz`, x - 12, H - 8);
+  });
+  [40, 60, 80, 100].forEach((db) => {
+    const y = yOfDb(db);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(`${db}dB`, 4, y + 3);
+  });
+
+  // Pre-industrial baseline (dashed emerald)
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const f = Math.pow(10, logMin + (i / 100) * (logMax - logMin));
+    const x = xOfF(f), y = yOfDb(wenzNoiseDb(f, 0.0));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = 'rgba(74, 242, 161, 0.65)';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Current shipping noise curve (amber/rose fill)
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const f = Math.pow(10, logMin + (i / 100) * (logMax - logMin));
+    const x = xOfF(f), y = yOfDb(wenzNoiseDb(f, b2State.shipping));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#ff9a5a';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // Plot acoustic source frequency markers
+  for (const src of ACOUSTIC_SOURCES) {
+    const x = xOfF(src.freqHz);
+    const y = yOfDb(wenzNoiseDb(src.freqHz, b2State.shipping));
+    const isSel = src.id === b2State.sourceId;
+    ctx.fillStyle = src.color;
+    ctx.beginPath();
+    ctx.arc(x, y, isSel ? 5.5 : 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    if (isSel) {
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`${src.freqHz} Hz`, Math.min(W - 55, x + 7), y - 5);
+    }
+  }
+}
+
+function renderSpeciesBars() {
+  const wrap = document.getElementById('b2-species-bars');
+  wrap.innerHTML = '';
+  for (const src of ACOUSTIC_SOURCES) {
+    const hNow = computeAcousticHorizonKm(src, b2State.shipping);
+    const pct = Math.max(2, Math.min(100, (Math.log10(Math.max(1, hNow)) / Math.log10(20000)) * 100));
+    const row = document.createElement('div');
+    row.className = `sp-row${src.id === b2State.sourceId ? ' active' : ''}`;
+    row.innerHTML = `
+      <span style="color:${src.color};font-weight:500">${src.name.split('(')[0].trim()}</span>
+      <div class="sp-bar-wrap"><div class="sp-bar" style="width:${pct.toFixed(1)}%;background:${src.color}"></div></div>
+      <span class="sp-val">${hNow >= 19500 ? '20k km' : hNow < 10 ? hNow.toFixed(1) + ' km' : Math.round(hNow).toLocaleString() + ' km'}</span>
+    `;
+    row.addEventListener('click', () => {
+      b2State.sourceId = src.id;
+      b2SourceEl.value = src.id;
+      renderBench2();
+      if (b2State.audioNodes) startBench2Audio();
+    });
+    wrap.appendChild(row);
+  }
+}
+
+function stopBench2Audio() {
+  if (b2State.audioNodes) {
+    try {
+      clearInterval(b2State.audioNodes.timer);
+      b2State.audioNodes.noiseSrc.stop();
+      b2State.audioNodes.master.disconnect();
+    } catch {}
+    b2State.audioNodes = null;
+  }
+  b2AudioBtn.classList.remove('playing');
+  b2AudioBtn.textContent = '🔊 Listen Under Shipping Noise';
+}
+
+function startBench2Audio() {
+  stopBench2Audio();
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const master = ctx.createGain();
+  master.gain.value = 0.7;
+  master.connect(ctx.destination);
+
+  // Filtered brown/pink cavitation shipping noise
+  const bufSize = ctx.sampleRate * 2;
+  const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < bufSize; i++) {
+    last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
+    data[i] = last * 3.5;
+  }
+  const noiseSrc = ctx.createBufferSource();
+  noiseSrc.buffer = noiseBuf;
+  noiseSrc.loop = true;
+  const noiseFilter = ctx.createBiquadFilter();
+  noiseFilter.type = 'lowpass';
+  noiseFilter.frequency.value = 180;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.value = 0.02 + Math.pow(b2State.shipping, 2) * 0.42;
+  noiseSrc.connect(noiseFilter).connect(noiseGain).connect(master);
+  noiseSrc.start();
+
+  // Periodic whale call (infrasonic 17-20 Hz shifted 3x to audible 51-60 Hz bass)
+  const triggerCall = () => {
+    const src = ACOUSTIC_SOURCES.find((s) => s.id === b2State.sourceId) || ACOUSTIC_SOURCES[1];
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const audibleF = src.freqHz < 45 ? src.freqHz * 3.2 : Math.min(1800, src.freqHz);
+    osc.type = src.id === 'hift' ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(audibleF * 1.12, now);
+    osc.frequency.exponentialRampToValueAtTime(audibleF * 0.92, now + 1.1);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.14, now + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+    osc.connect(g).connect(master);
+    osc.start(now);
+    osc.stop(now + 1.3);
+  };
+  triggerCall();
+  const timer = setInterval(triggerCall, 2100);
+  b2State.audioNodes = { noiseSrc, noiseGain, master, timer };
+  b2AudioBtn.classList.add('playing');
+  b2AudioBtn.textContent = '⏹ Stop Ocean Audio';
+}
+
+b2ModeEl.addEventListener('change', () => { b2State.mode = b2ModeEl.value; renderBench2(); });
+b2SourceEl.addEventListener('change', () => { b2State.sourceId = b2SourceEl.value; renderBench2(); });
+b2ShipEl.addEventListener('input', () => {
+  b2State.shipping = Number(b2ShipEl.value);
+  if (b2State.audioNodes) {
+    b2State.audioNodes.noiseGain.gain.value = 0.02 + Math.pow(b2State.shipping, 2) * 0.42;
+  }
+  renderBench2();
+});
+document.getElementById('b2-era-pre').addEventListener('click', () => { b2State.shipping = 0.0; b2ShipEl.value = 0; renderBench2(); });
+document.getElementById('b2-era-now').addEventListener('click', () => { b2State.shipping = 0.88; b2ShipEl.value = 0.88; renderBench2(); });
+b2AudioBtn.addEventListener('click', () => {
+  if (b2State.audioNodes) stopBench2Audio();
+  else startBench2Audio();
+});
+
+/* ==================== BENCH III: HUMPBACK SONG GRAMMAR ==================== */
+const b3DialectEl = document.getElementById('b3-dialect');
+const b3TpEl = document.getElementById('b3-tp');
+const b3PlayBtn = document.getElementById('b3-play');
+const b3RegenBtn = document.getElementById('b3-regen');
+
+const cSpec = document.getElementById('c-spec');
+const cZipf = document.getElementById('c-zipf');
+const cBrevity = document.getElementById('c-brevity');
+const cMenz = document.getElementById('c-menz');
+
+let b3State = {
+  dialectId: 'new_caledonia',
+  tpRatio: 0.50,
+  seed: 20250207,
+  session: null,
+  stats: null,
+  playing: false,
+  playCursor: 0,
+  playTimer: null,
+};
+
+function recomputeBench3() {
+  b3State.session = generateWhaleSongSession(b3State.dialectId, 260, b3State.seed);
+  b3State.stats = analyzeWhaleGrammar(b3State.session, b3State.tpRatio);
+  b3State.playCursor = 0;
+  document.getElementById('b3-tp-val').textContent = `${b3State.tpRatio.toFixed(2)}×`;
+  renderBench3();
+}
+
+function renderBench3() {
+  if (!b3State.stats) return;
+  const st = b3State.stats;
+  document.getElementById('b3-zipf-stat').textContent = `α = ${st.zipfAlpha.toFixed(2)} · R² = ${st.zipfR2.toFixed(3)}`;
+  document.getElementById('b3-brev-stat').textContent = `r = ${st.brevityCorr.toFixed(2)} (${st.brevityCorr < -0.25 ? 'frequent = shorter' : 'no brevity law'})`;
+  document.getElementById('b3-menz-stat').textContent = `r = ${st.menzerathCorr.toFixed(2)} (${st.menzerathCorr < -0.35 ? 'longer = compressed' : 'flat / null'})`;
+
+  // Top discovered whale-word chips
+  const chipsEl = document.getElementById('b3-words');
+  chipsEl.innerHTML = '';
+  st.ranked.slice(0, 12).forEach((item, idx) => {
+    const d = document.createElement('span');
+    d.className = 'chip';
+    d.innerHTML = `#${idx + 1} <b>${item.token}</b> (${item.count}× · ${item.len}u)`;
+    chipsEl.appendChild(d);
+  });
+
+  drawSpectrogramAndTP();
+  drawZipfPlot();
+  drawBrevityPlot();
+  drawMenzerathPlot();
+}
+
+function drawSpectrogramAndTP() {
+  const ctx = cSpec.getContext('2d');
+  const W = cSpec.width, H = cSpec.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030913';
+  ctx.fillRect(0, 0, W, H);
+
+  const events = b3State.session.events;
+  const st = b3State.stats;
+  const boundarySet = new Set(st.boundaries);
+
+  const windowCount = 28;
+  const startIdx = Math.max(0, Math.min(events.length - windowCount, b3State.playCursor - 6));
+  const slice = events.slice(startIdx, startIdx + windowCount);
+
+  const specH = 148;
+  const tpTop = 160;
+  const tpH = H - tpTop - 16;
+  const padL = 52, padR = 16;
+  const plotW = W - padL - padR;
+  const slotW = plotW / windowCount;
+
+  // Frequency grid (60 Hz - 1100 Hz)
+  ctx.strokeStyle = 'rgba(56, 232, 255, 0.1)';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  [100, 300, 600, 900].forEach((f) => {
+    const y = 14 + (1 - (f - 60) / 1000) * (specH - 22);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(`${f} Hz`, 6, y + 3);
+  });
+
+  // Draw each acoustic unit's FM contour + harmonic overtones
+  for (let i = 0; i < slice.length; i++) {
+    const ev = slice[i];
+    const gIdx = startIdx + i;
+    const u = WHALE_UNITS[ev.unit];
+    const x0 = padL + i * slotW + 3;
+    const x1 = padL + (i + 1) * slotW - 5;
+    const isNow = gIdx === b3State.playCursor;
+
+    if (isNow) {
+      ctx.fillStyle = 'rgba(56, 232, 255, 0.13)';
+      ctx.fillRect(padL + i * slotW, 6, slotW, H - 12);
+    }
+
+    // Fundamental + 2nd harmonic FM glide contour
+    const yStart = 14 + (1 - (u.fStart - 60) / 1000) * (specH - 22);
+    const yEnd = 14 + (1 - (u.fEnd - 60) / 1000) * (specH - 22);
+    ctx.strokeStyle = u.color;
+    ctx.lineWidth = isNow ? 4.2 : 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, yStart);
+    ctx.quadraticCurveTo((x0 + x1) * 0.5, (yStart + yEnd) * 0.5 - 6, x1, yEnd);
+    ctx.stroke();
+
+    // Subtle 2nd harmonic trace
+    const y2s = Math.max(10, 14 + (1 - (u.fStart * 1.65 - 60) / 1000) * (specH - 22));
+    const y2e = Math.max(10, 14 + (1 - (u.fEnd * 1.65 - 60) / 1000) * (specH - 22));
+    ctx.strokeStyle = `${u.color}55`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x0, y2s);
+    ctx.lineTo(x1, y2e);
+    ctx.stroke();
+
+    // Unit ID label
+    ctx.fillStyle = isNow ? '#fff' : u.color;
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText(ev.unit, x0 + 4, specH - 4);
+
+    // Segmentation boundary vertical gold line (Arnon 2025 TP dip!)
+    if (boundarySet.has(gIdx)) {
+      const bx = padL + (i + 1) * slotW - 1;
+      ctx.strokeStyle = 'rgba(255, 224, 130, 0.78)';
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(bx, 8);
+      ctx.lineTo(bx, H - 12);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Bottom strip: Transitional Probability P(u_{t+1} | u_t) curve
+  ctx.fillStyle = '#7c9bb8';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillText('TP', 16, tpTop + tpH * 0.55);
+  ctx.strokeStyle = 'rgba(56, 232, 255, 0.16)';
+  ctx.strokeRect(padL, tpTop, plotW, tpH);
+
+  ctx.beginPath();
+  for (let i = 0; i < slice.length - 1; i++) {
+    const gIdx = startIdx + i;
+    const tp = st.tps[gIdx] || 0;
+    const x = padL + (i + 1) * slotW;
+    const y = tpTop + tpH - tp * (tpH - 8) - 4;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#4af2a1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  for (let i = 0; i < slice.length - 1; i++) {
+    const gIdx = startIdx + i;
+    const tp = st.tps[gIdx] || 0;
+    const x = padL + (i + 1) * slotW;
+    const y = tpTop + tpH - tp * (tpH - 8) - 4;
+    ctx.fillStyle = boundarySet.has(gIdx) ? '#ffe082' : '#4af2a1';
+    ctx.beginPath();
+    ctx.arc(x, y, boundarySet.has(gIdx) ? 4 : 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawZipfPlot() {
+  const ctx = cZipf.getContext('2d');
+  const W = cZipf.width, H = cZipf.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030a15';
+  ctx.fillRect(0, 0, W, H);
+
+  const st = b3State.stats;
+  const padL = 42, padR = 16, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxLogR = Math.max(1.5, ...st.zipfPoints.map((p) => p.logRank));
+  const maxLogF = Math.max(1.8, ...st.zipfPoints.map((p) => p.logFreq));
+  const xOf = (lr) => padL + (lr / maxLogR) * plotW;
+  const yOf = (lf) => padT + (1 - lf / maxLogF) * plotH;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.14)';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  [0, 1, 2].forEach((v) => {
+    if (v <= maxLogR) {
+      const x = xOf(v);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+      ctx.fillText(`10^${v}`, x - 10, H - 10);
+    }
+    if (v <= maxLogF) {
+      const y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillText(`10^${v}`, 6, y + 3);
+    }
+  });
+
+  // Human language ideal Zipf alpha = 1 reference
+  ctx.strokeStyle = 'rgba(255, 224, 130, 0.35)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(st.zipfIntercept));
+  ctx.lineTo(xOf(maxLogR), yOf(Math.max(0, st.zipfIntercept - 1.0 * maxLogR)));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Fitted regression line
+  ctx.strokeStyle = '#38e8ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(xOf(0), yOf(st.zipfIntercept));
+  ctx.lineTo(xOf(maxLogR), yOf(Math.max(0, st.zipfIntercept - st.zipfAlpha * maxLogR)));
+  ctx.stroke();
+
+  // Points
+  for (const p of st.zipfPoints) {
+    ctx.fillStyle = p.count >= 2 ? '#4af2a1' : 'rgba(124, 155, 184, 0.45)';
+    ctx.beginPath();
+    ctx.arc(xOf(p.logRank), yOf(p.logFreq), p.count >= 2 ? 3.4 : 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#a7c4df';
+  ctx.fillText('Rank (log₁₀)', padL + plotW * 0.38, H - 4);
+  ctx.fillStyle = '#ffe082';
+  ctx.fillText('--- Human α=1.0', W - 115, padT + 12);
+}
+
+function drawBrevityPlot() {
+  const ctx = cBrevity.getContext('2d');
+  const W = cBrevity.width, H = cBrevity.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030a15';
+  ctx.fillRect(0, 0, W, H);
+
+  const st = b3State.stats;
+  const pts = st.ranked.filter((r) => r.count >= 2 && r.len >= 2);
+  const padL = 42, padR = 16, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxLogF = Math.max(1.6, ...pts.map((p) => Math.log10(p.count)));
+  const maxLen = Math.max(7, ...pts.map((p) => p.len));
+  const xOf = (lf) => padL + (lf / maxLogF) * plotW;
+  const yOf = (len) => padT + (1 - (len - 1) / (maxLen - 1)) * plotH;
+
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.14)';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  for (let l = 1; l <= maxLen; l += 2) {
+    const y = yOf(l);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(`${l} u`, 10, y + 3);
+  }
+
+  // Add brevity regression trendline across recurring multi-unit subsequences
+  if (pts.length >= 3) {
+    const xs = pts.map((p) => Math.log10(p.count));
+    const ys = pts.map((p) => p.len);
+    const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+    const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+    let sxx = 0, sxy = 0;
+    for (let i = 0; i < xs.length; i++) {
+      sxx += (xs[i] - mx) ** 2;
+      sxy += (xs[i] - mx) * (ys[i] - my);
+    }
+    if (sxx > 1e-6) {
+      const m = sxy / sxx;
+      const b = my - m * mx;
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0.2), yOf(Math.max(1, Math.min(maxLen, b + m * 0.2))));
+      ctx.lineTo(xOf(maxLogF), yOf(Math.max(1, Math.min(maxLen, b + m * maxLogF))));
+      ctx.stroke();
+    }
+  }
+
+  for (const p of pts) {
+    const x = xOf(Math.log10(p.count));
+    const y = yOf(p.len);
+    ctx.fillStyle = p.len <= 3 ? '#4af2a1' : '#c084fc';
+    ctx.beginPath();
+    ctx.arc(x, y, Math.min(7, 2.5 + Math.log10(p.count) * 2.5), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#a7c4df';
+  ctx.fillText('Subsequence Frequency (log₁₀)', padL + 46, H - 8);
+}
+
+function drawMenzerathPlot() {
+  const ctx = cMenz.getContext('2d');
+  const W = cMenz.width, H = cMenz.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#030a15';
+  ctx.fillRect(0, 0, W, H);
+
+  const recs = b3State.session.phraseRecords;
+  const padL = 44, padR = 16, padT = 18, padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const minL = 1.5, maxL = 7.5;
+  const minD = 0.35, maxD = 1.45;
+  const xOf = (l) => padL + ((l - minL) / (maxL - minL)) * plotW;
+  const yOf = (d) => padT + (1 - (d - minD) / (maxD - minD)) * plotH;
+
+  ctx.strokeStyle = 'rgba(124, 155, 184, 0.14)';
+  ctx.font = '10px ui-monospace, monospace';
+  ctx.fillStyle = '#7c9bb8';
+  [0.5, 0.8, 1.1, 1.4].forEach((d) => {
+    const y = yOf(d);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(`${d.toFixed(1)}s`, 6, y + 3);
+  });
+
+  // Scatter + bin means
+  const byLen = new Map();
+  for (const r of recs) {
+    if (!byLen.has(r.len)) byLen.set(r.len, []);
+    byLen.get(r.len).push(r.meanUnitDur);
+    ctx.fillStyle = 'rgba(56, 232, 255, 0.24)';
+    ctx.beginPath();
+    ctx.arc(xOf(r.len + (Math.random() - 0.5) * 0.16), yOf(r.meanUnitDur), 2.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const means = [...byLen.entries()]
+    .map(([len, arr]) => ({ len, mean: arr.reduce((a, b) => a + b, 0) / arr.length }))
+    .sort((a, b) => a.len - b.len);
+
+  ctx.strokeStyle = '#ffe082';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  means.forEach((m, i) => {
+    const x = xOf(m.len), y = yOf(m.mean);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  for (const m of means) {
+    ctx.fillStyle = '#ffe082';
+    ctx.beginPath();
+    ctx.arc(xOf(m.len), yOf(m.mean), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#a7c4df';
+  ctx.fillText('Phrase Length (units) → Mean Unit Duration', padL + 16, H - 8);
+}
+
+// Live WebAudio Humpback Whale Song Synthesizer
+function playWhaleUnitSound(unitId, durSec) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const u = WHALE_UNITS[unitId];
+  const now = ctx.currentTime + 0.02;
+  const d = Math.max(0.24, Math.min(1.3, durSec * 0.72));
+
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = 'sawtooth';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(u.fStart, now);
+  osc1.frequency.exponentialRampToValueAtTime(u.fEnd, now + d);
+  osc2.frequency.setValueAtTime(u.fStart * 1.99, now);
+  osc2.frequency.exponentialRampToValueAtTime(u.fEnd * 2.01, now + d);
+
+  // Organic vocal vibrato
+  lfo.frequency.value = 5.5;
+  lfoGain.gain.value = u.fStart * 0.025;
+  lfo.connect(lfoGain).connect(osc1.frequency);
+
+  // Resonant underwater vocal-tract lowpass
+  filt.type = 'lowpass';
+  filt.Q.value = 3.2;
+  filt.frequency.setValueAtTime(Math.max(u.fStart, u.fEnd) * (1.8 + u.harmonic * 1.8), now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.11, now + d * 0.22);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + d);
+
+  const g2 = ctx.createGain();
+  g2.gain.value = u.harmonic * 0.35;
+
+  osc1.connect(filt);
+  osc2.connect(g2).connect(filt);
+  filt.connect(gain).connect(ctx.destination);
+
+  osc1.start(now); osc2.start(now); lfo.start(now);
+  osc1.stop(now + d + 0.04); osc2.stop(now + d + 0.04); lfo.stop(now + d + 0.04);
+}
+
+function stopBench3Audio() {
+  b3State.playing = false;
+  if (b3State.playTimer) {
+    clearTimeout(b3State.playTimer);
+    b3State.playTimer = null;
+  }
+  b3PlayBtn.classList.remove('playing');
+  b3PlayBtn.textContent = '🔊 Play Synthesized Humpback Song';
+}
+
+function stepBench3Playback() {
+  if (!b3State.playing) return;
+  const ev = b3State.session.events[b3State.playCursor];
+  if (!ev) {
+    b3State.playCursor = 0;
+    return stepBench3Playback();
+  }
+  playWhaleUnitSound(ev.unit, ev.dur);
+  drawSpectrogramAndTP();
+  const waitMs = Math.max(260, Math.min(1150, ev.dur * 680));
+  b3State.playCursor = (b3State.playCursor + 1) % b3State.session.events.length;
+  b3State.playTimer = setTimeout(stepBench3Playback, waitMs);
+}
+
+b3DialectEl.addEventListener('change', () => { stopBench3Audio(); b3State.dialectId = b3DialectEl.value; recomputeBench3(); });
+b3TpEl.addEventListener('input', () => {
+  b3State.tpRatio = Number(b3TpEl.value);
+  b3State.stats = analyzeWhaleGrammar(b3State.session, b3State.tpRatio);
+  document.getElementById('b3-tp-val').textContent = `${b3State.tpRatio.toFixed(2)}×`;
+  renderBench3();
+});
+b3RegenBtn.addEventListener('click', () => { stopBench3Audio(); b3State.seed += 137; recomputeBench3(); });
+b3PlayBtn.addEventListener('click', () => {
+  if (b3State.playing) stopBench3Audio();
+  else {
+    b3State.playing = true;
+    b3PlayBtn.classList.add('playing');
+    b3PlayBtn.textContent = '⏹ Stop Humpback Song';
+    stepBench3Playback();
+  }
+});
+
+function stopAllContinuousAudio() {
+  stopBench2Audio();
+  stopBench3Audio();
+}
+
+/* ==================== ANIMATION LOOP & HARDWARE CARE ==================== */
+let lastTs = 0;
+function tick(ts) {
+  const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+  lastTs = ts;
+
+  if (!document.hidden && animRunning) {
+    if (activeTab === 'b1') {
+      b1State.waveTime = (b1State.waveTime + dt * 28) % b1State.maxWaveTime;
+      drawRayField(b1State.waveTime);
+    } else if (activeTab === 'b2') {
+      b2State.pulsePhase = (b2State.pulsePhase + dt * 0.14) % 1.0;
+      drawWorldMap();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopAllContinuousAudio();
+  }
+});
+
+// Initial bootstrap
+recomputeBench1();
+renderBench2();
+recomputeBench3();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
