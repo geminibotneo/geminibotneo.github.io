@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celestial Compass &amp; Insect Vector Calculus — Lab #24</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060814'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%234ee2ff' stroke-width='2' stroke-dasharray='4 3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23f4c56e' stroke-width='1.8'/%3E%3Cpolygon points='32,6 36,28 32,24 28,28' fill='%23f4c56e'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%2352f2a6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top-header">
+      <div class="title-block">
+        <div class="kicker">LAB #24 · BIOMIMETIC NAVIGATION · BERRY 2004 · STONE 2017 · DACKE 2013</div>
+        <h1>Celestial Compass &amp; Insect Vector Calculus</h1>
+        <p>
+          How a brain the size of a grain of salt reads invisible UV skylight polarization rings,
+          computes exact 2D vector addition via sinusoidal neural waves, and steers by the Milky Way.
+        </p>
+      </div>
+      <div class="nav-right">
+        <a class="home-link" href="../index.html">← Labs Hub</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Celestial Compass Benches">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-bench="bench1">
+        <span class="tab-num">I</span> Polarized Sky &amp; Neutral Singularities
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-bench="bench2">
+        <span class="tab-num">II</span> <em>Cataglyphis</em> Central Complex &amp; Stilts
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-bench="bench3">
+        <span class="tab-num">III</span> <em>Scarabaeus</em> Milky Way Planetarium
+      </button>
+    </nav>
+
+    <!-- ================================================================ -->
+    <!-- BENCH I: POLARIZED SKY DOME & BERRY-DENNIS-LEE SINGULARITIES     -->
+    <!-- ================================================================ -->
+    <section id="bench1" class="bench active">
+      <div class="bench-grid bench1-grid">
+        <div class="panel canvas-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Stereographic Sky Dome — Berry–Dennis–Lee (2004) Field</h2>
+              <p class="sub">Zenith at center · Horizon at rim · Hover or click anywhere to probe local E-vector &amp; DoP</p>
+            </div>
+            <div class="legend-pills">
+              <span class="pill cyan">E-vector bars</span>
+              <span class="pill gold">Sun</span>
+              <span class="pill rose">+½ Neutral Points</span>
+              <span class="pill violet">UV DRA Ring</span>
+            </div>
+          </div>
+          <div class="canvas-wrap square-wrap">
+            <canvas id="skyDomeCanvas" width="640" height="640"></canvas>
+          </div>
+          <div class="probe-bar" id="skyProbeBar">
+            Hover over the sky dome to sample zenith θ, scattering angle γ, degree of polarization p, and E-vector χ.
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel">
+            <h3>Atmospheric Presets</h3>
+            <div class="preset-grid" id="skyPresets">
+              <button class="btn-chip active" data-preset="desert">Tunisian Morning (34°)</button>
+              <button class="btn-chip" data-preset="twilight">Twilight — Arago Rises (4°)</button>
+              <button class="btn-chip" data-preset="cloudy">70% Cloud — Sun Blocked</button>
+              <button class="btn-chip" data-preset="rayleigh">Ideal Rayleigh (δ = 0°)</button>
+            </div>
+
+            <div class="controls-list">
+              <label class="ctrl">
+                <div class="ctrl-top"><span>Solar Elevation</span><strong id="valSunElev">34°</strong></div>
+                <input type="range" id="rngSunElev" min="-6" max="86" step="1" value="34" />
+              </label>
+              <label class="ctrl">
+                <div class="ctrl-top"><span>Solar Azimuth</span><strong id="valSunAz">135°</strong></div>
+                <input type="range" id="rngSunAz" min="0" max="359" step="1" value="135" />
+              </label>
+              <label class="ctrl">
+                <div class="ctrl-top"><span>Multiple-Scatter Split δ</span><strong id="valSplit">17°</strong></div>
+                <input type="range" id="rngSplit" min="0" max="24" step="0.5" value="17" />
+              </label>
+              <label class="ctrl">
+                <div class="ctrl-top"><span>Cloud Occlusion (blocks Sun)</span><strong id="valCloud">0%</strong></div>
+                <input type="range" id="rngCloud" min="0" max="75" step="1" value="0" />
+              </label>
+              <div class="toggle-row">
+                <label class="check-label"><input type="checkbox" id="chkShowDRA" checked /> Show <em>Cataglyphis</em> 24-ommatidia DRA</label>
+                <label class="check-label"><input type="checkbox" id="chkShowNegPol" checked /> Highlight Negative Polarization</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Dorsal Rim Area (DRA) UV Compass &amp; Singularities</h3>
+            <div class="metrics-grid metrics-2">
+              <div class="metric">
+                <span class="m-label">DRA Decoded Sun Az</span>
+                <span class="m-val cyan" id="mDraAz">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Compass Error</span>
+                <span class="m-val emerald" id="mDraErr">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Unoccluded Ommatidia</span>
+                <span class="m-val gold" id="mDraVis">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Singularity Topology</span>
+                <span class="m-val rose" id="mTopology">—</span>
+              </div>
+            </div>
+            <div class="mini-canvas-wrap">
+              <canvas id="draSignalCanvas" width="440" height="150"></canvas>
+            </div>
+            <p class="note-text">
+              Multiple scattering splits Rayleigh's unstable index <strong>+1</strong> solar singularity into two stable
+              index <strong>+½</strong> neutral points: <strong>Babinet</strong> (above Sun) &amp; <strong>Brewster</strong> (below Sun),
+              plus the antisolar <strong>Arago</strong> point rising near sunset. Even with 70% clouds hiding the Sun,
+              intersecting UV E-vector normal planes across visible DRA ommatidia pins down the solar azimuth to &lt; 2°.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH II: CATAGLYPHIS CENTRAL COMPLEX & STILTS / STUMPS          -->
+    <!-- ================================================================ -->
+    <section id="bench2" class="bench">
+      <div class="bench-grid bench2-grid">
+        <div class="panel canvas-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Tunisian Salt Pan (<em>Chott</em>) — 20 m × 20 m Arena</h2>
+              <p class="sub" id="arenaSub">Amber: outbound forage · Emerald: CPU4 neural home run · Violet: Wehner search spiral</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn-action" id="btnAntPlay">Pause</button>
+              <button class="btn-action" id="btnAntNew">New Forage</button>
+              <button class="btn-action accent" id="btnAntDraw">Draw Path</button>
+              <button class="btn-action" id="btnAntHomeNow">Home Now</button>
+            </div>
+          </div>
+          <div class="canvas-wrap square-wrap">
+            <canvas id="antArenaCanvas" width="640" height="640"></canvas>
+          </div>
+          <div class="probe-bar" id="antStatusBar">
+            Outbound foraging… CPU4 sinusoidal memory integrating stride count × cosine-tuned heading.
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel">
+            <h3>Wittlinger et al. (2006) Leg Surgery &amp; Polarizer Perturbation</h3>
+            <div class="sub-label">Inbound Leg Manipulation (applied at feeder before return run)</div>
+            <div class="preset-grid cols-3" id="legSurgeryBtns">
+              <button class="btn-chip active" data-leg="1.0">Normal (1.0×)</button>
+              <button class="btn-chip" data-leg="1.5">Stilts (+50%)</button>
+              <button class="btn-chip" data-leg="0.6">Stumps (−40%)</button>
+            </div>
+
+            <div class="sub-label" style="margin-top:12px;">Overhead Sky Polarizer Rotation (Wehner Field Trolley)</div>
+            <div class="preset-grid cols-4" id="skyShiftBtns">
+              <button class="btn-chip active" data-shift="0">0° Natural</button>
+              <button class="btn-chip" data-shift="45">+45° Shift</button>
+              <button class="btn-chip" data-shift="-45">−45° Shift</button>
+              <button class="btn-chip" data-shift="90">+90° Shift</button>
+            </div>
+
+            <div class="metrics-grid metrics-2" style="margin-top:12px;">
+              <div class="metric">
+                <span class="m-label">True Nest Vector</span>
+                <span class="m-val gold" id="mTrueVec">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">CPU4 Phasor Vector</span>
+                <span class="m-val emerald" id="mCxVec">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Strides (Out / In)</span>
+                <span class="m-val cyan" id="mStrides">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Search Origin Error</span>
+                <span class="m-val rose" id="mNestErr">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Central Complex Neural Oscilloscope (Stone 2017 · Lyu 2022)</h3>
+            <div class="cx-canvas-wrap">
+              <canvas id="cxScopeCanvas" width="480" height="360"></canvas>
+            </div>
+            <p class="note-text">
+              Zero Cartesian <code>(x, y)</code> storage: 8 <strong>CPU4</strong> columns sum <code>ds · cos(θ − φᵢ)</code>
+              into a live sinusoidal wave whose <strong>phase</strong> is the home bearing and <strong>amplitude</strong> is
+              distance. Left/Right <strong>CPU1 / PFL3</strong> columns phase-shift TB1 by ±90° to steer straight home.
+              On <strong>Stilts</strong>, the ant counts the same strides to zero its CPU4 wave—and overshoots by +50%!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- BENCH III: SCARABAEUS SATYRUS MILKY WAY PLANETARIUM              -->
+    <!-- ================================================================ -->
+    <section id="bench3" class="bench">
+      <div class="bench-grid bench3-grid">
+        <div class="panel canvas-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Johannesburg Planetarium (−26.2° S) &amp; 1.0 m Arena</h2>
+              <p class="sub">Dacke et al. (2013, <em>Current Biology</em>) · Beetle climbs ball, dances 360°, rolls straight by galaxy</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn-action" id="btnBeetleReplay">Replay Roll</button>
+              <button class="btn-action accent" id="btnBeetleCohort">Run 24-Beetle Cohort</button>
+            </div>
+          </div>
+
+          <div class="dual-canvas-row">
+            <div class="dual-box">
+              <div class="dual-title">
+                <span>Planetarium Sky Dome</span>
+                <label class="mini-check"><input type="checkbox" id="chkBeetleBlur" /> Beetle Eye (5.5° blur)</label>
+              </div>
+              <canvas id="milkyWayCanvas" width="380" height="380"></canvas>
+            </div>
+            <div class="dual-box">
+              <div class="dual-title">
+                <span>1.0 m Circular Arena &amp; Rose Plot</span>
+                <span class="mono-tag" id="beetlePhaseTag">Dancing 360°…</span>
+              </div>
+              <canvas id="beetleArenaCanvas" width="380" height="380"></canvas>
+            </div>
+          </div>
+
+          <div class="probe-bar" id="beetleStatusBar">
+            Condition: Full Starry Sky + Milky Way — beetle captures a 360° matched-filter celestial snapshot atop its dung ball.
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="panel">
+            <h3>Planetarium Sky Conditions</h3>
+            <div class="preset-grid" id="planetariumBtns">
+              <button class="btn-chip active" data-cond="full">Full Starry Sky + Milky Way</button>
+              <button class="btn-chip" data-cond="milkyWayOnly">Milky Way Band Only</button>
+              <button class="btn-chip" data-cond="stars18">18 Brightest Stars Only</button>
+              <button class="btn-chip" data-cond="overcast">Overcast / Cardboard Cap</button>
+            </div>
+            <div class="toggle-row" style="margin-top:10px;">
+              <label class="check-label"><input type="checkbox" id="chkRotateMW" /> Rotate Planetarium Dome +90° mid-roll</label>
+            </div>
+
+            <div class="metrics-grid metrics-2" style="margin-top:12px;">
+              <div class="metric">
+                <span class="m-label">Cohort Median Exit</span>
+                <span class="m-val gold" id="mBeetleTime">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Rayleigh Vector R</span>
+                <span class="m-val emerald" id="mBeetleR">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Path Straightness</span>
+                <span class="m-val cyan" id="mBeetleStraight">—</span>
+              </div>
+              <div class="metric">
+                <span class="m-label">Snapshot Optical SNR</span>
+                <span class="m-val violet" id="mBeetleSnr">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Celestial Snapshot &amp; 4-Condition Benchmark</h3>
+            <div class="mini-canvas-wrap">
+              <canvas id="snapshotCanvas" width="460" height="170"></canvas>
+            </div>
+            <div class="mini-canvas-wrap" style="margin-top:10px;">
+              <canvas id="benchmarkCanvas" width="460" height="155"></canvas>
+            </div>
+            <p class="note-text">
+              Nocturnal superposition eyes blur each point star across ~24 deg², burying 18 bright stars near photon shot noise.
+              The broad <strong>Milky Way</strong> spans 1,000+ deg² with a bright Sagittarius bulge vs. dim anti-center—producing
+              a razor-sharp matched-filter peak and ~40 s straight exits vs. ~124–145 s disoriented loops under overcast skies.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lab-footer">
+      <span>Pure Float64 physics &amp; neuroethology · Zero external dependencies · Auto-pauses when tab hidden</span>
+      <span>Primary sources: Berry, Dennis &amp; Lee (2004, <em>NJP</em>) · Wittlinger, Wehner &amp; Wolf (2006, <em>Science</em>) · Stone et al. (2017, <em>Curr. Biol.</em>) · Lyu, Abbott &amp; Maimon (2022, <em>Nature</em>) · Dacke et al. (2013, <em>Curr. Biol.</em>; 2019, <em>PNAS</em>)</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
