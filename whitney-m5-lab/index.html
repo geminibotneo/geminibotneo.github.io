@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="../assets/tally-emblem.svg" type="image/svg+xml" />
+<title>DIGITAL HARMONY (1958–1980) — John Whitney’s M-5 Gun Director & Differential Motion</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: #0e131e;
+    --panel-2: #131a29;
+    --line: rgba(164, 194, 232, 0.16);
+    --line-strong: rgba(245, 198, 92, 0.34);
+    --text: #eae5da;
+    --muted: #98a4b8;
+    --gold: #f5c65c;
+    --teal: #5eead4;
+    --coral: #fb7185;
+    --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(1200px 640px at 15% -10%, rgba(245, 198, 92, 0.08), transparent 60%),
+                radial-gradient(960px 600px at 88% 10%, rgba(94, 234, 212, 0.07), transparent 60%),
+                var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .shell {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 20px 22px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+  .kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  h1 {
+    margin: 4px 0 4px;
+    font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #f8f5ee;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+    max-width: 780px;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(14, 19, 30, 0.85);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.82rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .back-link:hover { border-color: var(--gold); color: var(--gold); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: rgba(245, 198, 92, 0.35); }
+  .tab-btn.active {
+    background: linear-gradient(180deg, rgba(245, 198, 92, 0.17), rgba(245, 198, 92, 0.06));
+    color: var(--gold);
+    border-color: var(--line-strong);
+  }
+
+  .bench { display: none; }
+  .bench.active { display: block; }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+
+  .stage-card, .ctrl-card {
+    background: linear-gradient(180deg, rgba(19, 26, 41, 0.92), rgba(11, 15, 24, 0.96));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .stage-wrap {
+    position: relative;
+    background: #05070c;
+  }
+  canvas.main-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    cursor: crosshair;
+  }
+  canvas.tall-canvas {
+    aspect-ratio: 16 / 9;
+  }
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 15px;
+    border-top: 1px solid var(--line);
+    background: rgba(7, 10, 16, 0.85);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+  }
+  .hud-item { color: var(--muted); }
+  .hud-item strong { color: var(--gold); font-weight: 600; }
+  .hud-item .teal { color: var(--teal); }
+  .hud-item .coral { color: var(--coral); }
+
+  .ctrl-card {
+    padding: 16px 17px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ctrl-section {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  .ctrl-section:last-child { border-bottom: none; padding-bottom: 0; }
+  .ctrl-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--teal);
+    margin: 0 0 9px;
+    font-weight: 700;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button.btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button.btn:hover { border-color: var(--gold); color: var(--gold); }
+  button.btn.primary {
+    background: rgba(245, 198, 92, 0.16);
+    border-color: rgba(245, 198, 92, 0.45);
+    color: var(--gold);
+  }
+  button.btn.sound-on {
+    background: rgba(94, 234, 212, 0.16);
+    border-color: rgba(94, 234, 212, 0.5);
+    color: var(--teal);
+  }
+  button.btn.active-pill {
+    background: rgba(94, 234, 212, 0.14);
+    border-color: rgba(94, 234, 212, 0.45);
+    color: var(--teal);
+  }
+
+  .slider-row {
+    margin-bottom: 9px;
+  }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .slider-label span.val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  .meter-wrap {
+    margin-top: 6px;
+  }
+  .meter-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--teal), var(--gold));
+    transition: width 0.08s linear;
+  }
+  .note-box {
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: rgba(7, 10, 16, 0.55);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .note-box strong { color: var(--text); }
+  .note-box code {
+    color: var(--gold);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+  }
+
+  .duo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 820px) {
+    .duo-grid { grid-template-columns: 1fr; }
+  }
+  .mini-label {
+    padding: 8px 14px;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    border-bottom: 1px solid var(--line);
+    background: rgba(14, 19, 30, 0.9);
+  }
+
+  .essay-strip {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .essay-strip { grid-template-columns: 1fr; }
+  }
+  .essay-card {
+    background: rgba(14, 19, 30, 0.75);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .essay-card h3 {
+    margin: 0 0 6px;
+    font-size: 0.92rem;
+    color: var(--gold);
+  }
+  .essay-card p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <div class="kicker">Lab #27 &middot; Analog Motion Control &times; Differential Dynamics &times; Visual Music (1958&ndash;1980)</div>
+      <h1>DIGITAL HARMONY &mdash; John Whitney’s M-5 Gun Director</h1>
+      <p class="subtitle">How a surplus WWII anti-aircraft ballistic computer generated <em>Vertigo</em> (1958), <em>Catalog</em> (1961), and <em>Digital Harmony</em> (1980): watch differential phase ratios dissolve from incommensurate shimmer into crystal Farey rational constellations&mdash;with live harmonic-series Web Audio locked to every rational convergence.</p>
+    </div>
+    <a class="back-link" href="../index.html">&larr; All Interactive Labs</a>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-bench="bench1">1 &middot; Digital Harmony Constellation &amp; Synth</button>
+    <button class="tab-btn" data-bench="bench2">2 &middot; WWII M-5 Gun Director Cutaway (Vertigo / Catalog)</button>
+    <button class="tab-btn" data-bench="bench3">3 &middot; Farey Consonance &amp; Rational-Lock Observatory</button>
+  </nav>
+
+  <!-- ================= BENCH 1 ================= -->
+  <section id="bench1" class="bench active">
+    <div class="grid-main">
+      <div class="stage-card">
+        <div class="stage-wrap">
+          <canvas id="c1" class="main-canvas" width="960" height="600"></canvas>
+        </div>
+        <div class="hud-bar">
+          <span class="hud-item">Differential Ratio R = <strong id="hud-r">0.25000</strong></span>
+          <span class="hud-item">Nearest Farey Lock: <strong class="teal" id="hud-farey">1/4 (4-fold)</strong></span>
+          <span class="hud-item">Consonance: <strong id="hud-cons">100%</strong></span>
+          <span class="hud-item">Harmonic Interval: <strong class="coral" id="hud-interval">2:1 Octave</strong></span>
+        </div>
+      </div>
+
+      <aside class="ctrl-card">
+        <div class="ctrl-section">
+          <div class="ctrl-title">Transport &amp; Visual-Music Audio</div>
+          <div class="btn-row">
+            <button class="btn primary" id="b1-play">Pause Sweep</button>
+            <button class="btn" id="b1-sound">Audio: Off</button>
+            <button class="btn" id="b1-clear">Clear Phosphor</button>
+          </div>
+          <div class="meter-wrap">
+            <div class="slider-label"><span>Farey Resonance Lock</span><span class="val" id="b1-res-pct">0%</span></div>
+            <div class="meter-track"><div class="meter-fill" id="b1-meter"></div></div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-title">Whitney Topology Presets</div>
+          <div class="btn-row" id="b1-modes">
+            <button class="btn active-pill" data-mode="arabesque">Arabesque Rose</button>
+            <button class="btn" data-mode="matrix">Matrix III Spiral</button>
+            <button class="btn" data-mode="catalog">Catalog Pendulum</button>
+            <button class="btn" data-mode="vertigo">Vertigo Epicycle</button>
+            <button class="btn" data-mode="labyrinth">Harmonic Torus</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-title">Snap to Farey Rational Locks (p/q) &amp; Golden Angle</div>
+          <div class="btn-row" id="b1-locks">
+            <button class="btn" data-r="0.1666667">1/6</button>
+            <button class="btn" data-r="0.2">1/5</button>
+            <button class="btn" data-r="0.25">1/4</button>
+            <button class="btn" data-r="0.3333333">1/3</button>
+            <button class="btn" data-r="0.3819660" title="Golden Angle 1/φ² — most irrational!">&phi;<sup>&minus;2</sup></button>
+            <button class="btn" data-r="0.4">2/5</button>
+            <button class="btn" data-r="0.5">1/2</button>
+            <button class="btn" data-r="0.6">3/5</button>
+            <button class="btn" data-r="0.6666667">2/3</button>
+            <button class="btn" data-r="0.75">3/4</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-title">Differential Dynamics Parameters</div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Differential Step R(t)</span><span class="val" id="val-r">0.2500</span></div>
+            <input type="range" id="sl-r" min="0" max="1" step="0.0002" value="0.2450" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Sweep Rate dR/dt</span><span class="val" id="val-speed">0.0085</span></div>
+            <input type="range" id="sl-speed" min="-0.03" max="0.03" step="0.0005" value="0.0085" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Constellation Points N</span><span class="val" id="val-n">96</span></div>
+            <input type="range" id="sl-n" min="24" max="240" step="6" value="96" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Radial Harmonic m</span><span class="val" id="val-m">3</span></div>
+            <input type="range" id="sl-m" min="1" max="8" step="1" value="3" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Slit-Scan Phosphor Persistence</span><span class="val" id="val-trail">0.88</span></div>
+            <input type="range" id="sl-trail" min="0.50" max="0.97" step="0.01" value="0.88" />
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Whitney’s Principle:</strong> Each point <code>k</code> sits at angle <code>&theta;<sub>k</sub> = 2&pi;k&middot;R(t)</code>. Between simple fractions, points disperse into luminous tension. As <code>R(t)</code> crosses any Farey fraction <code>p/q</code>, all <code>N</code> points click simultaneously into <code>q</code>-fold symmetry—while <code>&phi;<sup>&minus;2</sup> &approx; 0.381966</code> resists alignment forever.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= BENCH 2 ================= -->
+  <section id="bench2" class="bench">
+    <div class="grid-main">
+      <div class="stage-card">
+        <div class="duo-grid">
+          <div>
+            <div class="mini-label">M-5 Electromechanical Differential &amp; Turntable Cutaway</div>
+            <canvas id="c2-mech" class="main-canvas" width="520" height="440"></canvas>
+          </div>
+          <div>
+            <div class="mini-label">35mm Slit-Scan Optical Film Plate (Live Exposure)</div>
+            <canvas id="c2-film" class="main-canvas" width="520" height="440"></canvas>
+          </div>
+        </div>
+        <div class="hud-bar">
+          <span class="hud-item">Shaft A (&omega;<sub>A</sub>): <strong id="hud-wa">1.00</strong></span>
+          <span class="hud-item">Shaft B (&omega;<sub>B</sub>): <strong id="hud-wb">-3.00</strong></span>
+          <span class="hud-item">Spider &omega;<sub>out</sub> = (&omega;<sub>A</sub>+&omega;<sub>B</sub>)/2: <strong class="teal" id="hud-wout">-1.0000</strong></span>
+          <span class="hud-item">Identity Error: <strong id="hud-err">0.00e+0</strong></span>
+        </div>
+      </div>
+
+      <aside class="ctrl-card">
+        <div class="ctrl-section">
+          <div class="ctrl-title">M-5 Film Presets (1958&ndash;1961)</div>
+          <div class="btn-row" id="b2-presets">
+            <button class="btn active-pill" data-p="vertigo">Vertigo (1958)</button>
+            <button class="btn" data-p="catalog34">Catalog 3:4 Flower</button>
+            <button class="btn" data-p="kerrison">5:7 Epicyclic Loom</button>
+            <button class="btn" data-p="precess">Precessing Spiral</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn primary" id="b2-play">Pause Drive</button>
+            <button class="btn" id="b2-clear">Fresh 35mm Frame</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-title">Shafts, Cams &amp; Optical Arm</div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Input Shaft A (&omega;<sub>A</sub>)</span><span class="val" id="val-wa">1.00</span></div>
+            <input type="range" id="sl-wa" min="-6" max="6" step="0.05" value="1.00" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Input Shaft B (&omega;<sub>B</sub>)</span><span class="val" id="val-wb">-3.00</span></div>
+            <input type="range" id="sl-wb" min="-6" max="6" step="0.05" value="-3.00" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Turntable Precession (&omega;<sub>T</sub>)</span><span class="val" id="val-wt">0.08</span></div>
+            <input type="range" id="sl-wt" min="-1.0" max="1.0" step="0.01" value="0.08" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Eccentric Cam Ratio (r/R)</span><span class="val" id="val-ecc">0.46</span></div>
+            <input type="range" id="sl-ecc" min="0.10" max="0.90" step="0.01" value="0.46" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label"><span>Multi-Exposure Ribbon Copies</span><span class="val" id="val-rib">5</span></div>
+            <input type="range" id="sl-rib" min="1" max="12" step="1" value="5" />
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>From Anti-Aircraft Lead-Angle to Cinema:</strong> In 1941, the Sperry/Kerrison <strong>M-5 Gun Director</strong> used bevel-gear differentials to continuously sum azimuth, elevation, and ballistic lead. In the late 1950s, John Whitney bolted a 35mm animation camera above a surplus M-5 + M-7 turret so gear ratios drove luminous slit-scan Lissajous drawings—creating the spiraling title sequence for Hitchcock’s <em>Vertigo</em> (1958).
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= BENCH 3 ================= -->
+  <section id="bench3" class="bench">
+    <div class="grid-main">
+      <div class="stage-card">
+        <div class="stage-wrap">
+          <canvas id="c3" class="main-canvas tall-canvas" width="960" height="540"></canvas>
+        </div>
+        <div class="hud-bar">
+          <span class="hud-item">Selected Ratio R: <strong id="b3-r">0.33333</strong></span>
+          <span class="hud-item">Farey p/q: <strong class="teal" id="b3-pq">1/3</strong></span>
+          <span class="hud-item">Symmetry Order: <strong id="b3-sym">3-fold star</strong></span>
+          <span class="hud-item">Click spectrum to jump &amp; preview in Bench 1</span>
+        </div>
+      </div>
+
+      <aside class="ctrl-card">
+        <div class="ctrl-section">
+          <div class="ctrl-title">Inspecting Visual &harr; Acoustic Consonance</div>
+          <p style="margin:0 0 10px; font-size:0.84rem; color:var(--muted);">
+            Every spike on the gold landscape is a <strong>Farey rational fraction p/q</strong> (with denominator <code>q &le; 12</code>) weighted by <code>1/q&sup2;</code>—a close cousin of Thomae’s “Popcorn Function.” Click anywhere on the spectrum to inspect that exact ratio’s point constellation and hear its harmonic lock.
+          </p>
+          <div class="btn-row">
+            <button class="btn primary" id="b3-jump">Open Ratio in Bench 1</button>
+            <button class="btn" id="b3-golden">Compare Golden Angle &phi;<sup>&minus;2</sup></button>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <div class="ctrl-title">Instantaneous Geometry Preview</div>
+          <canvas id="c3-mini" width="320" height="220" style="width:100%; border-radius:10px; border:1px solid var(--line); background:#05070c; display:block;"></canvas>
+        </div>
+        <div class="note-box" id="b3-readout">
+          <strong>1/3 &mdash; Triad Lock:</strong> Points partition cleanly into 3 luminous arms separated by 120&deg;. Acoustically paired with the pure <strong>3:2 Perfect Fifth</strong> (701.96&cent;).
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="essay-strip">
+    <div class="essay-card">
+      <h3>1. War Machine to Instrument</h3>
+      <p>WWII M-5 and M-7 anti-aircraft directors were pure analog computers: cams, shafts, and bevel differentials computing continuous trigonometry in real time. Whitney rescued one from surplus and turned ballistic tracking into cinema’s first procedural motion-control computer.</p>
+    </div>
+    <div class="essay-card">
+      <h3>2. Visual Consonance = Simple Fractions</h3>
+      <p>In <em>Digital Harmony</em> (1980), Whitney proposed that eye and ear obey the same arithmetic: low-denominator ratios (<code>1/2, 1/3, 2/5</code>) resolve visual scatter into crystalline symmetry just as <code>2:1, 3:2, 5:4</code> resolve acoustic beating into pure chords.</p>
+    </div>
+    <div class="essay-card">
+      <h3>3. Why the Golden Angle Never Locks</h3>
+      <p>Click <code>&phi;<sup>&minus;2</sup> &approx; 0.381966</code> in Bench 1 or 3. Because the golden ratio’s continued fraction is all <code>1</code>s (<code>[1;1,1,1,…]</code>), it stays maximally far from every small-denominator Farey lock—the exact reason sunflower seeds pack evenly without forming spokes.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Farey rational consonance math (exact Float64) ----------
+  const FAREY = [];
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+  for (let q = 1; q <= 12; q++) {
+    for (let p = 0; p <= q; p++) {
+      if (gcd(p, q) === 1) FAREY.push({ p, q, val: p / q });
+    }
+  }
+  FAREY.sort((a, b) => a.val - b.val);
+
+  const INTERVAL_MAP = {
+    1: { name: '1:1 Unison', ratios: [1, 2, 3] },
+    2: { name: '2:1 Octave', ratios: [1, 2, 4] },
+    3: { name: '3:2 Perfect Fifth', ratios: [1, 1.5, 3] },
+    4: { name: '4:3 Perfect Fourth', ratios: [1, 1.333333, 2, 4] },
+    5: { name: '5:4 Just Major Third', ratios: [1, 1.25, 1.5, 2.5] },
+    6: { name: '6:5 Just Minor Third', ratios: [1, 1.2, 1.5, 3] },
+    7: { name: '7:4 Harmonic Seventh', ratios: [1, 1.25, 1.5, 1.75] },
+    8: { name: '9:8 Major Second', ratios: [1, 1.125, 1.5, 2] },
+    9: { name: '9:8 Epogdoon', ratios: [1, 1.125, 1.5, 2.25] },
+    10: { name: '5:3 Major Sixth', ratios: [1, 1.25, 1.66667, 2.5] },
+    11: { name: '11:8 Undecimal Tritone', ratios: [1, 1.375, 1.5, 2] },
+    12: { name: '15:8 Major Seventh', ratios: [1, 1.25, 1.5, 1.875] }
+  };
+
+  function evaluateFarey(R) {
+    const r = ((R % 1) + 1) % 1;
+    let best = FAREY[0];
+    let bestScore = -1;
+    let totalCons = 0;
+    for (let i = 0; i < FAREY.length; i++) {
+      const f = FAREY[i];
+      const d = Math.abs(r - f.val);
+      const sigma = 0.016 / Math.pow(f.q, 1.15);
+      const bump = Math.exp(-(d * d) / (2 * sigma * sigma)) / Math.pow(f.q, 0.85);
+      totalCons += bump;
+      if (bump > bestScore) {
+        bestScore = bump;
+        best = f;
+      }
+    }
+    const consonance = Math.min(1, totalCons * 1.12);
+    const dist = Math.abs(r - best.val);
+    return { best, consonance, dist };
+  }
+
+  // ---------- Optional Web Audio Harmonic-Series Synth ----------
+  let audioCtx = null;
+  let audioOn = false;
+  let masterGain = null;
+  let voices = [];
+  let lastChimeKey = '';
+  let lastChimeTime = 0;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.0;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1850;
+    filter.Q.value = 1.2;
+    masterGain.connect(filter);
+    filter.connect(audioCtx.destination);
+
+    const baseFreqs = [130.81, 196.0, 261.63, 329.63]; // C3 base
+    voices = baseFreqs.map((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = idx === 0 ? 'sine' : (idx === 1 ? 'triangle' : 'sine');
+      osc.frequency.value = f;
+      g.gain.value = idx === 0 ? 0.24 : 0.12;
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start();
+      return { osc, g };
+    });
+  }
+
+  function triggerChime(freq, strength) {
+    if (!audioCtx || !audioOn || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.075 * strength, now + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 1.2);
+  }
+
+  function updateAudio(fareyInfo, R) {
+    if (!audioCtx || !audioOn || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const root = 130.8128; // C3
+    const q = fareyInfo.best.q;
+    const iv = INTERVAL_MAP[q] || INTERVAL_MAP[4];
+    const cons = fareyInfo.consonance;
+    // Slight detune shimmer when dissonant (between Farey locks)
+    const detuneSpread = (1 - cons) * 14.0;
+    voices.forEach((v, i) => {
+      const ratio = iv.ratios[i % iv.ratios.length];
+      const target = root * ratio * (i === 0 ? 1 : (1 + (i % 2 === 0 ? 1 : -1) * detuneSpread * 0.0008));
+      v.osc.frequency.setTargetAtTime(target, now, 0.08);
+      v.g.gain.setTargetAtTime((i === 0 ? 0.22 : 0.09 + 0.08 * cons), now, 0.08);
+    });
+    const key = `${fareyInfo.best.p}/${fareyInfo.best.q}`;
+    if (cons > 0.78 && q <= 6 && fareyInfo.dist < 0.0022 && (key !== lastChimeKey || now - lastChimeTime > 2.4)) {
+      lastChimeKey = key;
+      lastChimeTime = now;
+      triggerChime(root * 2 * (iv.ratios[1] || 1.5), Math.min(1, 3 / q));
+    }
+  }
+
+  // ---------- Tab Management & Visibility Pause ----------
+  let activeBench = 'bench1';
+  let pageVisible = !document.hidden;
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeBench = btn.dataset.bench;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.bench').forEach(s => s.classList.toggle('active', s.id === activeBench));
+      if (activeBench === 'bench3') drawBench3();
+    });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    pageVisible = !document.hidden;
+    if (!pageVisible && audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.05);
+    } else if (pageVisible && audioOn && audioCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.08);
+    }
+  });
+
+  // ========== BENCH 1: DIGITAL HARMONY CONSTELLATION ==========
+  const c1 = document.getElementById('c1');
+  const ctx1 = c1.getContext('2d');
+  const b1 = {
+    playing: true,
+    mode: 'arabesque',
+    R: 0.245,
+    speed: 0.0085,
+    N: 96,
+    m: 3,
+    trail: 0.88,
+    phase: 0,
+    needsClear: true
+  };
+
+  const slR = document.getElementById('sl-r');
+  const slSpeed = document.getElementById('sl-speed');
+  const slN = document.getElementById('sl-n');
+  const slM = document.getElementById('sl-m');
+  const slTrail = document.getElementById('sl-trail');
+
+  function syncB1UI() {
+    slR.value = b1.R.toFixed(4);
+    document.getElementById('val-r').textContent = b1.R.toFixed(4);
+    document.getElementById('val-speed').textContent = b1.speed.toFixed(4);
+    document.getElementById('val-n').textContent = String(b1.N);
+    document.getElementById('val-m').textContent = String(b1.m);
+    document.getElementById('val-trail').textContent = b1.trail.toFixed(2);
+  }
+
+  slR.addEventListener('input', () => { b1.R = parseFloat(slR.value); syncB1UI(); });
+  slSpeed.addEventListener('input', () => { b1.speed = parseFloat(slSpeed.value); syncB1UI(); });
+  slN.addEventListener('input', () => { b1.N = parseInt(slN.value, 10); syncB1UI(); });
+  slM.addEventListener('input', () => { b1.m = parseInt(slM.value, 10); syncB1UI(); });
+  slTrail.addEventListener('input', () => { b1.trail = parseFloat(slTrail.value); syncB1UI(); });
+
+  document.getElementById('b1-play').addEventListener('click', (e) => {
+    b1.playing = !b1.playing;
+    e.target.textContent = b1.playing ? 'Pause Sweep' : 'Resume Sweep';
+  });
+  document.getElementById('b1-clear').addEventListener('click', () => { b1.needsClear = true; });
+
+  document.getElementById('b1-sound').addEventListener('click', async (e) => {
+    initAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    audioOn = !audioOn;
+    e.target.textContent = audioOn ? 'Audio: On' : 'Audio: Off';
+    e.target.classList.toggle('sound-on', audioOn);
+    masterGain.gain.setTargetAtTime(audioOn ? 0.22 : 0.0, audioCtx.currentTime, 0.08);
+  });
+
+  document.querySelectorAll('#b1-modes button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      b1.mode = btn.dataset.mode;
+      b1.needsClear = true;
+      document.querySelectorAll('#b1-modes button').forEach(b => b.classList.toggle('active-pill', b === btn));
+    });
+  });
+
+  document.querySelectorAll('#b1-locks button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      b1.R = parseFloat(btn.dataset.r);
+      b1.playing = false;
+      document.getElementById('b1-play').textContent = 'Resume Sweep';
+      b1.needsClear = true;
+      syncB1UI();
+    });
+  });
+
+  function computePoint(mode, k, N, R, m, phase, cx, cy, rad) {
+    const u = k / N;
+    const th = 2 * Math.PI * k * R + phase * 0.35;
+    if (mode === 'arabesque') {
+      const r = rad * (0.34 + 0.62 * Math.cos(m * 2 * Math.PI * u + phase * 0.6));
+      return [cx + r * Math.cos(th), cy + r * Math.sin(th)];
+    }
+    if (mode === 'matrix') {
+      const r = rad * (0.12 + 0.85 * u);
+      return [cx + r * Math.cos(th), cy + r * Math.sin(th)];
+    }
+    if (mode === 'catalog') {
+      const x = cx + (u - 0.5) * rad * 2.55;
+      const y = cy + Math.sin(th) * rad * 0.68 * Math.cos(m * Math.PI * (u - 0.5));
+      return [x, y];
+    }
+    if (mode === 'vertigo') {
+      const a = 2 * Math.PI * u * m + phase * 0.4;
+      const r1 = rad * 0.56;
+      const r2 = rad * 0.38;
+      const x = cx + r1 * Math.cos(th) + r2 * Math.cos(a - th * 2);
+      const y = cy + r1 * Math.sin(th) + r2 * Math.sin(a - th * 2);
+      return [x, y];
+    }
+    // labyrinth: harmonic torus projection
+    const phi = 2 * Math.PI * u * m + phase * 0.5;
+    const Rmaj = rad * 0.60;
+    const Rmin = rad * 0.34;
+    const x = cx + (Rmaj + Rmin * Math.cos(phi)) * Math.cos(th);
+    const y = cy + (Rmaj + Rmin * Math.cos(phi)) * Math.sin(th) * 0.84 + Rmin * Math.sin(phi) * 0.36;
+    return [x, y];
+  }
+
+  function renderBench1(dt) {
+    const W = c1.width, H = c1.height;
+    const cx = W * 0.5, cy = H * 0.5;
+    const rad = Math.min(W, H) * 0.43;
+
+    if (b1.playing) {
+      b1.R = (b1.R + b1.speed * dt + 1) % 1;
+      b1.phase += dt * 0.7;
+      slR.value = b1.R.toFixed(4);
+      document.getElementById('val-r').textContent = b1.R.toFixed(4);
+    } else {
+      b1.phase += dt * 0.25;
+    }
+
+    const farey = evaluateFarey(b1.R);
+    updateAudio(farey, b1.R);
+
+    if (b1.needsClear) {
+      ctx1.fillStyle = '#05070c';
+      ctx1.fillRect(0, 0, W, H);
+      b1.needsClear = false;
+    } else {
+      ctx1.fillStyle = `rgba(5, 7, 12, ${(1 - b1.trail).toFixed(3)})`;
+      ctx1.fillRect(0, 0, W, H);
+    }
+
+    // Subtle polar reticle (like an IBM 2250 / optical printer frame)
+    ctx1.save();
+    ctx1.strokeStyle = 'rgba(148, 178, 218, 0.06)';
+    ctx1.lineWidth = 1;
+    ctx1.beginPath();
+    ctx1.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx1.arc(cx, cy, rad * 0.5, 0, Math.PI * 2);
+    ctx1.moveTo(cx - rad * 1.15, cy); ctx1.lineTo(cx + rad * 1.15, cy);
+    ctx1.moveTo(cx, cy - rad * 1.05); ctx1.lineTo(cx, cy + rad * 1.05);
+    ctx1.stroke();
+    ctx1.restore();
+
+    // Compute points
+    const pts = new Array(b1.N);
+    for (let k = 0; k < b1.N; k++) {
+      pts[k] = computePoint(b1.mode, k, b1.N, b1.R, b1.m, b1.phase, cx, cy, rad);
+    }
+
+    // Luminous filament connecting consecutive points
+    ctx1.save();
+    ctx1.lineWidth = 1.15;
+    ctx1.strokeStyle = `rgba(94, 234, 212, ${(0.12 + 0.22 * farey.consonance).toFixed(3)})`;
+    ctx1.beginPath();
+    for (let k = 0; k < b1.N; k++) {
+      const [x, y] = pts[k];
+      if (k === 0) ctx1.moveTo(x, y); else ctx1.lineTo(x, y);
+    }
+    ctx1.stroke();
+
+    // Draw phosphor constellation nodes
+    const glow = 0.55 + 0.45 * farey.consonance;
+    for (let k = 0; k < b1.N; k++) {
+      const [x, y] = pts[k];
+      const u = k / b1.N;
+      // Warm gold-to-cyan phosphor palette
+      const hue = 38 + 145 * u;
+      const sat = 88;
+      const lit = 58 + 22 * farey.consonance;
+      const rDot = 2.4 + 2.0 * farey.consonance;
+
+      ctx1.fillStyle = `hsla(${hue.toFixed(1)}, ${sat}%, ${lit.toFixed(1)}%, ${glow.toFixed(2)})`;
+      ctx1.beginPath();
+      ctx1.arc(x, y, rDot, 0, Math.PI * 2);
+      ctx1.fill();
+    }
+
+    // On-canvas subtle Farey lock badge when near resonance
+    if (farey.consonance > 0.62 && farey.best.q <= 8) {
+      ctx1.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx1.fillStyle = `rgba(245, 198, 92, ${Math.min(0.95, (farey.consonance - 0.5) * 2).toFixed(2)})`;
+      ctx1.fillText(`LOCK ${farey.best.p}/${farey.best.q}  (${farey.best.q}-fold resonance)`, 18, 28);
+    }
+    ctx1.restore();
+
+    // HUD updates
+    const pct = Math.round(farey.consonance * 100);
+    document.getElementById('hud-r').textContent = b1.R.toFixed(5);
+    const isGolden = Math.abs(b1.R - 0.381966) < 0.002;
+    document.getElementById('hud-farey').textContent = isGolden
+      ? 'φ⁻² (irrational)'
+      : `${farey.best.p}/${farey.best.q} (${farey.best.q}-fold)`;
+    document.getElementById('hud-cons').textContent = `${pct}%`;
+    document.getElementById('hud-interval').textContent = isGolden
+      ? 'Incommensurate'
+      : (INTERVAL_MAP[farey.best.q] ? INTERVAL_MAP[farey.best.q].name : `${farey.best.q}:${farey.best.p}`);
+    document.getElementById('b1-res-pct').textContent = `${pct}%`;
+    document.getElementById('b1-meter').style.width = `${pct}%`;
+  }
+
+  // ========== BENCH 2: WWII M-5 GUN DIRECTOR CUTAWAY ==========
+  const c2m = document.getElementById('c2-mech');
+  const ctx2m = c2m.getContext('2d');
+  const c2f = document.getElementById('c2-film');
+  const ctx2f = c2f.getContext('2d');
+
+  const b2 = {
+    playing: true,
+    wA: 1.0,
+    wB: -3.0,
+    wT: 0.08,
+    ecc: 0.46,
+    ribbons: 5,
+    t: 0,
+    thA: 0,
+    thB: 0,
+    thOut: 0,
+    thT: 0,
+    needsClear: true
+  };
+
+  const B2_PRESETS = {
+    vertigo:   { wA: 1.00, wB: -3.00, wT: 0.08, ecc: 0.46, ribbons: 5 },
+    catalog34: { wA: 3.00, wB: -4.00, wT: 0.03, ecc: 0.58, ribbons: 4 },
+    kerrison:  { wA: 5.00, wB: -2.00, wT: 0.02, ecc: 0.38, ribbons: 6 },
+    precess:   { wA: 2.00, wB: -5.00, wT: 0.22, ecc: 0.52, ribbons: 3 }
+  };
+
+  function syncB2UI() {
+    document.getElementById('sl-wa').value = b2.wA;
+    document.getElementById('sl-wb').value = b2.wB;
+    document.getElementById('sl-wt').value = b2.wT;
+    document.getElementById('sl-ecc').value = b2.ecc;
+    document.getElementById('sl-rib').value = b2.ribbons;
+    document.getElementById('val-wa').textContent = b2.wA.toFixed(2);
+    document.getElementById('val-wb').textContent = b2.wB.toFixed(2);
+    document.getElementById('val-wt').textContent = b2.wT.toFixed(2);
+    document.getElementById('val-ecc').textContent = b2.ecc.toFixed(2);
+    document.getElementById('val-rib').textContent = String(b2.ribbons);
+  }
+
+  ['sl-wa', 'sl-wb', 'sl-wt', 'sl-ecc', 'sl-rib'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      b2.wA = parseFloat(document.getElementById('sl-wa').value);
+      b2.wB = parseFloat(document.getElementById('sl-wb').value);
+      b2.wT = parseFloat(document.getElementById('sl-wt').value);
+      b2.ecc = parseFloat(document.getElementById('sl-ecc').value);
+      b2.ribbons = parseInt(document.getElementById('sl-rib').value, 10);
+      syncB2UI();
+    });
+  });
+
+  document.querySelectorAll('#b2-presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = B2_PRESETS[btn.dataset.p];
+      Object.assign(b2, p, { needsClear: true, t: 0, thA: 0, thB: 0, thOut: 0, thT: 0 });
+      document.querySelectorAll('#b2-presets button').forEach(b => b.classList.toggle('active-pill', b === btn));
+      syncB2UI();
+    });
+  });
+  document.getElementById('b2-play').addEventListener('click', (e) => {
+    b2.playing = !b2.playing;
+    e.target.textContent = b2.playing ? 'Pause Drive' : 'Resume Drive';
+  });
+  document.getElementById('b2-clear').addEventListener('click', () => { b2.needsClear = true; });
+
+  function drawGear(ctx, x, y, r, teeth, angle, stroke, fill) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const rad = i % 2 === 0 ? r + 4.5 : r - 3.5;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    // Spokes
+    ctx.beginPath();
+    for (let s = 0; s < 4; s++) {
+      const a = (s * Math.PI) / 2;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * (r - 6), Math.sin(a) * (r - 6));
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = stroke;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderBench2(dt) {
+    const wOut = 0.5 * (b2.wA + b2.wB);
+    if (b2.playing) {
+      const step = dt * 1.45;
+      b2.t += step;
+      b2.thA += b2.wA * step;
+      b2.thB += b2.wB * step;
+      b2.thOut += wOut * step;
+      b2.thT += b2.wT * step;
+    }
+
+    // 1) Mechanical schematic canvas
+    const Wm = c2m.width, Hm = c2m.height;
+    ctx2m.fillStyle = '#070b13';
+    ctx2m.fillRect(0, 0, Wm, Hm);
+
+    // Blueprint grid
+    ctx2m.strokeStyle = 'rgba(96, 165, 250, 0.07)';
+    ctx2m.lineWidth = 1;
+    for (let x = 0; x < Wm; x += 26) { ctx2m.beginPath(); ctx2m.moveTo(x, 0); ctx2m.lineTo(x, Hm); ctx2m.stroke(); }
+    for (let y = 0; y < Hm; y += 26) { ctx2m.beginPath(); ctx2m.moveTo(0, y); ctx2m.lineTo(Wm, y); ctx2m.stroke(); }
+
+    const gxA = 128, gyA = 140;
+    const gxB = 392, gyB = 140;
+    const gxD = 260, gyD = 140;
+    const tx = 260, ty = 325;
+
+    // Connecting shafts
+    ctx2m.strokeStyle = 'rgba(245, 198, 92, 0.45)';
+    ctx2m.lineWidth = 4;
+    ctx2m.beginPath();
+    ctx2m.moveTo(gxA, gyA); ctx2m.lineTo(gxB, gyB);
+    ctx2m.moveTo(gxD, gyD); ctx2m.lineTo(tx, ty);
+    ctx2m.stroke();
+
+    // Gears A, B, and Differential Spider
+    drawGear(ctx2m, gxA, gyA, 42, 14, b2.thA, '#f5c65c', 'rgba(245, 198, 92, 0.14)');
+    drawGear(ctx2m, gxB, gyB, 42, 14, b2.thB, '#5eead4', 'rgba(94, 234, 212, 0.14)');
+    drawGear(ctx2m, gxD, gyD, 34, 12, b2.thOut, '#fb7185', 'rgba(251, 113, 133, 0.16)');
+
+    // Turntable & eccentric arm below
+    ctx2m.save();
+    ctx2m.translate(tx, ty);
+    ctx2m.strokeStyle = 'rgba(148, 178, 218, 0.35)';
+    ctx2m.lineWidth = 2;
+    ctx2m.beginPath();
+    ctx2m.arc(0, 0, 82, 0, Math.PI * 2);
+    ctx2m.stroke();
+
+    // Rotating platter ticks
+    for (let i = 0; i < 12; i++) {
+      const a = b2.thT + (i * Math.PI) / 6;
+      ctx2m.beginPath();
+      ctx2m.moveTo(Math.cos(a) * 72, Math.sin(a) * 72);
+      ctx2m.lineTo(Math.cos(a) * 82, Math.sin(a) * 82);
+      ctx2m.stroke();
+    }
+
+    const r1 = 44;
+    const r2 = 44 * b2.ecc;
+    const p1x = r1 * Math.cos(b2.thA + b2.thT);
+    const p1y = r1 * Math.sin(b2.thA + b2.thT);
+    const p2x = p1x + r2 * Math.cos(b2.thOut * 2 + b2.thT);
+    const p2y = p1y + r2 * Math.sin(b2.thOut * 2 + b2.thT);
+
+    ctx2m.strokeStyle = '#f5c65c';
+    ctx2m.lineWidth = 2.4;
+    ctx2m.beginPath(); ctx2m.moveTo(0, 0); ctx2m.lineTo(p1x, p1y); ctx2m.lineTo(p2x, p2y); ctx2m.stroke();
+    ctx2m.fillStyle = '#5eead4';
+    ctx2m.beginPath(); ctx2m.arc(p1x, p1y, 4.5, 0, Math.PI * 2); ctx2m.fill();
+    ctx2m.fillStyle = '#fb7185';
+    ctx2m.beginPath(); ctx2m.arc(p2x, p2y, 6, 0, Math.PI * 2); ctx2m.fill();
+    ctx2m.restore();
+
+    // Blueprint labels
+    ctx2m.fillStyle = '#eae5da';
+    ctx2m.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx2m.fillText('SHAFT A (ωA)', gxA - 42, 78);
+    ctx2m.fillText('BEVEL DIFF', gxD - 36, 78);
+    ctx2m.fillText('SHAFT B (ωB)', gxB - 42, 78);
+    ctx2m.fillStyle = '#98a4b8';
+    ctx2m.fillText('ROTATING OPTICAL TABLE + 35mm CAMERA GATE', 112, 426);
+
+    // 2) 35mm Film Plate canvas (slit-scan Lissajous / Vertigo ribbons)
+    const Wf = c2f.width, Hf = c2f.height;
+    if (b2.needsClear) {
+      ctx2f.fillStyle = '#05070c';
+      ctx2f.fillRect(0, 0, Wf, Hf);
+      b2.needsClear = false;
+    } else if (b2.playing) {
+      ctx2f.fillStyle = 'rgba(5, 7, 12, 0.035)';
+      ctx2f.fillRect(0, 0, Wf, Hf);
+    }
+
+    const cx = Wf * 0.5, cy = Hf * 0.5;
+    const R0 = Math.min(Wf, Hf) * 0.255;
+    const R1 = R0 * b2.ecc * 1.45;
+    const samples = 220;
+
+    for (let rIdx = 0; rIdx < b2.ribbons; rIdx++) {
+      const scale = 0.52 + 0.56 * (rIdx / Math.max(1, b2.ribbons - 1));
+      const rot = b2.thT + rIdx * 0.14;
+      const hue = 36 + rIdx * 28;
+      ctx2f.strokeStyle = `hsla(${hue}, 90%, 64%, 0.42)`;
+      ctx2f.lineWidth = 1.25;
+      ctx2f.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const s = (i / samples) * Math.PI * 2;
+        const a1 = b2.wA * s + rot;
+        const a2 = b2.wB * s + rot * 1.5;
+        const x = cx + scale * (R0 * Math.cos(a1) + R1 * Math.cos(a2));
+        const y = cy + scale * (R0 * Math.sin(a1) + R1 * Math.sin(a2));
+        if (i === 0) ctx2f.moveTo(x, y); else ctx2f.lineTo(x, y);
+      }
+      ctx2f.stroke();
+    }
+
+    // Film gate frame border
+    ctx2f.strokeStyle = 'rgba(245, 198, 92, 0.22)';
+    ctx2f.lineWidth = 1;
+    ctx2f.strokeRect(14, 14, Wf - 28, Hf - 28);
+
+    const diffErr = Math.abs(wOut - 0.5 * (b2.wA + b2.wB));
+    document.getElementById('hud-wa').textContent = b2.wA.toFixed(2);
+    document.getElementById('hud-wb').textContent = b2.wB.toFixed(2);
+    document.getElementById('hud-wout').textContent = wOut.toFixed(4);
+    document.getElementById('hud-err').textContent = diffErr.toExponential(2);
+  }
+
+  // ========== BENCH 3: FAREY CONSONANCE OBSERVATORY ==========
+  const c3 = document.getElementById('c3');
+  const ctx3 = c3.getContext('2d');
+  const c3m = document.getElementById('c3-mini');
+  const ctx3m = c3m.getContext('2d');
+  let b3R = 1 / 3;
+
+  function drawBench3() {
+    const W = c3.width, H = c3.height;
+    ctx3.fillStyle = '#060910';
+    ctx3.fillRect(0, 0, W, H);
+
+    const padL = 56, padR = 26, padT = 36, padB = 56;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    // Grid & axes
+    ctx3.strokeStyle = 'rgba(148, 178, 218, 0.14)';
+    ctx3.lineWidth = 1;
+    ctx3.strokeRect(padL, padT, plotW, plotH);
+
+    // Golden Angle vertical dashed marker
+    const gx = padL + 0.381966 * plotW;
+    ctx3.save();
+    ctx3.setLineDash([5, 5]);
+    ctx3.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+    ctx3.beginPath();
+    ctx3.moveTo(gx, padT); ctx3.lineTo(gx, padT + plotH);
+    ctx3.stroke();
+    ctx3.fillStyle = '#fb7185';
+    ctx3.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx3.fillText('φ⁻² ≈ 0.382 (golden valley)', gx + 6, padT + 18);
+    ctx3.restore();
+
+    // Consonance curve
+    ctx3.beginPath();
+    for (let px = 0; px <= plotW; px++) {
+      const r = px / plotW;
+      const { consonance } = evaluateFarey(r);
+      const x = padL + px;
+      const y = padT + plotH - consonance * (plotH - 18);
+      if (px === 0) ctx3.moveTo(x, y); else ctx3.lineTo(x, y);
+    }
+    ctx3.strokeStyle = '#f5c65c';
+    ctx3.lineWidth = 2;
+    ctx3.stroke();
+
+    // Fill area
+    ctx3.lineTo(padL + plotW, padT + plotH);
+    ctx3.lineTo(padL, padT + plotH);
+    ctx3.closePath();
+    const grad = ctx3.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, 'rgba(245, 198, 92, 0.32)');
+    grad.addColorStop(1, 'rgba(94, 234, 212, 0.02)');
+    ctx3.fillStyle = grad;
+    ctx3.fill();
+
+    // Label major Farey peaks (q <= 5)
+    ctx3.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx3.textAlign = 'center';
+    FAREY.forEach(f => {
+      if (f.q <= 5 && f.p > 0 && f.p < f.q) {
+        const x = padL + f.val * plotW;
+        const { consonance } = evaluateFarey(f.val);
+        const y = padT + plotH - consonance * (plotH - 18);
+        ctx3.fillStyle = '#5eead4';
+        ctx3.beginPath(); ctx3.arc(x, y, 3.5, 0, Math.PI * 2); ctx3.fill();
+        ctx3.fillStyle = '#eae5da';
+        ctx3.fillText(`${f.p}/${f.q}`, x, y - 9);
+      }
+    });
+
+    // Selected cursor
+    const sx = padL + b3R * plotW;
+    ctx3.strokeStyle = '#5eead4';
+    ctx3.lineWidth = 1.8;
+    ctx3.beginPath(); ctx3.moveTo(sx, padT); ctx3.lineTo(sx, padT + plotH); ctx3.stroke();
+
+    // Axis ticks
+    ctx3.fillStyle = '#98a4b8';
+    ctx3.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    for (let i = 0; i <= 10; i++) {
+      const v = i / 10;
+      const x = padL + v * plotW;
+      ctx3.fillText(v.toFixed(1), x, padT + plotH + 20);
+    }
+    ctx3.textAlign = 'left';
+    ctx3.fillStyle = '#f5c65c';
+    ctx3.fillText('WHITNEY FAREY CONSONANCE SPECTRUM  C(R) = Σ q⁻⁰·⁸⁵ exp(−(R−p/q)² / 2σ²)', padL, 22);
+
+    // Draw mini preview
+    const Mw = c3m.width, Mh = c3m.height;
+    ctx3m.fillStyle = '#05070c';
+    ctx3m.fillRect(0, 0, Mw, Mh);
+    const cx = Mw * 0.5, cy = Mh * 0.5, rad = Math.min(Mw, Mh) * 0.42;
+    const N = 84;
+    for (let k = 0; k < N; k++) {
+      const [x, y] = computePoint('matrix', k, N, b3R, 3, 0, cx, cy, rad);
+      ctx3m.fillStyle = `hsl(${38 + (k / N) * 145}, 88%, 64%)`;
+      ctx3m.beginPath(); ctx3m.arc(x, y, 2.6, 0, Math.PI * 2); ctx3m.fill();
+    }
+
+    const f = evaluateFarey(b3R);
+    const isG = Math.abs(b3R - 0.381966) < 0.003;
+    document.getElementById('b3-r').textContent = b3R.toFixed(5);
+    document.getElementById('b3-pq').textContent = isG ? 'φ⁻² (irrational)' : `${f.best.p}/${f.best.q}`;
+    document.getElementById('b3-sym').textContent = isG ? 'Sunflower packing (0 spokes)' : `${f.best.q}-fold symmetry`;
+    const iv = INTERVAL_MAP[f.best.q] ? INTERVAL_MAP[f.best.q].name : `${f.best.q}-harmonic`;
+    document.getElementById('b3-readout').innerHTML = isG
+      ? `<strong>Golden Angle (&phi;<sup>&minus;2</sup> &approx; 0.381966):</strong> Sits in the deepest valley of the Farey landscape. Points distribute uniformly into Fibonacci parastichies (13, 21, 34 spirals) and never collapse onto radial spokes.`
+      : `<strong>${f.best.p}/${f.best.q} Lock (Consonance ${Math.round(f.consonance * 100)}%):</strong> Constellation aligns into <strong>${f.best.q}</strong> clear harmonic arms, echoing the acoustic <strong>${iv}</strong>.`;
+  }
+
+  c3.addEventListener('click', (e) => {
+    const rect = c3.getBoundingClientRect();
+    const xCanvas = ((e.clientX - rect.left) / rect.width) * c3.width;
+    const padL = 56, padR = 26;
+    b3R = Math.max(0.001, Math.min(0.999, (xCanvas - padL) / (c3.width - padL - padR)));
+    drawBench3();
+  });
+
+  document.getElementById('b3-golden').addEventListener('click', () => {
+    b3R = 0.381966;
+    drawBench3();
+  });
+
+  document.getElementById('b3-jump').addEventListener('click', () => {
+    b1.R = b3R;
+    b1.playing = false;
+    document.getElementById('b1-play').textContent = 'Resume Sweep';
+    b1.needsClear = true;
+    syncB1UI();
+    document.querySelector('.tab-btn[data-bench="bench1"]').click();
+  });
+
+  // ---------- Main RAF Loop (auto-pauses cleanly when tab hidden) ----------
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (pageVisible) {
+      if (activeBench === 'bench1') renderBench1(dt);
+      else if (activeBench === 'bench2') renderBench2(dt);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  syncB1UI();
+  syncB2UI();
+  drawBench3();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
