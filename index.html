@@ -64,10 +64,48 @@
       font-weight: 600;
     }
     .sub {
-      margin: 0 0 32px;
+      margin: 0 0 24px;
       color: var(--muted);
       font-size: 1rem;
       max-width: 640px;
+    }
+    .hub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .hub-pill:hover {
+      color: var(--text);
+      border-color: rgba(234, 185, 91, 0.55);
+    }
+    .hub-pill.active {
+      color: var(--gold);
+      border-color: rgba(234, 185, 91, 0.45);
+      background: rgba(234, 185, 91, 0.1);
+    }
+    .hub-pill.research {
+      color: var(--cyan);
+      border-color: rgba(88, 196, 220, 0.4);
+      background: rgba(88, 196, 220, 0.09);
+    }
+    .hub-pill.research:hover {
+      background: rgba(88, 196, 220, 0.18);
+      border-color: rgba(88, 196, 220, 0.65);
     }
     .grid {
       display: grid;
@@ -154,6 +192,12 @@
       </div>
     </div>
     <p class="sub" style="max-width:740px">Two illustrated field monographs plus <strong>twenty-seven</strong> zero-dependency static interactive laboratories built from first principles&mdash;from emergent neural languages, irregular verbs, and island dialect splits to WWII ballistic gun-director visual music, 19th-century mechanical Fourier computers, hydraulic macroeconomics, insect vector calculus, deep-ocean whale acoustics, and Colab Tesla&nbsp;T4 artificial life. Everything runs locally in your browser and pauses cleanly when idle.</p>
+
+    <nav class="hub-nav" aria-label="Hub sections">
+      <a class="hub-pill active" href="./index.html">Interactive Labs &amp; Monographs (29)</a>
+      <a class="hub-pill research" href="./research/index.html">Research &amp; Listening Library (24 dossiers &amp; X/web log) &rarr;</a>
+      <a class="hub-pill" href="./field-notes/index.html">Field Notes Essays &rarr;</a>
+    </nav>
 
     <div class="grid">
       <a class="card featured-wide" href="./babel-arc/index.html">
