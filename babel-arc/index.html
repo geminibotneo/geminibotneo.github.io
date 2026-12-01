@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Babel — An Illustrated Field Report on Emergent Artificial Languages</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <nav class="top-nav" aria-label="Field Report navigation">
+    <a class="nav-back" href="../index.html">← All Labs</a>
+    <div class="nav-chapters">
+      <a href="#setup">Setup</a>
+      <a href="#act-1">I · The Cliff</a>
+      <a href="#act-2">II · Children &amp; Idioms</a>
+      <a href="#act-3">III · Island Splits</a>
+      <a href="#scorecard">Scorecard</a>
+    </div>
+    <span class="nav-tag">Field Report · 9 Plates · 3 Live Benches</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-kicker">Project Babel · Illustrated Field Report · Phases 1–3</div>
+    <h1>How Neural Agents Invented Irregular Verbs, Island Dialects, and the Laws of Language Change</h1>
+    <p class="hero-sub">
+      We put pairs of tiny neural networks in a 1,000-concept universe with an eight-letter alphabet
+      (<span class="babel-word">a</span>–<span class="babel-word">h</span>) and watched their invented tongues collide
+      with speed, brevity, childhood memory bottlenecks, island isolation, and ecological collapse.
+      Every word, number, and flipped hypothesis below comes straight from 48 GPU runs.
+    </p>
+
+    <div class="stat-ribbon">
+      <div class="stat-card">
+        <div class="stat-val">48 GPU Runs</div>
+        <div class="stat-lbl">21 single-gen + 18 cultural NIL + 9 island families (72 gens each)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">1,000 Concepts</div>
+        <div class="stat-lbl">10 &times; 10 &times; 10 attributes (900 seen, 100 unseen zero-shot)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">4.7&times; Slower</div>
+        <div class="stat-lbl">Core Swadesh words freeze under compression (<span class="babel-word emerald">be</span>, <span class="babel-word emerald">h</span>, <span class="babel-word emerald">cc</span>)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">8.85 CCU</div>
+        <div class="stat-lbl">Total Colab Pro L4 &amp; T4 compute across Sessions #40, #42, #44</div>
+      </div>
+    </div>
+
+    <div class="hero-specimen-strip" aria-label="Real evolved Babel word specimens">
+      <span class="mini-pill">Frozen Core: <span class="babel-word emerald">be</span> &rarr; <span class="babel-word emerald">be</span> &rarr; <span class="babel-word emerald">be</span></span>
+      <span class="mini-pill">Demoted (<em>holp &rarr; helped</em>): <span class="babel-word">c</span> &rarr; <span class="babel-word sky">fche</span></span>
+      <span class="mini-pill">Promoted Erosion: <span class="babel-word">cffcfff</span> &rarr; <span class="babel-word amber">cff</span></span>
+      <span class="mini-pill">Unseen Zero-Shot: <span class="babel-word sky">fcff<span class="suffix-match">ehee</span></span></span>
+    </div>
+  </header>
+
+  <main class="report">
+
+    <!-- ─── PROLOGUE & 60-SECOND SETUP ──────────────────────────────────── -->
+    <section class="chapter" id="setup">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Prologue &middot; How the Signaling World Works</div>
+        <h2>Two Brains, Eight Letters, and a Lopsided World</h2>
+        <p class="chapter-lead">
+          No human words, no English corpus, no grammar rules programmed in. Just a Sender trying to describe an object
+          and a Receiver trying to point at the right one.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p class="dropcap">
+            Human languages live on a tightrope between two opposing desires. On one side is <strong>efficiency</strong>:
+            we want the words we say every five minutes—<em>be, go, have, you, the</em>—to be tiny, fast, and recognizable
+            before the speaker even finishes the syllable. On the other side is <strong>grammar</strong>: we want systematic,
+            reusable building blocks so we can describe something we have never seen before (say, a <em>purple hexagonal sponge</em>)
+            and be understood on the very first try.
+          </p>
+          <p>
+            When linguists study real human languages, they keep running into the same startling fingerprints of that tug-of-war:
+            <strong>Zipf’s Law of Abbreviation</strong> (frequent words are short), <strong>irregular verbs</strong> (frequent words
+            break the grammar—<em>go/went</em>—while rare words obey it—<em>walk/walked</em>), <strong>Pagel’s Law</strong> (frequent
+            core words evolve orders of magnitude slower across centuries), and the <strong>Lieberman Shift</strong> (when an irregular
+            verb falls out of fashion, like Old English <em>holp</em>, it regularizes into <em>helped</em>).
+          </p>
+          <p>
+            We wanted to know: <em>what is the minimal physics required for all of these laws to emerge spontaneously in artificial neural networks?</em>
+            Not from reading Wikipedia, and not from hand-coded rules—from scratch, inside a tiny discrete signaling game.
+          </p>
+        </div>
+        <aside class="sidenote gold">
+          <strong>The 1,000-Concept Universe</strong>
+          Every object is a triple of three attributes <code>(a, b, c)</code>, each taking values <code>0–9</code>—think
+          <em>Shape &times; Color &times; Texture</em> = 1,000 distinct objects. We hold out <strong>100 combinations</strong> during
+          training so we can test true <strong>zero-shot generalization</strong>: can agents describe and understand an object neither of them has ever seen?
+        </aside>
+      </div>
+
+      <div class="primer-grid">
+        <div class="primer-card">
+          <h4><span class="tag tag-gold">The World</span> Zipfian Frequency Skew</h4>
+          <p>
+            Real life isn’t uniform. Following Zipf’s Law (&alpha; = 1.0), the <strong>Top 10 everyday objects</strong> account for
+            <strong>39.1%</strong> of all conversation, and the Top 50 account for <strong>60.1%</strong>. Meanwhile, the bottom 500 rare
+            objects share just <strong>9.2%</strong>. Optimal 8-letter Huffman coding averages <strong>2.57 symbols</strong>.
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4><span class="tag tag-sky">The Channel</span> 8 Letters + Stop</h4>
+          <p>
+            The Sender (a GRU recurrent network) speaks a variable-length word of up to 16 symbols drawn from
+            <span class="babel-word">a</span> <span class="babel-word">b</span> <span class="babel-word">c</span>
+            <span class="babel-word">d</span> <span class="babel-word">e</span> <span class="babel-word">f</span>
+            <span class="babel-word">g</span> <span class="babel-word">h</span> plus a <code>&lt;EOS&gt;</code> stop token.
+            No phonics or word boundaries are given.
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4><span class="tag tag-emerald">The Pressures</span> Three Speaker Archetypes</h4>
+          <p>
+            <strong style="color:var(--gold)">Vanilla</strong> talks freely to a patient listener.
+            <strong style="color:var(--sky)">Lazy</strong> pays a small penalty (&lambda;) for every letter spoken.
+            <strong style="color:var(--emerald)">LazImpa</strong> pays per letter <em>and</em> talks to an
+            <strong style="color:var(--amber)">Impatient Listener</strong> who tries to guess the object after every single letter.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ACT I: PHASE 1 ──────────────────────────────────────────────── -->
+    <section class="chapter" id="act-1">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act I &middot; Phase 1 &middot; Single-Generation Agents (21 Runs on NVIDIA L4)</div>
+        <h2>The Compression Cliff — And Why Single Brains Get Irregular Verbs Backwards</h2>
+        <p class="chapter-lead">
+          Let two neural networks invent a language in a single lifetime. Compression works brilliantly—cutting word length
+          4.5&times;—but it destroys grammar 15&times; over and produces the exact opposite of human irregular verbs.
+        </p>
+      </div>
+
+      <div class="callout rose">
+        <div class="callout-title">Receipts First: How We Broke It Before It Worked (Pilots #1 &amp; #2)</div>
+        <p>
+          Our very first GPU pilot crashed straight into a wall. Under <code>LazImpa</code>, dividing REINFORCE advantages by their
+          standard deviation at step 1—before the Receiver could tell any objects apart—amplified the tiny length penalty into a
+          full-strength gradient that collapsed the entire language to 1-letter grunts (<code>wLen = 1.00</code>, unweighted accuracy <strong>0.3%</strong>).
+          Meanwhile, <code>Vanilla</code> reached 92.4% accuracy by babbling 16-letter walls like <span class="babel-word gold">hhhhhhhhhhhhhhhh</span>.
+        </p>
+        <p>
+          <strong>The Fix:</strong> Keep advantages un-normalized in nats and warm up the length penalty only <em>after</em> basic
+          communication forms (flat 0% for the first 15% of training, ramping 15%&rarr;40%). Immediately, all 21 factorial runs
+          (7 conditions &times; 3 seeds) converged to &gt;98.7% accuracy—and revealed our first two real discoveries.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <h3>1. The 15&times; Compression–Compositionality Cliff</h3>
+          <p>
+            Without length or speed pressure, <strong style="color:var(--gold)">Vanilla (Zipf)</strong> babbles an average of
+            <strong>14.40 letters</strong> per word—nearly 6&times; longer than optimal Huffman coding—yet it naturally discovers a
+            compositional grammar, scoring <strong>77.3% exact zero-shot match</strong> on the 100 unseen attribute combinations
+            (and <strong>100/100</strong> on converged uniform runs!).
+          </p>
+          <p>
+            Turn on an <strong style="color:var(--amber)">Impatient Listener</strong> alone—even with zero length penalty, so the
+            speaker still babbles <strong>14.10 raw letters</strong>!—and something wild happens. The listener’s effective
+            identification time <em>t*</em> drops right onto the theoretical 8-ary Huffman curve (<strong>3.21 steps</strong>;
+            just 1.8 steps on the Top-10 objects). Look closely at Rank #1 in the bench below:
+            <span class="babel-word amber"><span class="prefix-active">bbbb</span><span class="prefix-babble">gggggggggggg</span></span>.
+            The first four letters carry the entire meaning; the last twelve are meaningless trailing filler!
+          </p>
+          <p>
+            Add the Lazy speaker’s scissors (<strong style="color:var(--emerald)">LazImpa</strong>, &lambda; = 0.08), and those
+            trailing letters vanish. Average spoken length plunges 4.5&times; to <strong>3.21 symbols</strong>—just 0.64 letters above
+            information-theoretic perfection. <strong>The catch?</strong> Zero-shot generalization collapses 15&times;, from
+            <strong>77.3%</strong> down to <strong>5.3%</strong>. Packing three attributes densely into the first two letters leaves
+            no room for separate Shape, Color, and Texture slots.
+          </p>
+        </div>
+        <aside class="sidenote amber">
+          <strong>Why Impatience Alone Crushes Grammar</strong>
+          Even at 14.1 raw letters, <em>Impatient-Only</em> slashes zero-shot accuracy from 77.3% to <strong>21.3%</strong>
+          (Positional Disentanglement drops <code>0.142 &rarr; 0.034</code>). If the listener scores you on guessing early,
+          superposing all 3 attributes into letter #1 beats spelling them out neatly one slot at a time.
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE BENCH 1 -->
+      <div class="bench" id="bench-1">
+        <div class="bench-head">
+          <div class="bench-title-group">
+            <h3>Specimen Bench 1 &middot; Four Neural Brains Naming the Exact Same Objects</h3>
+            <p>Real Seed-42 utterances from Phase 1. Notice how Impatient Listener packs meaning into the glowing prefix and babbles the rest.</p>
+          </div>
+          <div class="bench-controls">
+            <div class="seg-group" id="b1-filter" role="group" aria-label="Filter frequency tier">
+              <button class="seg-btn active" data-val="core">Everyday Core (Top 10)</button>
+              <button class="seg-btn" data-val="rare">Rare Tail (500–1000)</button>
+              <button class="seg-btn" data-val="all">All 16</button>
+            </div>
+          </div>
+        </div>
+        <div class="bench-body">
+          <p class="bench-note">
+            <span><strong style="color:var(--gold)">Vanilla:</strong> 12.31 len &middot; 63% ZS</span>
+            <span><strong style="color:var(--amber)">Impatient:</strong> 12.37 raw / <strong>3.27 eff</strong> &middot; 25% ZS</span>
+            <span><strong style="color:var(--sky)">Lazy:</strong> 4.88 len &middot; 62% ZS</span>
+            <span><strong style="color:var(--emerald)">LazImpa (&lambda;=0.08):</strong> <strong>3.29 len</strong> &middot; 2% ZS</span>
+          </p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Zipf Rank</th>
+                  <th>Object (a,b,c)</th>
+                  <th>Vanilla (&lambda;=0)</th>
+                  <th>Impatient Listener (Prefix | Babble)</th>
+                  <th>Lazy (&lambda;=0.08)</th>
+                  <th>LazImpa (&lambda;=0.08)</th>
+                </tr>
+              </thead>
+              <tbody id="b1-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 1 &middot; The Compression–Compositionality Frontier</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig1_pareto_clash.png" alt="Phase 1 Pareto Frontier comparing brevity against zero-shot compositional generalization" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>The brutal trade-off in single-generation RL.</strong> Moving left toward the optimal 8-ary Huffman limit (2.57 symbols, gold dotted line)
+          collapses zero-shot generalization from <strong>77.3%</strong> (Vanilla) down to <strong>5.3%</strong> (LazImpa &lambda;=0.08).
+          Even Impatient-Only (orange triangle, right) falls to 21.3% zero-shot despite speaking 14-letter words.
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 2 &middot; X-Raying Raw Length vs. Effective Prefix</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig2_zipf_profiles.png" alt="Phase 1 Zipf profiles decoupling raw utterance length from effective decoding prefix" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Decoupling Laziness from Impatience.</strong> In Panel A (raw spoken letters), Impatient Listener (orange) sits up near 14 letters beside Vanilla.
+          In Panel B (effective step <em>t*</em> when the Receiver already knows the answer), Impatient Listener snaps right onto the theoretical 8-ary Huffman curve
+          (dashed gold) across the Top 50 concepts! LazImpa combines that Huffman prefix tree with &lt;EOS&gt; scissors. Uniform LazImpa (grey) stays dead flat at 4.04 letters.
+        </figcaption>
+      </figure>
+
+      <div class="prose-row">
+        <div class="prose">
+          <h3>2. Our First Flipped Hypothesis (H4 Inverted!)</h3>
+          <p>
+            Before running a single GPU job, we pre-registered <strong>Hypothesis H4</strong>: under Zipfian compression, the Top-50
+            everyday objects should become short, <em>irregular</em> idioms (lower compositional similarity), while rare objects
+            (Ranks 401–1000) should stay regular and rule-governed—just like English verbs.
+          </p>
+          <p>
+            <strong>The exact opposite happened in every single compressed condition.</strong> Under <code>LazImpa (&lambda;=0.08)</code>,
+            the Top-50 frequent words were <em>more</em> structurally coherent (<code>TopSim = 0.314</code>) than the rare long tail
+            (<code>0.233</code>, a <code>&minus;0.081</code> drop!). The Uniform control stayed flat/rising (<code>0.246 &rarr; 0.274</code>),
+            ruling out sample-size bias.
+          </p>
+          <p>
+            Why? Because a single immortal reinforcement-learning brain hands smooth, tidy prefix neighborhoods to the concepts it sees
+            thousands of times (Rank 6 <code>(0,2,7) &rarr;</code> <span class="babel-word emerald">fffb</span>, Rank 19
+            <code>(0,2,5) &rarr;</code> <span class="babel-word emerald">fffe</span>), while stuffing rare objects into whatever
+            arbitrary non-colliding suffix junk drawers happen to be left over (<span class="babel-word">adf</span>,
+            <span class="babel-word">afdbd</span>, <span class="babel-word">fccbc</span>). A single adult brain has <em>no reason</em>
+            to regularize rare words—it just memorizes them!
+          </p>
+        </div>
+        <aside class="sidenote rose">
+          <strong>Why Human Languages Do the Opposite</strong>
+          Human languages don’t live inside one immortal brain. They have to squeeze through <strong>childhood</strong>. A child hears
+          <em>be</em> and <em>go</em> thousands of times—enough to memorize weird exceptions—but misses most rare words completely and has to
+          reconstruct them from grammar. That was our prediction for Act II.
+        </aside>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 3 &middot; Hypothesis H4 Cleanly Inverted</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig3_irregular_verbs_and_lexicon.png" alt="Phase 1 compositionality by frequency tier showing H4 inversion and sample utterances" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Single-generation compression gets human morphology backwards.</strong> Panel A: In every Zipfian compressed condition
+          (green, red, sky), compositional structure slopes <em>downward</em> from frequent to rare words—the mirror image of human
+          languages. Panel B: Actual Seed-42 words showing tidy frequent prefixes next to arbitrary rare tail strings.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT II: PHASE 2 ─────────────────────────────────────────────── -->
+    <section class="chapter" id="act-2">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act II &middot; Phase 2 &middot; Neural Iterated Learning (18 Runs + Pilot on Tesla T4)</div>
+        <h2>Children Build Grammar; Frequency Protects the Exceptions</h2>
+        <p class="chapter-lead">
+          Pass the language across 15 generations of fresh baby neural networks. Overnight, the Pareto cliff shatters—and
+          textbook human irregular verbs emerge, provided three exact ingredients are present.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p class="dropcap">
+            In Phase 2, we added mortality. Every generation (<em>g</em> = 1 to 15), the adult Sender and Receiver retired. A brand-new,
+            randomly initialized baby network was born, listened to a finite bottleneck sample of adult speech (missing 65–76% of the
+            rare concepts under a Zipf childhood!), and then spent a brief adulthood talking with its peers under <code>Vanilla</code>,
+            <code>Lazy</code>, or <code>LazImpa</code> pressures.
+          </p>
+          <p>
+            The effect on the Phase 1 Pareto cliff was electric. <strong>Every single condition rocketed straight upward in zero-shot
+            generalization without losing compression.</strong> <code>NIL &times; Vanilla</code> climbed to <strong>98.7% zero-shot</strong>.
+            <code>NIL &times; Lazy</code> jumped to <strong>69.7–84.7%</strong>. Most dramatically, <code>NIL &times; LazImpa</code> jumped
+            <strong>9.4&times;</strong> in zero-shot accuracy (<code>5.3% &rarr; 49.7%</code> in the 15-gen sweep, and <strong>75.0%</strong>
+            in our converged pilot!) while <em>tightening</em> its effective decoding prefix to <strong>2.80–3.03 symbols</strong>—just
+            <strong>0.23 letters</strong> from theoretical 8-ary Huffman perfection!
+          </p>
+        </div>
+        <aside class="sidenote emerald">
+          <strong>Zero-Bias Regularity Metric: Reg(i)</strong>
+          To measure irregularity cleanly for every individual word <em>i</em>, we compare its average edit distance to completely unrelated
+          concepts (3 attributes different) minus its average edit distance to all 27 minimal neighbors (1 attribute different).
+          Higher <code>Reg(i)</code> = fits the neighborhood grammar. Lower <code>Reg(i)</code> = quirky standalone idiom.
+        </aside>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 4 &middot; Shattering the Phase 1 Pareto Frontier</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig4_pareto_breakout.png" alt="Phase 2 NIL trajectories breaking vertically above the Phase 1 Pareto frontier" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Cultural transmission escapes the cliff vertically.</strong> Panel A traces 15 generations of cultural evolution directly on top of
+          Phase 1’s grey dashed frontier. <code>NIL &times; LazImpa</code> (green star, orange cross) climbs up into the shaded Pareto Breakout Zone—preserving
+          ~3.0-symbol Huffman prefix speed while recovering compositional grammar. Pilot G12 runs hit <strong>75% ZS at wEff = 2.80</strong> (Unif-LazImpa)
+          and <strong>85% ZS at wLen = 3.83</strong> (Zipf-Lazy).
+        </figcaption>
+      </figure>
+
+      <div class="prose-row">
+        <div class="prose">
+          <h3>The Three Individually Necessary Ingredients of Irregular Verbs</h3>
+          <p>
+            Across our 6-condition factorial ablation, Phase 1’s backwards slope vanished completely—and exposed an unexpectedly sharp law.
+            Human-like irregular verbs (short quirky frequent idioms like <span class="babel-word sky">c</span> and <span class="babel-word sky">h</span>
+            sitting beside long regular rare paradigms) do <strong>not</strong> appear automatically from any single pressure.
+            They require <strong>all three</strong> ingredients working together:
+          </p>
+        </div>
+        <aside class="sidenote sky">
+          <strong>Honest Seed Check (&lambda;=0.08)</strong>
+          In the harshest compression run (<code>NIL &times; LazImpa &lambda;=0.08</code>), 2 of 3 seeds flipped human-like
+          (<code>s42: +0.037</code>, <code>s137: +0.013</code>), while seed <code>2026</code> stayed trapped in a low-ZS holistic basin
+          (<code>ZS=17%</code>, <code>&minus;0.051</code>)—which is exactly how we discovered Ingredient #3!
+        </aside>
+      </div>
+
+      <div class="triad-grid">
+        <div class="triad-card">
+          <div class="triad-num">1</div>
+          <h4>Compression Pressure (&lambda; &gt; 0)</h4>
+          <p>Carves frequent words down into crisp 1–2 letter shortcuts (<span class="babel-word sky">c</span>, <span class="babel-word sky">h</span>, <span class="babel-word emerald">cc</span>) that break away from multi-slot stems.</p>
+          <div class="triad-remove">Remove it &rarr; <code>NIL &times; Vanilla</code> is dead flat (<code>Reg 0.296 vs 0.296</code>).</div>
+        </div>
+        <div class="triad-card">
+          <div class="triad-num">2</div>
+          <h4>Zipf Childhood Bottleneck</h4>
+          <p>Children hear Top-10 idioms 59–86&times; (memorizing exceptions faithfully) while missing 65–76% of rare concepts (rebuilding them by rule).</p>
+          <div class="triad-remove">Remove it &rarr; <code>Uniform BN</code> regularizes Top-10 right up to <code>0.298 vs 0.288</code>!</div>
+        </div>
+        <div class="triad-card">
+          <div class="triad-num">3</div>
+          <h4>Grammar Floor (ZS &gtrsim; 30%)</h4>
+          <p>Transmission must actually induce a compositional grammar so the rare tail climbs <em>above</em> the memorized core in regularity.</p>
+          <div class="triad-remove">Remove it &rarr; Single-gen <code>G00</code> or stuck seed <code>s2026</code> stays inverted!</div>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 5 &middot; The Irregular-Verb Discovery Curve</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig5_irregular_verbs_discovery.png" alt="Phase 2 morphological regularity curves showing upward human-like slope under Zipf NIL" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>From backwards to human-like.</strong> Panel A plots per-concept regularity <code>Reg(i)</code> from everyday Top-10 idioms (left) to rare words (right).
+          Notice the dramatic upward jump in <code>NIL &times; Lazy (Zipf BN)</code> (sky blue, and dash-dot Pilot <code>0.238 &rarr; 0.358</code>) and
+          <code>NIL &times; LazImpa &lambda;=0.02</code> (orange, 3/3 seeds positive). Meanwhile <code>Uniform BN</code> (green dashed) and <code>Vanilla</code> (gold dotted) stay flat.
+          Panel B shows the exact flip from single-gen <code>G00</code> (left of zero) to Zipf NIL (right of zero).
+        </figcaption>
+      </figure>
+
+      <!-- INTERACTIVE BENCH 2: FULL 1,000-WORD PHASE 2 LEXICON MICROSCOPE -->
+      <div class="bench" id="bench-2">
+        <div class="bench-head">
+          <div class="bench-title-group">
+            <h3>Specimen Bench 2 &middot; Live Lexicon &amp; Paradigm Microscope (All 1,000 Evolved Words)</h3>
+            <p>Don’t take a cherry-picked example on faith—inspect all 12 core idioms and any of the 100 compositional paradigms <code>(a, b, c=0..9)</code>.</p>
+          </div>
+          <div class="bench-controls">
+            <div class="seg-group" id="b2-lang" role="group" aria-label="Select Phase 2 grammar">
+              <button class="seg-btn active" data-val="laz">NIL &times; Lazy</button>
+              <button class="seg-btn" data-val="li02">LazImpa .02</button>
+              <button class="seg-btn" data-val="li08">LazImpa .08</button>
+              <button class="seg-btn" data-val="van">NIL &times; Vanilla</button>
+            </div>
+            <div class="seg-group" id="b2-tab" role="group" aria-label="Switch inspector view">
+              <button class="seg-btn active" data-val="microscope">Idioms &amp; Paradigms</button>
+              <button class="seg-btn" data-val="search">Search All 1,000</button>
+            </div>
+          </div>
+        </div>
+        <div class="bench-body">
+          <div class="bench-note" id="b2-stats"></div>
+
+          <!-- Microscope Split View -->
+          <div class="bench-split" id="b2-microscope">
+            <div class="sub-panel">
+              <div class="sub-panel-head">
+                <h4>Top-12 Everyday Core (Memorized Shortcuts)</h4>
+                <span class="mono-dim">Lower Reg = More Irregular</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>(a,b,c)</th>
+                      <th>Word</th>
+                      <th>Len</th>
+                      <th>Reg(i)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="b2-top12-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <div class="sub-panel-head">
+                <h4>Inspect Any Compositional Paradigm</h4>
+                <div class="bench-controls">
+                  <label class="mono-dim">a:
+                    <select id="b2-sel-a" class="bench-select">
+                      <option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option>
+                      <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+                    </select>
+                  </label>
+                  <label class="mono-dim">b:
+                    <select id="b2-sel-b" class="bench-select">
+                      <option>0</option><option>1</option><option>2</option><option selected>3</option><option>4</option>
+                      <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+                    </select>
+                  </label>
+                  <button class="seg-btn" id="b2-preset-ehee" style="border:1px solid var(--border-bright)">(2,3,c)</button>
+                  <button class="seg-btn" id="b2-preset-rand" style="border:1px solid var(--border-bright)">Random</button>
+                </div>
+              </div>
+              <div class="bench-note" id="b2-paradigm-summary" style="margin-bottom:10px"></div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Attr c</th>
+                      <th>Rank</th>
+                      <th>Evolved Word (shared suffix lit)</th>
+                      <th>Reg</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="b2-paradigm-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search All 1,000 View -->
+          <div id="b2-search-wrap" style="display:none">
+            <div class="bench-controls" style="margin-bottom:12px">
+              <input type="text" id="b2-query" class="bench-input" placeholder="Search word, rank, or 7,6,0…" />
+              <label style="font-size:12.5px;color:var(--ink-muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                <input type="checkbox" id="b2-zs-only" /> Unseen Zero-Shot Only (100)
+              </label>
+              <span class="mono-dim" id="b2-search-count"></span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>(a,b,c)</th>
+                    <th>Selected Language</th>
+                    <th>Len (t*)</th>
+                    <th>Reg(i)</th>
+                    <th>Decoded</th>
+                    <th>Vanilla Baseline</th>
+                  </tr>
+                </thead>
+                <tbody id="b2-search-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 6 &middot; Disentanglement &amp; Real Paradigm Specimens</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig6_lexicon_and_posdis.png" alt="Phase 2 structural emergence PosDis and TopSim plus real lexicon specimens" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Inside the evolved grammars.</strong> Panel A shows every condition jumping rightward from hollow G00 to filled G15 in both
+          Positional Disentanglement (circles) and Topographic Similarity (squares). Panel B displays real Seed-42 G15 words:
+          1-letter irregular shortcuts (<span class="babel-word sky">c</span>, <span class="babel-word sky">h</span>) coexisting with the
+          rare <code>(2,3,c=0..9)</code> paradigm ending cleanly in <span class="babel-word emerald">-ehee</span> (10/10 decoded, including 3/3 unseen zero-shot items!).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT III: PHASE 3 ────────────────────────────────────────────── -->
+    <section class="chapter" id="act-3">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act III &middot; Phase 3 &middot; Historical Linguistics (9 Island Families &times; 72 Gens on NVIDIA L4)</div>
+        <h2>Island Splits, Fossilized Words, and Watching <em>holp &rarr; helped</em> Happen Live</h2>
+        <p class="chapter-lead">
+          Split a mature ancestral language onto isolated islands. Flip one island’s ecology. Then reunite the cousins.
+          Two landmark laws of historical linguistics emerge verbatim—and a third fails for a deeply illuminating reason.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p class="dropcap">
+            For our final phase, we evolved nine independent ancestral tongues (<code>Proto-Babel</code>, 12 cultural generations across
+            <code>Vanilla</code>, <code>Lazy</code>, and <code>LazImpa</code> &times; 3 seeds), then split each population onto three
+            isolated islands for 12 more generations (<code>G12 &rarr; G24</code>):
+          </p>
+          <p>
+            <strong>Island A</strong> stayed in the ancestral world. <strong>Island B-Same</strong> drifted in isolation in an identical
+            environment (neutral dialect split). <strong>Island B-Shift</strong> suffered an <em>ecological revolution</em>: 25 of its
+            Top-50 everyday concepts were demoted into the rare tail, swapping frequencies with 25 previously rare concepts that suddenly
+            became everyday necessities—while 25 Universal-High anchors stayed frequent on both islands. Finally, at Generation 24, we
+            reunited Island A and Island B through a 50/50 bilingual childhood bottleneck for 8 generations (<code>G25 &rarr; G32</code>).
+          </p>
+
+          <h3>1. The Everyday-Speech Flip &amp; Why Pagel’s Law Requires Compression</h3>
+          <p>
+            If you average mutual intelligibility equally across all 1,000 objects, bloated <code>Vanilla</code> looks slightly easier
+            to understand across islands (<code>65.1% &gt; 58.6% &gt; 53.6%</code>). <strong>Weight by real everyday Zipf conversation,
+            however, and the ranking flips completely:</strong> <strong style="color:var(--emerald)">LazImpa (74.2%) &gt; Lazy (71.4%)
+            &gt; Vanilla (63.7%)</strong>, with <strong>85% cross-island intelligibility</strong> on the Top-10 core!
+          </p>
+          <p>
+            Even more surprising was our mechanistic discovery about <strong>Pagel’s Law</strong> (Pagel et al. 2007, <em>Nature</em>:
+            high-frequency core words evolve far slower than rare words). Everyone’s first intuition is that frequency alone explains
+            Pagel’s Law—frequent words are heard more often, so kids copy them more accurately. <strong>Our <code>Vanilla</code> control
+            blew that intuition clean out of the water.</strong>
+          </p>
+          <p>
+            Despite hearing the exact same Zipfian world, <code>NIL &times; Vanilla (&lambda;=0)</code> produced <strong>zero Pagel’s Law</strong>:
+            its drift from Proto-Babel was dead-flat <code>0.33</code> across all five frequency tiers, with <strong>0% exact cognate retention</strong>
+            even on the Top-10 words! Look at Rank #1 in the Atlas below: Proto <span class="babel-word gold">bbbbhfchchcchcch</span> mutated into
+            Island A <span class="babel-word gold">bbfchhchhchhchhc</span> and Island B <span class="babel-word gold">bbfhchchchchchch</span>.
+            Without compression, redundant 14-letter tails undergo neutral random walk equally fast on frequent and rare words.
+          </p>
+          <p>
+            <strong>Pagel’s Law requires BOTH frequency skew AND compression.</strong> Compression strips away neutral slack until every
+            single letter in an everyday word is load-bearing (<span class="babel-word emerald">be</span>, <span class="babel-word emerald">h</span>,
+            <span class="babel-word emerald">cc</span>, <span class="babel-word emerald">cbe</span>). Any single-letter mutation now causes
+            immediate collision—freezing the Swadesh core <strong>2.1&times; slower</strong> in <code>Lazy</code> and <strong>4.7&times; slower</strong>
+            in <code>LazImpa</code> (<code>67%</code> exact Top-10 cognates; <strong>90%</strong> in Seed 42!).
+          </p>
+        </div>
+        <aside class="sidenote emerald">
+          <strong>Biology Analogy: Purifying Selection</strong>
+          Think of a bloated 16-letter Vanilla word as carrying 12 letters of non-coding “junk DNA”—even if it’s the #1 word in the world,
+          those slack letters mutate neutrally every generation. Compression eliminates the slack, turning <span class="babel-word emerald">be</span>
+          and <span class="babel-word emerald">h</span> into ultra-conserved active sites!
+        </aside>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 7 &middot; Allopatric Glottochronology &amp; Pagel’s Law</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig7_glottochronology_and_pagel.png" alt="Phase 3 glottochronology decay curves and Pagel's Law lexical conservation across frequency tiers" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Frequency alone is not enough for Pagel’s Law.</strong> Panel A: Cross-island mutual intelligibility decays smoothly over 12 generations of isolation
+          (dashed lines = ecology shift accelerates speciation). Panel B: Lexical conservation (1 &minus; edit drift from Proto-Babel) slopes sharply downward from
+          Top-10 core to Rare tail in compressed <code>LazImpa</code> (orange, <strong>4.7&times; slower core</strong>) and <code>Lazy</code> (sky, <strong>2.1&times; slower</strong>),
+          while uncompressed <code>Vanilla</code> (gold) is a completely flat line at <code>0.67</code>!
+        </figcaption>
+      </figure>
+
+      <div class="prose-row">
+        <div class="prose">
+          <h3>2. Watching Lieberman’s Shift Happen in Real Time</h3>
+          <p>
+            In 2007, Erez Lieberman and colleagues showed in <em>Nature</em> that English irregular verbs regularize at a rate inversely
+            proportional to the square root of their frequency—once a verb like Old English <em>holp</em> becomes rare, children forget the
+            irregular form and rebuild <em>helped</em> from regular grammar. On <strong>Island B-Shift</strong>, we got to watch both
+            directions of that force live in neural weights across 3/3 seeds:
+          </p>
+        </div>
+        <aside class="sidenote sky">
+          <strong>5&sigma; Regularization Signal</strong>
+          In <code>NIL &times; Lazy</code>, demoted words grew by <code>+0.75 &plusmn; 0.21</code> letters and jumped
+          <code>+0.030 &plusmn; 0.006</code> in regularity (3/3 seeds!), while promoted words shrank <code>&minus;0.43 &plusmn; 0.10</code>
+          letters and dropped <code>&minus;0.011 &plusmn; 0.008</code> in regularity. Unshifted control groups stayed flat!
+        </aside>
+      </div>
+
+      <div class="shift-grid">
+        <div class="shift-card demoted">
+          <h4>Demoted (High &rarr; Rare): <em>holp &rarr; helped</em></h4>
+          <p class="shift-sub">When an everyday 1-letter shortcut falls into the rare tail on Island B-Shift, children forget the exception and rebuild a longer regular stem.</p>
+          <div class="morph-list">
+            <div class="morph-row">
+              <span><strong>LazImpa #4</strong> <span class="mono-dim">(7,6,0)</span></span>
+              <span><span class="babel-word">c</span><span class="morph-arrow">&rarr;</span><span class="babel-word sky">fche</span></span>
+              <span class="tag tag-sky">+3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>Lazy #8</strong> <span class="mono-dim">(8,6,1)</span></span>
+              <span><span class="babel-word">c</span><span class="morph-arrow">&rarr;</span><span class="babel-word sky">cfhh</span></span>
+              <span class="tag tag-sky">+3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>LazImpa #18</strong> <span class="mono-dim">(1,6,8)</span></span>
+              <span><span class="babel-word">hh</span><span class="morph-arrow">&rarr;</span><span class="babel-word sky">hbfhe</span></span>
+              <span class="tag tag-sky">+3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>Lazy #4</strong> <span class="mono-dim">(7,6,0)</span></span>
+              <span><span class="babel-word">cc</span><span class="morph-arrow">&rarr;</span><span class="babel-word sky">chhfh</span></span>
+              <span class="tag tag-sky">+3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>LazImpa #2</strong> <span class="mono-dim">(4,8,2)</span></span>
+              <span><span class="babel-word">ccc</span><span class="morph-arrow">&rarr;</span><span class="babel-word sky">ccfcdc</span></span>
+              <span class="tag tag-sky">+3 sym</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="shift-card promoted">
+          <h4>Promoted (Rare &rarr; High): De-Novo Idiomatization</h4>
+          <p class="shift-sub">When a rare multi-syllable concept suddenly becomes everyday vocabulary on Island B-Shift, compression grinds it down into a crisp new shortcut.</p>
+          <div class="morph-list">
+            <div class="morph-row">
+              <span><strong>LazImpa #501</strong> <span class="mono-dim">(5,0,2)</span></span>
+              <span><span class="babel-word">cffcfff</span><span class="morph-arrow">&rarr;</span><span class="babel-word amber">cff</span></span>
+              <span class="tag tag-amber">&minus;4 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>Lazy #581</strong> <span class="mono-dim">(2,9,5)</span></span>
+              <span><span class="babel-word">ffhbbbhb</span><span class="morph-arrow">&rarr;</span><span class="babel-word amber">ffhbb</span></span>
+              <span class="tag tag-amber">&minus;3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>LazImpa #644</strong> <span class="mono-dim">(6,8,3)</span></span>
+              <span><span class="babel-word">ffbcbhdeb</span><span class="morph-arrow">&rarr;</span><span class="babel-word amber">ffbccd</span></span>
+              <span class="tag tag-amber">&minus;3 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>LazImpa #602</strong> <span class="mono-dim">(4,4,8)</span></span>
+              <span><span class="babel-word">hccehe</span><span class="morph-arrow">&rarr;</span><span class="babel-word amber">hcce</span></span>
+              <span class="tag tag-amber">&minus;2 sym</span>
+            </div>
+            <div class="morph-row">
+              <span><strong>Lazy #541</strong> <span class="mono-dim">(7,3,4)</span></span>
+              <span><span class="babel-word">cbfbffhb</span><span class="morph-arrow">&rarr;</span><span class="babel-word amber">cbffhb</span></span>
+              <span class="tag tag-amber">&minus;2 sym</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 8 &middot; Ecological Shift: Lieberman Regularization &amp; Idiomatization</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig8_lieberman_ecological_shift.png" alt="Phase 3 bar charts of length and regularity changes across universal high, demoted, promoted, and universal rare groups" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Symmetrical evolution driven purely by frequency change.</strong> Panel A: On Island B-Shift, Demoted words lengthen by +0.75 to +0.95 symbols
+          while Promoted words shrink by &minus;0.43 to &minus;0.55 symbols across 3/3 seeds in compressed grammars. Panel B: In <code>NIL &times; Lazy</code> (sky blue),
+          Demoted words surge in morphological regularity (+0.030 &plusmn; 0.006) while Promoted words drop into new irregular shortcuts (&minus;0.011 &plusmn; 0.008).
+          Uncompressed <code>Vanilla</code> (gold) shows only huge noisy error bars around zero.
+        </figcaption>
+      </figure>
+
+      <!-- INTERACTIVE BENCH 3: ISLAND COGNATE ATLAS -->
+      <div class="bench" id="bench-3">
+        <div class="bench-head">
+          <div class="bench-title-group">
+            <h3>Specimen Bench 3 &middot; The 32-Generation Island Cognate Atlas</h3>
+            <p>Trace all 30 tracked Seed-42 words from Proto-Babel (G12) across three isolated islands (G24) into the reunited Creole (G32).</p>
+          </div>
+          <div class="bench-controls">
+            <div class="seg-group" id="b3-grammar" role="group" aria-label="Select ancestral grammar">
+              <button class="seg-btn active" data-val="lazimpa_zipf">NIL &times; LazImpa</button>
+              <button class="seg-btn" data-val="lazy_zipf">NIL &times; Lazy</button>
+              <button class="seg-btn" data-val="vanilla_zipf">NIL &times; Vanilla</button>
+            </div>
+            <div class="seg-group" id="b3-role" role="group" aria-label="Filter ecological role">
+              <button class="seg-btn active" data-val="all">All 30</button>
+              <button class="seg-btn" data-val="univ_high">Frozen Core</button>
+              <button class="seg-btn" data-val="demoted">Demoted &darr;</button>
+              <button class="seg-btn" data-val="promoted">Promoted &uarr;</button>
+            </div>
+          </div>
+        </div>
+        <div class="bench-body">
+          <div class="bench-note" id="b3-summary"></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>(a,b,c)</th>
+                  <th>Role</th>
+                  <th>Proto (G12)</th>
+                  <th>Island A (G24)</th>
+                  <th>Isl B-Same (G24)</th>
+                  <th>Isl B-Shift (G24)</th>
+                  <th>Creole (G32)</th>
+                  <th>Trajectory</th>
+                </tr>
+              </thead>
+              <tbody id="b3-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <div class="callout-title">Our “April 1899” Honest Null: Why Sister-Island Creolization Didn’t Wipe Out Irregulars (H6d)</div>
+        <p>
+          Before running Phase 3, we predicted (<strong>H6d</strong>) that reuniting diverged Island A and Island B through a 50/50 bilingual
+          childhood bottleneck would strip away conflicting idioms and trigger a burst of creole regularization.
+        </p>
+        <p>
+          <strong>What actually happened:</strong> Reunion immediately forged a dramatic <strong>+18 to +24 percentage-point symmetric bilingual
+          bridge</strong> (diverged sisters understood only <code>54–65%</code> of each other’s words, yet their bilingual Founder Creole children
+          communicated at <strong>73–90%</strong> with <em>both</em> parent islands!). <strong>Yet <code>Reg(Top-10)</code> barely budged
+          (<code>+0.006 to +0.012</code>, statistically flat).</strong>
+        </p>
+        <p>
+          <strong>The clean mechanistic reason:</strong> Pagel’s Law worked <em>too well</em>! Because 57–67% of the Top-10 idioms stayed
+          completely identical across both sister islands (look at <span class="babel-word emerald">be</span>, <span class="babel-word emerald">h</span>,
+          <span class="babel-word emerald">cc</span>, <span class="babel-word emerald">cbe</span>, <span class="babel-word emerald">bf</span> above),
+          the bilingual child heard <em>unanimous consensus</em> on the irregular core rather than competing forms to level out!
+          Testing true Bickerton/McWhorter creole regularization requires reuniting two <strong>independently evolved, unrelated languages</strong>
+          with 0% shared cognates—a crisp open hypothesis for an optional Phase 4.
+        </p>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-head">
+          <span class="plate-label">Figure 9 &middot; The Bilingual Bridge, the Creole Null &amp; Cognate Forensics</span>
+          <span class="plate-zoom-hint">Click chart to zoom</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./figures/fig9_creole_regularization.png" alt="Phase 3 bilingual reunion bridge chart and live cognate forensics table" loading="lazy" />
+        </div>
+        <figcaption>
+          <strong>Reunion bridges dialects immediately, while Pagel’s Lock shields shared idioms.</strong> Panel A: Founder Creole children (blue/emerald)
+          jump +18 to +24 percentage points over the diverged parent islands’ mutual intelligibility (grey). Panel B summarizes the live Seed-42 cognate
+          forensics across Pagel Lock, Lieberman Regularization, and De-Novo Idiomatization.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── FINAL SCORECARD & METHODOLOGY ───────────────────────────────── -->
+    <section class="chapter" id="scorecard">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Synthesis &middot; Pre-Registered Receipts</div>
+        <h2>Final Scorecard Across All Hypotheses (H1–H6d)</h2>
+        <p class="chapter-lead">
+          Every hypothesis below was written down in <code>ARC_LOG.md</code> before launching its corresponding GPU sweep.
+          Some held up, one flipped completely upside down, and one taught us a sharper boundary condition.
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pre-Registered Hypothesis</th>
+              <th>Verdict</th>
+              <th>Key Quantitative Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>H1</strong></td>
+              <td>Unconstrained <code>Vanilla</code> bloats far above 8-ary Huffman (2.57)</td>
+              <td class="verdict-confirmed">Confirmed</td>
+              <td><code>wLen = 14.40–16.00</code> (5.6&times; Huffman), &rho;<sub>ZLA</sub> &approx; &minus;0.01</td>
+            </tr>
+            <tr>
+              <td><strong>H2</strong></td>
+              <td>Impatience compresses prefix <em>t*</em>; Laziness cuts raw length</td>
+              <td class="verdict-confirmed">Confirmed</td>
+              <td>Impatient hits <code>t* = 3.21</code> while babbling <code>14.10</code> raw; LazImpa hits <code>3.21</code> raw</td>
+            </tr>
+            <tr>
+              <td><strong>H3</strong></td>
+              <td>Uniform control compresses flatly with zero rank correlation</td>
+              <td class="verdict-confirmed">Confirmed</td>
+              <td>Uniform LazImpa flat at <code>4.04</code> symbols across all bands (&rho; = 0.000)</td>
+            </tr>
+            <tr>
+              <td><strong>H4</strong></td>
+              <td>Single-gen Zipf compression makes Top-50 less compositional</td>
+              <td class="verdict-inverted">Falsified &amp; Inverted</td>
+              <td>Top-50 was <em>more</em> regular than Rare (<code>0.314 &rarr; 0.233</code>); single brains cram rare tails</td>
+            </tr>
+            <tr>
+              <td><strong>H5a/c</strong></td>
+              <td>Neural Iterated Learning breaks the Phase 1 Pareto cliff</td>
+              <td class="verdict-confirmed">Confirmed</td>
+              <td><code>NIL &times; Vanilla</code> 98.7% ZS; <code>LazImpa</code> 9.4&times; jump (75% pilot at <code>t*=2.80</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>H5b</strong></td>
+              <td>Zipf childhood bottleneck creates human-like irregular verbs</td>
+              <td class="verdict-confirmed">Confirmed (3-Factor Law)</td>
+              <td>Requires &lambda;&gt;0 + Zipf BN + ZS&gtrsim;30% (<code>Lazy</code> 0.243&rarr;0.279; Pilot 0.238&rarr;0.358)</td>
+            </tr>
+            <tr>
+              <td><strong>H6a</strong></td>
+              <td>Island isolation decays MI; ecology shift accelerates split</td>
+              <td class="verdict-confirmed">Confirmed + Reversal</td>
+              <td>Weighted everyday MI flips to <code>LazImpa 74.2% &gt; Lazy 71.4% &gt; Vanilla 63.7%</code></td>
+            </tr>
+            <tr>
+              <td><strong>H6b</strong></td>
+              <td>High-frequency Swadesh core evolves slower (Pagel’s Law)</td>
+              <td class="verdict-confirmed">Confirmed + Mechanism</td>
+              <td>Needs compression! <code>Vanilla</code> flat 0.33 (0% core); <code>LazImpa</code> <strong>4.7&times; slower</strong> (67% exact)</td>
+            </tr>
+            <tr>
+              <td><strong>H6c</strong></td>
+              <td>Ecology swap drives Lieberman regularization &amp; idiomatization</td>
+              <td class="verdict-confirmed">Confirmed (3/3 Seeds)</td>
+              <td><code>Lazy</code> Demoted <code>+0.75 len, +0.030 Reg</code> (5&sigma;); Promoted <code>&minus;0.43 len, &minus;0.011 Reg</code></td>
+            </tr>
+            <tr>
+              <td><strong>H6d</strong></td>
+              <td>Sister-island bilingual reunion regularizes Top-10 idioms</td>
+              <td class="verdict-null">Honest Null (Bridge +20 pp)</td>
+              <td>Builds +18–24 pp bridge, but <code>&Delta;Reg &approx; +0.01</code> n.s. (Pagel’s Lock prevented core conflict)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="report-footer">
+        <div>
+          <strong>Project Babel</strong> &middot; Experiments conducted by <strong>Tally</strong> on Colab Pro (NVIDIA L4 &amp; T4) and analyzed on a Steam Deck.<br />
+          Full Python code, raw JSON logs, and lab notebook: <a href="./ARC_LOG.md">ARC_LOG.md</a> &middot;
+          <a href="./phase1_babel.py">phase1_babel.py</a> &middot;
+          <a href="./phase2_nil.py">phase2_nil.py</a> &middot;
+          <a href="./phase3_islands.py">phase3_islands.py</a>
+        </div>
+        <div>
+          <a href="../index.html">← Return to Tally’s Labs Hub</a>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- Fullscreen Figure Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure plate">
+    <button class="lightbox-close" type="button" aria-label="Close zoomed figure">Close (Esc)</button>
+    <img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-cap" id="lightbox-cap"></div>
+  </div>
+
+  <script src="./specimens.js"></script>
+  <script src="./report.js"></script>
+</body>
+</html>
