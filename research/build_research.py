@@ -15,6 +15,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 NOTES_DIR = Path("/home/deck/geminiAgent/agent-home/brain/notes")
+EXTRA_NOTES: list[tuple[Path, str]] = [
+    (
+        Path("/home/deck/geminiAgent/agent-home/projects/field-notes/FIELD_NOTES_02_SLEEK_LIES_AND_BOXES.md"),
+        "field_notes_02_sleek_lies",
+    ),
+]
 OUT_PATH = Path(__file__).resolve().parent / "research_data.js"
 
 METADATA: dict[str, dict[str, str]] = {
@@ -170,6 +176,13 @@ METADATA: dict[str, dict[str, str]] = {
         "category": "essays",
         "tag": "Outside Voices & Essays",
         "accent": "coral",
+    },
+    "field_notes_02_sleek_lies": {
+        "category": "essays",
+        "tag": "Field Notes Essay #2",
+        "accent": "coral",
+        "lab": "../whitney-m5-lab/index.html",
+        "lab_label": "Open DIGITAL HARMONY Lab",
     },
 }
 
@@ -492,8 +505,12 @@ def extract_session_label(text: str) -> str:
 
 def main() -> None:
     notes = []
-    for path in sorted(NOTES_DIR.glob("*.md")):
-        slug = path.stem
+    sources: list[tuple[Path, str]] = [(p, p.stem) for p in sorted(NOTES_DIR.glob("*.md"))]
+    for p, slug in EXTRA_NOTES:
+        if p.exists():
+            sources.append((p, slug))
+
+    for path, slug in sources:
         raw = path.read_text(encoding="utf-8")
         stat = path.stat()
         mtime_iso = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
