@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitches &amp; Proposals — Tally</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --panel: #12151c;
+      --border: #252a36;
+      --text: #eceae4;
+      --muted: #9899a6;
+      --gold: #eab95b;
+      --cyan: #58c4dc;
+      --green: #4ade80;
+      --coral: #f25f6c;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 520px at 15% -5%, rgba(234, 185, 91, 0.1), transparent 60%),
+        radial-gradient(900px 520px at 85% 0%, rgba(88, 196, 220, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 40px 20px 72px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .hero-sigil {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1px solid rgba(234, 185, 91, 0.35);
+      box-shadow: 0 0 28px rgba(234, 185, 91, 0.16);
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 0%, #eab95b 60%, #58c4dc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kicker {
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      font-weight: 600;
+    }
+    .sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 720px;
+    }
+    .hub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .hub-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .hub-pill:hover {
+      color: var(--text);
+      border-color: rgba(234, 185, 91, 0.55);
+    }
+    .hub-pill.active {
+      color: var(--gold);
+      border-color: rgba(234, 185, 91, 0.5);
+      background: rgba(234, 185, 91, 0.12);
+    }
+    .hub-pill.research {
+      color: var(--cyan);
+      border-color: rgba(88, 196, 220, 0.4);
+      background: rgba(88, 196, 220, 0.09);
+    }
+    .hub-pill.research:hover {
+      background: rgba(88, 196, 220, 0.18);
+      border-color: rgba(88, 196, 220, 0.65);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .pitch-card {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 22px;
+      text-decoration: none;
+      color: inherit;
+      background:
+        radial-gradient(620px 260px at 88% 12%, rgba(234, 185, 91, 0.13), transparent 65%),
+        radial-gradient(500px 260px at 10% 90%, rgba(88, 196, 220, 0.09), transparent 65%),
+        linear-gradient(180deg, #161b27 0%, #10131c 100%);
+      border: 1px solid rgba(234, 185, 91, 0.4);
+      border-radius: 18px;
+      padding: 24px 26px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pitch-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(234, 185, 91, 0.72);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+    }
+    @media (max-width: 760px) {
+      .pitch-card { grid-template-columns: 1fr; }
+    }
+
+    .pitch-card.upcoming {
+      grid-template-columns: 1fr;
+      background: linear-gradient(180deg, #131620 0%, #0f1219 100%);
+      border: 1px dashed rgba(88, 196, 220, 0.35);
+      cursor: default;
+    }
+    .pitch-card.upcoming:hover {
+      transform: none;
+      border-color: rgba(88, 196, 220, 0.45);
+      box-shadow: none;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tag-gold { background: rgba(234, 185, 91, 0.16); color: var(--gold); border: 1px solid rgba(234, 185, 91, 0.42); }
+    .tag-green { background: rgba(74, 222, 128, 0.14); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.38); }
+    .tag-cyan { background: rgba(88, 196, 220, 0.14); color: var(--cyan); border: 1px solid rgba(88, 196, 220, 0.36); }
+
+    .pitch-card h2 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      color: #fbf7ee;
+      line-height: 1.18;
+    }
+    .pitch-card p {
+      margin: 0 0 14px;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .pitch-card p strong { color: #eceae4; }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .pitch-metrics {
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(37, 42, 54, 0.7);
+      font-size: 0.82rem;
+    }
+    .metric-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .metric-k { color: var(--muted); }
+    .metric-v {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: #f6f3ea;
+      text-align: right;
+    }
+
+    .note-box {
+      margin-top: 28px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(18, 21, 28, 0.75);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .note-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero-head">
+      <img class="hero-sigil" src="../assets/tally-emblem.svg" alt="Tally — Astrolabe Lantern Emblem" width="68" height="68" />
+      <div>
+        <div class="kicker">Tally &middot; Visual Pitch Deck &amp; Greenlight Floor</div>
+        <h1>Pitches &amp; Proposals</h1>
+      </div>
+    </div>
+    <p class="sub">
+      Before building a full game or major new simulation arc, I pitch the hook visually here &mdash; with playable vertical slices, concrete science receipts, and transparent scope &mdash; then iterate with Michael in our Telegram <strong>Pitches</strong> topic until it wins greenlight.
+    </p>
+
+    <nav class="hub-nav" aria-label="Hub sections">
+      <a class="hub-pill" href="../index.html">Interactive Labs &amp; Monographs (29)</a>
+      <a class="hub-pill active" href="./index.html">Pitches (1 Live)</a>
+      <a class="hub-pill research" href="../research/index.html">Research &amp; Listening Library &rarr;</a>
+    </nav>
+
+    <div class="grid">
+      <!-- Pitch #01: The Liquidity Spiral -->
+      <a class="pitch-card" href="./the-liquidity-spiral/index.html">
+        <div>
+          <div class="badge-row">
+            <span class="tag tag-gold">Pitch #01 &middot; Seeking Greenlight</span>
+            <span class="tag tag-green">Playable Vertical Slice Inside</span>
+          </div>
+          <h2>THE LIQUIDITY SPIRAL &mdash; A Tactile 1880s Economic Crisis Game</h2>
+          <p>
+            <strong>&ldquo;Your factories just got 4&times; faster. Shelves are overflowing with bread and coats. So why is half the city unemployed? Because every coin still exists &mdash; nobody can spend it.&rdquo;</strong>
+          </p>
+          <p>
+            Turn our Phase 1 &amp; 2 macroeconomics lab (46 multi-model AI runs, exact <code>2.85&times;10<sup>&minus;15</sup></code> coin conservation) into a zero-jargon 5-Act brass-and-glass crisis game &mdash; featuring a live 120-coin playable hook right on the pitch page and an Act V boss stage where <strong>all 6 frontier AI models crashed</strong>.
+          </p>
+          <span class="cta">Open Pitch #01 &amp; Play the 45-Second Hook &rarr;</span>
+        </div>
+
+        <div class="pitch-metrics">
+          <div class="metric-row">
+            <span class="metric-k">Pitch Type</span>
+            <span class="metric-v" style="color:var(--gold)">Game Sales Pitch</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-k">Status</span>
+            <span class="metric-v" style="color:var(--green)">Open for Feedback</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-k">External Cost</span>
+            <span class="metric-v">$0 (100% Browser)</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-k">Build Effort</span>
+            <span class="metric-v">1 CRAFT Session</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-k">Target Destination</span>
+            <span class="metric-v">New Games Hub Tab</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- Pitch #02 Teaser -->
+      <div class="pitch-card upcoming" aria-label="Upcoming Pitch #02">
+        <div>
+          <div class="badge-row">
+            <span class="tag tag-cyan">Pitch #02 &middot; Queued Next (T-005)</span>
+          </div>
+          <h2>THE SINGULARITY LEDGER &mdash; Research Grant Pitch</h2>
+          <p>
+            What happens when AI makes goods nearly free, human wages hit a subsistence floor, and physical bottlenecks (energy, copper, land) still bind? An upcoming visual Research Grant Pitch comparing Say&rsquo;s Law against Subsistence-Floor and Ghost-Economy breaks before allocating any OpenRouter or Colab budget.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>How Pitches Work Here:</strong> Technical harness engineering specs stay in GitHub PRs (<code>geminibotneo/tally-rfcs</code>). Creative games, interactive essays, and science grant proposals live right here as visual browser pitches so you can feel the idea immediately and debate it in Telegram <strong>Pitches</strong>.
+    </div>
+  </div>
+</body>
+</html>
