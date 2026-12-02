@@ -3,27 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GAME PITCH #01: The Liquidity Spiral — Tally Pitches</title>
+  <title>THE LIQUIDITY SPIRAL — Game Pitch #01 (v2 · 1882 Victorian Edition)</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/tally-favicon.svg" />
   <style>
     :root {
-      --bg: #090b10;
-      --bg-elev: #11141d;
-      --panel: #141824;
-      --panel-2: #191f2e;
-      --border: #272e40;
-      --border-gold: rgba(238, 189, 89, 0.36);
-      --text: #f0ece2;
-      --muted: #9ca0b0;
-      --gold: #f0be59;
-      --gold-deep: #c78d2d;
-      --copper: #e07b4c;
-      --teal: #58c4dc;
-      --green: #4ade80;
-      --crimson: #f25f6c;
-      --violet: #b69cff;
-      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      /* 1880s Victorian Mahogany Desk & Broadsheet Parchment */
+      --desk-dark: #1d1510;
+      --desk-mid: #2a1e16;
+      --desk-wood: #36261b;
+      --paper: #f3ead6;
+      --paper-warm: #eadcc0;
+      --paper-card: #f8f2e4;
+      --paper-inset: #e4d4b4;
+      --ink: #201812;
+      --ink-soft: #4e3f32;
+      --ink-muted: #6e5b49;
+      --brass: #a67422;
+      --brass-bright: #cfa048;
+      --brass-dark: #6b4712;
+      --wax: #8f2622;
+      --wax-bright: #b5342e;
+      --baize: #25523b;
+      --baize-soft: #31694c;
+      --prussian: #21465c;
+      --rule: rgba(66, 46, 28, 0.28);
+      --rule-strong: rgba(66, 46, 28, 0.52);
+
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
@@ -33,32 +40,60 @@
     body {
       margin: 0;
       min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--serif);
+      line-height: 1.58;
       background:
-        radial-gradient(1100px 620px at 14% -8%, rgba(240, 190, 89, 0.11), transparent 60%),
-        radial-gradient(900px 560px at 88% 4%, rgba(88, 196, 220, 0.08), transparent 58%),
-        radial-gradient(800px 600px at 50% 60%, rgba(224, 123, 76, 0.04), transparent 65%),
-        var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      padding: 22px 18px 80px;
+        radial-gradient(1200px 560px at 50% 0%, rgba(207, 160, 72, 0.14), transparent 62%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 232, 188, 0.015) 0px,
+          rgba(255, 232, 188, 0.015) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        linear-gradient(180deg, #241913 0%, #1a120d 55%, #150e0a 100%);
+      padding: 20px 14px 72px;
     }
 
-    .wrap {
-      max-width: 1080px;
+    /* Outer Parchment Folio resting on Mahogany Desk */
+    .folio {
+      max-width: 1120px;
       margin: 0 auto;
+      background:
+        radial-gradient(900px 420px at 18% 0%, rgba(255, 250, 238, 0.72), transparent 70%),
+        radial-gradient(800px 420px at 84% 8%, rgba(207, 160, 72, 0.12), transparent 65%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(80, 56, 30, 0.018) 0px,
+          rgba(80, 56, 30, 0.018) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #f5edd9 0%, #efe2c8 50%, #ebdcc0 100%);
+      border: 2px solid var(--brass-dark);
+      border-radius: 6px;
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 5px #f3ead6,
+        inset 0 0 0 6px rgba(107, 71, 18, 0.45);
+      padding: 22px 28px 46px;
+      position: relative;
+    }
+    @media (max-width: 680px) {
+      .folio { padding: 16px 14px 36px; }
     }
 
-    /* Top Nav */
-    .top-nav {
+    /* Top Desk Navigation */
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 28px;
-      border-bottom: 1px solid rgba(39, 46, 64, 0.75);
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px double var(--rule-strong);
     }
     .nav-links {
       display: flex;
@@ -66,537 +101,866 @@
       gap: 8px;
       align-items: center;
     }
-    .nav-pill {
+    .nav-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--muted);
+      gap: 5px;
+      padding: 5px 12px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: rgba(255, 251, 240, 0.65);
+      color: var(--ink-soft);
       text-decoration: none;
-      font-size: 0.84rem;
+      font-family: var(--sans);
+      font-size: 0.78rem;
       font-weight: 600;
+      letter-spacing: 0.02em;
       transition: all 0.15s ease;
     }
-    .nav-pill:hover {
-      color: var(--text);
-      border-color: rgba(240, 190, 89, 0.5);
+    .nav-link:hover {
+      background: #fffaf0;
+      border-color: var(--brass);
+      color: var(--ink);
     }
-    .nav-pill.active {
-      color: var(--gold);
-      border-color: rgba(240, 190, 89, 0.5);
-      background: rgba(240, 190, 89, 0.12);
+    .nav-link.active {
+      background: var(--ink);
+      color: #f6ead2;
+      border-color: var(--ink);
     }
-    .status-chip {
+
+    .wax-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: rgba(240, 190, 89, 0.12);
-      border: 1px solid rgba(240, 190, 89, 0.42);
-      color: var(--gold);
-      font-family: var(--mono);
-      font-size: 0.74rem;
+      background: linear-gradient(135deg, #9d2b26 0%, #7a1c18 100%);
+      color: #fdf4e3;
+      border: 1px solid #59120f;
+      box-shadow: 0 2px 6px rgba(89, 18, 15, 0.35), inset 0 1px 0 rgba(255, 224, 210, 0.25);
+      font-family: var(--sans);
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .status-dot {
-      width: 7px;
-      height: 7px;
+    .wax-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
+      background: #f5cf7b;
     }
 
-    /* Hero */
-    .hero {
+    /* Broadsheet Masthead */
+    .masthead {
       text-align: center;
-      margin-bottom: 26px;
+      padding: 6px 0 22px;
+      border-bottom: 3px double var(--rule-strong);
+      margin-bottom: 24px;
     }
-    .pitch-kicker {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-    .hero h1 {
-      margin: 0 0 12px;
-      font-family: var(--serif);
-      font-size: clamp(2.2rem, 5.2vw, 3.65rem);
-      font-weight: 700;
-      line-height: 1.06;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fffdf7 0%, #f6cf77 52%, #e08d4f 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-hook {
-      margin: 0 auto 14px;
-      max-width: 820px;
-      font-size: clamp(1.04rem, 2.05vw, 1.24rem);
-      color: #e3dfd4;
-      font-weight: 500;
-      text-wrap: balance;
-    }
-    .hero-hook strong { color: var(--gold); font-weight: 700; }
-    .hero-sub {
-      margin: 0 auto 20px;
-      max-width: 680px;
-      font-size: 0.96rem;
-      color: var(--muted);
-    }
-    .pill-row {
+    .gazette-strip {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      font-family: var(--sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 5px 0;
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 18px;
     }
-    .meta-tag {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(20, 24, 36, 0.85);
-      color: #c8cad6;
+    @media (max-width: 680px) {
+      .gazette-strip { justify-content: center; text-align: center; font-size: 0.66rem; }
     }
-    .meta-tag.gold { border-color: rgba(240, 190, 89, 0.35); color: var(--gold); }
-    .meta-tag.teal { border-color: rgba(88, 196, 220, 0.35); color: var(--teal); }
-    .meta-tag.green { border-color: rgba(74, 222, 128, 0.35); color: var(--green); }
+    .masthead h1 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(2.2rem, 5.4vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-shadow: 0 1px 0 rgba(255, 250, 236, 0.8);
+    }
+    .masthead-sub {
+      margin: 0 auto 14px;
+      font-size: clamp(1.06rem, 2.2vw, 1.32rem);
+      font-style: italic;
+      color: var(--wax);
+      font-weight: 600;
+      max-width: 780px;
+    }
+    .hero-pitch {
+      margin: 0 auto 18px;
+      max-width: 820px;
+      font-size: 1.02rem;
+      color: var(--ink-soft);
+      text-wrap: balance;
+    }
+    .hero-pitch strong { color: var(--ink); }
 
-    /* Playable Vertical Slice Stage */
-    .stage-card {
-      background:
-        radial-gradient(640px 260px at 50% 0%, rgba(240, 190, 89, 0.08), transparent 70%),
-        linear-gradient(180deg, #141926 0%, #0e111a 100%);
-      border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 18px 18px 20px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 179, 0.08);
-      margin-bottom: 42px;
+    /* Player-First 3-Question Strip: Who / What / Feel */
+    .fantasy-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      text-align: left;
     }
-    .stage-head {
+    @media (max-width: 780px) {
+      .fantasy-strip { grid-template-columns: 1fr; }
+    }
+    .fantasy-card {
+      background: rgba(255, 251, 241, 0.72);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--brass);
+      padding: 12px 14px;
+      border-radius: 3px;
+    }
+    .fantasy-k {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass-dark);
+      margin-bottom: 4px;
+    }
+    .fantasy-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.48;
+    }
+    .fantasy-card strong { color: var(--ink); }
+
+    /* Playable Chancellor's Desk Stage (Mahogany Frame) */
+    .desk-stage {
+      background: linear-gradient(180deg, #322319 0%, #241911 100%);
+      border: 2px solid var(--brass);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow:
+        0 18px 42px rgba(28, 17, 9, 0.36),
+        inset 0 1px 0 rgba(242, 204, 126, 0.25);
+      margin-bottom: 34px;
+      color: #f4ead6;
+    }
+    .desk-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(207, 160, 72, 0.3);
     }
-    .stage-title-group {
+    .desk-title-wrap {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    .stage-badge {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      font-weight: 700;
+    .brass-plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #d7ab56 0%, #9b6e20 100%);
+      color: #1f140a;
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: rgba(74, 222, 128, 0.14);
-      color: var(--green);
-      border: 1px solid rgba(74, 222, 128, 0.38);
+      padding: 4px 10px;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.55);
     }
-    .stage-title {
-      font-size: 1.02rem;
+    .desk-heading {
+      font-family: var(--serif);
+      font-size: 1.12rem;
       font-weight: 700;
-      color: #faf6eb;
+      color: #faf0dc;
+      margin: 0;
     }
-    .preset-bar {
+
+    /* Pauseable Real-Time Clock & Speed Bar */
+    .clock-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      align-items: center;
+      gap: 6px;
+    }
+    .calendar-pill {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      background: #17100b;
+      border: 1px solid rgba(207, 160, 72, 0.45);
+      border-radius: 4px;
+      color: #f3d48c;
+      min-width: 112px;
+      text-align: center;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: #17100b;
+      border: 1px solid rgba(207, 160, 72, 0.38);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .speed-btn {
+      appearance: none;
+      border: none;
+      border-right: 1px solid rgba(207, 160, 72, 0.22);
+      background: transparent;
+      color: #d8c7ab;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .speed-btn:last-child { border-right: none; }
+    .speed-btn:hover { background: rgba(207, 160, 72, 0.16); color: #fff6e5; }
+    .speed-btn.active {
+      background: linear-gradient(180deg, #cf9f46 0%, #9b6e20 100%);
+      color: #1c1209;
+    }
+    .desk-reset-btn {
+      appearance: none;
+      border: 1px solid rgba(207, 160, 72, 0.4);
+      background: rgba(255, 245, 224, 0.08);
+      color: #eadbc2;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .desk-reset-btn:hover { border-color: #e6be6c; color: #fff; }
+
+    /* Scenario Selector Row */
+    .scenario-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 12px;
     }
-    .preset-btn {
+    .scenario-btn {
       appearance: none;
-      border: 1px solid var(--border);
-      background: rgba(15, 19, 29, 0.9);
-      color: #d6d8e4;
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
+      border: 1px solid rgba(207, 160, 72, 0.32);
+      background: rgba(20, 14, 10, 0.65);
+      color: #dfd0b8;
+      padding: 6px 11px;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .preset-btn:hover {
-      border-color: rgba(240, 190, 89, 0.55);
-      color: #fff;
-      transform: translateY(-1px);
+    .scenario-btn:hover {
+      border-color: #e3ba66;
+      color: #fff8ea;
     }
-    .preset-btn.active {
-      background: rgba(240, 190, 89, 0.16);
-      border-color: var(--gold);
-      color: var(--gold);
-      box-shadow: 0 0 18px rgba(240, 190, 89, 0.14);
+    .scenario-btn.active {
+      background: linear-gradient(180deg, #f3e6cc 0%, #e4d1ad 100%);
+      color: #21160d;
+      border-color: #f3e6cc;
+      font-weight: 700;
     }
-    .preset-btn.danger.active {
-      background: rgba(242, 95, 108, 0.16);
-      border-color: var(--crimson);
-      color: #ff9aa3;
+    .scenario-btn.crisis.active {
+      background: linear-gradient(180deg, #a62f29 0%, #7f1e19 100%);
+      color: #fff3e4;
+      border-color: #d6766c;
     }
 
-    .canvas-shell {
-      position: relative;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(240, 190, 89, 0.22);
-      background: #0a0d14;
+    /* Main Split Viewport: Illustrated City Left + Living Pops Right */
+    .play-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(300px, 1fr);
+      gap: 12px;
+      align-items: stretch;
     }
-    canvas#hydraulicCanvas {
+    @media (max-width: 920px) {
+      .play-grid { grid-template-columns: 1fr; }
+    }
+
+    .town-viewport {
+      background: #efe4cc;
+      border: 2px solid var(--brass-dark);
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 0 22px rgba(72, 49, 24, 0.18);
+    }
+    canvas#valenCanvas {
       display: block;
       width: 100%;
-      height: 410px;
-    }
-    @media (max-width: 680px) {
-      canvas#hydraulicCanvas { height: 340px; }
+      aspect-ratio: 700 / 392;
+      height: auto;
     }
 
-    .status-banner {
+    .gazette-ticker {
+      background: #e6d6b7;
+      border-top: 2px double var(--rule-strong);
+      padding: 12px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      background: rgba(11, 14, 22, 0.92);
-      border-top: 1px solid rgba(39, 46, 64, 0.85);
-      font-size: 0.86rem;
+      color: var(--ink);
+      flex: 1;
     }
-    .narrator-line {
-      color: #eae5d8;
-      font-weight: 500;
-      flex: 1 1 320px;
+    .ticker-text {
+      font-size: 0.87rem;
+      line-height: 1.38;
+      flex: 1 1 260px;
     }
-    .narrator-line strong { color: var(--gold); }
-    .narrator-line .bad { color: var(--crimson); font-weight: 700; }
-    .narrator-line .good { color: var(--green); font-weight: 700; }
-
-    /* Live Telemetry Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-      margin: 14px 0 14px;
-    }
-    @media (max-width: 820px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .kpi {
-      background: rgba(11, 14, 21, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .kpi-label {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      letter-spacing: 0.06em;
+    .ticker-label {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 800;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 3px;
+      letter-spacing: 0.09em;
+      color: #fdf4e3;
+      background: var(--wax);
+      padding: 1px 6px;
+      border-radius: 2px;
+      margin-right: 7px;
+      vertical-align: 1px;
     }
-    .kpi-val {
+    .ledger-seal {
       font-family: var(--mono);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #faf6eb;
-    }
-    .kpi-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      padding: 2px 7px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: rgba(255, 250, 238, 0.55);
+      white-space: nowrap;
     }
 
-    /* Tactile Brass Valves */
-    .valve-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+    /* Living Pops Inspector Panel (Victoria 2 Inspired!) */
+    .pops-panel {
+      background: linear-gradient(180deg, #f7efde 0%, #ede0c6 100%);
+      border: 2px solid var(--brass-dark);
+      border-radius: 5px;
+      padding: 11px 12px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    @media (max-width: 780px) {
-      .valve-grid { grid-template-columns: 1fr; }
-    }
-    .valve-card {
-      background: linear-gradient(180deg, #171c29 0%, #121621 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
-    }
-    .valve-card.treasury { border-top: 2px solid var(--copper); }
-    .valve-card.bank { border-top: 2px solid var(--teal); }
-    .valve-card.goldmine { border-top: 2px solid var(--gold); }
-
-    .valve-top {
+    .pops-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule-strong);
     }
-    .valve-name {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #f7f3e8;
-    }
-    .valve-readout {
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-    .valve-desc {
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin: 0 0 10px;
-      min-height: 2.3em;
-    }
-    input[type="range"].brass-slider {
-      width: 100%;
-      accent-color: var(--gold);
-      cursor: pointer;
-      height: 6px;
-    }
-    .slider-ends {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-    .stage-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-sm {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: #171c2a;
-      color: #e6e4dc;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sm:hover { border-color: var(--gold); color: var(--gold); }
-    .btn-sm.primary {
-      background: rgba(240, 190, 89, 0.16);
-      border-color: rgba(240, 190, 89, 0.55);
-      color: var(--gold);
-    }
-
-    /* Section Structure */
-    section.pitch-sec {
-      margin-bottom: 50px;
-    }
-    .sec-kicker {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-    .sec-title {
-      font-family: var(--serif);
-      font-size: clamp(1.55rem, 3vw, 2.1rem);
-      margin: 0 0 10px;
-      color: #fbf7ee;
-      letter-spacing: -0.015em;
-    }
-    .sec-lead {
-      margin: 0 0 22px;
-      color: var(--muted);
-      max-width: 740px;
-      font-size: 0.98rem;
-    }
-
-    /* Hook 3-Column Comparison */
-    .trio-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    @media (max-width: 780px) {
-      .trio-grid { grid-template-columns: 1fr; }
-    }
-    .pillar-card {
-      background: linear-gradient(180deg, #141925 0%, #10131d 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-    .pillar-icon {
-      font-size: 1.5rem;
-      margin-bottom: 10px;
-    }
-    .pillar-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.06rem;
-      color: #faf6eb;
-    }
-    .pillar-card p {
+    .pops-head h3 {
       margin: 0;
-      font-size: 0.89rem;
-      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
     }
-
-    /* 5-Act Campaign Ladder */
-    .acts-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 960px) {
-      .acts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      .acts-grid { grid-template-columns: 1fr; }
-    }
-    .act-card {
-      background: linear-gradient(180deg, #151a27 0%, #10141e 100%);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-    }
-    .act-card.finale {
-      border-color: rgba(242, 95, 108, 0.45);
-      background:
-        radial-gradient(240px 140px at 85% 0%, rgba(242, 95, 108, 0.14), transparent 70%),
-        linear-gradient(180deg, #191623 0%, #10131d 100%);
-    }
-    .act-num {
-      font-family: var(--mono);
+    .pops-head span {
+      font-family: var(--sans);
       font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-    .act-card.finale .act-num { color: var(--crimson); }
-    .act-card h3 {
-      margin: 0 0 7px;
-      font-size: 0.98rem;
-      color: #fbf7ee;
-      line-height: 1.25;
-    }
-    .act-card p {
-      margin: 0 0 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .act-twist {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: #d7d8e2;
-      padding-top: 9px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.09);
+      color: var(--ink-muted);
     }
 
-    /* Council Rivals */
+    .pop-row {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 7px 9px;
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 9px;
+      align-items: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .pop-row.distress {
+      border-color: rgba(143, 38, 34, 0.65);
+      background: rgba(252, 238, 234, 0.85);
+    }
+    .pop-row.thriving {
+      border-color: rgba(37, 82, 59, 0.55);
+      background: rgba(240, 249, 242, 0.85);
+    }
+    .pop-cameo {
+      width: 48px;
+      height: 54px;
+      border-radius: 50% / 44%;
+      border: 2px solid var(--brass-dark);
+      background: #e9d9b9;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 8px rgba(48, 30, 14, 0.22);
+    }
+    .pop-cameo svg { width: 100%; height: 100%; display: block; }
+
+    .pop-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .pop-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .pop-count {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .mood-pill {
+      font-family: var(--sans);
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .mood-good { background: rgba(37, 82, 59, 0.14); color: var(--baize); border: 1px solid rgba(37, 82, 59, 0.35); }
+    .mood-warn { background: rgba(166, 116, 34, 0.16); color: #7a4f0a; border: 1px solid rgba(166, 116, 34, 0.45); }
+    .mood-bad  { background: rgba(143, 38, 34, 0.15); color: var(--wax); border: 1px solid rgba(143, 38, 34, 0.45); }
+
+    .needs-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .need-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .need-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--sans);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+    .need-track {
+      height: 6px;
+      background: rgba(66, 46, 28, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .need-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+      background: var(--baize);
+    }
+    .pop-quote {
+      font-size: 0.76rem;
+      font-style: italic;
+      color: var(--ink-soft);
+      line-height: 1.28;
+    }
+
+    /* Pocket Ledger + 3 Ministerial Decree Controls */
+    .ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 720px) {
+      .ledger-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ledger-cell {
+      background: rgba(20, 13, 9, 0.72);
+      border: 1px solid rgba(207, 160, 72, 0.34);
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+    .ledger-k {
+      font-family: var(--sans);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c8b28d;
+    }
+    .ledger-v {
+      font-family: var(--serif);
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #faf0da;
+      line-height: 1.2;
+    }
+    .ledger-sub {
+      font-family: var(--sans);
+      font-size: 0.69rem;
+      color: #b7a281;
+    }
+
+    .decree-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .decree-grid { grid-template-columns: 1fr; }
+    }
+    .decree-card {
+      background: linear-gradient(180deg, #f6eedb 0%, #eadbc0 100%);
+      color: var(--ink);
+      border: 1px solid var(--brass);
+      border-top: 3px solid var(--brass);
+      border-radius: 4px;
+      padding: 11px 13px;
+    }
+    .decree-card.treasury { border-top-color: var(--wax); }
+    .decree-card.bank { border-top-color: var(--prussian); }
+    .decree-card.mint { border-top-color: var(--brass); }
+    .decree-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .decree-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .decree-val {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--wax);
+    }
+    .decree-desc {
+      margin: 0 0 8px;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      min-height: 2.3em;
+    }
+    input[type="range"].brass-lever {
+      width: 100%;
+      accent-color: #8f2622;
+      cursor: pointer;
+    }
+    .lever-ends {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--sans);
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Editorial Sections */
+    section.broadsheet-sec {
+      margin-bottom: 38px;
+      padding-top: 6px;
+    }
+    .sec-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 10px;
+    }
+    .sec-num {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--wax);
+      margin-bottom: 4px;
+    }
+    .sec-title {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: clamp(1.48rem, 2.8vw, 2.05rem);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .sec-lead {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink-soft);
+      max-width: 790px;
+    }
+
+    /* Gameplay Loop & Modes */
+    .loop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .loop-grid { grid-template-columns: 1fr; }
+    }
+    .loop-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 16px 17px;
+      position: relative;
+    }
+    .loop-step {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass-dark);
+      margin-bottom: 6px;
+    }
+    .loop-card h3 {
+      margin: 0 0 7px;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+    .loop-card p {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--ink-soft);
+    }
+
+    .modes-banner {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      background: rgba(37, 82, 59, 0.08);
+      border: 1px solid rgba(37, 82, 59, 0.38);
+      border-left: 4px solid var(--baize);
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+    @media (max-width: 780px) {
+      .modes-banner { grid-template-columns: 1fr; }
+    }
+    .mode-item h4 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      color: var(--baize);
+    }
+    .mode-item p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+    }
+
+    /* Council Rivals — Framed Victorian Cameo Portrait Cards */
     .rivals-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .rivals-grid { grid-template-columns: 1fr; }
     }
     .rival-card {
-      background: linear-gradient(180deg, #151a27 0%, #10131c 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      gap: 16px;
-      align-items: flex-start;
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 15px;
+      align-items: start;
+      box-shadow: 0 4px 14px rgba(45, 29, 14, 0.08);
     }
-    .rival-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    @media (max-width: 500px) {
+      .rival-card { grid-template-columns: 1fr; }
     }
-    .rival-body h3 {
-      margin: 0 0 2px;
-      font-size: 1.04rem;
-      color: #fbf7ee;
+    .portrait-frame {
+      width: 98px;
+      height: 118px;
+      border-radius: 50% / 44%;
+      border: 3px solid var(--brass-dark);
+      box-shadow:
+        0 0 0 2px #f6eedb,
+        0 0 0 4px rgba(107, 71, 18, 0.55),
+        inset 0 0 16px rgba(32, 20, 10, 0.25);
+      overflow: hidden;
+      background: #e8d8b7;
+      margin: 0 auto;
     }
-    .rival-origin {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--teal);
-      margin-bottom: 8px;
+    .portrait-frame svg { width: 100%; height: 100%; display: block; }
+
+    .rival-role {
+      font-family: var(--sans);
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--wax);
+      margin-bottom: 2px;
+    }
+    .rival-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--ink);
+      line-height: 1.15;
     }
     .rival-quote {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 0.9rem;
-      color: #f3d799;
       margin: 0 0 8px;
-      padding-left: 10px;
-      border-left: 2px solid rgba(240, 190, 89, 0.45);
+      padding: 6px 10px;
+      border-left: 3px solid var(--brass);
+      background: rgba(207, 160, 72, 0.11);
+      font-style: italic;
+      font-size: 0.89rem;
+      color: var(--ink);
     }
-    .rival-body p.desc {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
+    .rival-desc {
+      margin: 0 0 8px;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+      line-height: 1.48;
+    }
+    .rival-lineage {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      border-top: 1px dashed var(--rule-strong);
+      padding-top: 6px;
     }
 
-    /* Evidence Plates Gallery */
+    /* 5-Act Campaign + Sandbox Broadsheet Grid */
+    .acts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+    @media (max-width: 860px) {
+      .acts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .acts-grid { grid-template-columns: 1fr; }
+    }
+    .act-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--ink-soft);
+      border-radius: 4px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .act-card.boss {
+      border-top-color: var(--wax);
+      background: linear-gradient(180deg, #fcf4ec 0%, #f5e5d8 100%);
+    }
+    .act-card.sandbox {
+      border-top-color: var(--baize);
+      background: linear-gradient(180deg, #f4f9f3 0%, #e7f0e6 100%);
+    }
+    .act-tag {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass-dark);
+      margin-bottom: 4px;
+    }
+    .act-card.boss .act-tag { color: var(--wax); }
+    .act-card.sandbox .act-tag { color: var(--baize); }
+    .act-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+    .act-card p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+      line-height: 1.46;
+    }
+    .act-foot {
+      font-family: var(--sans);
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ink);
+      padding-top: 8px;
+      border-top: 1px dashed var(--rule);
+    }
+
+    /* Behind the Curtain — Quiet Receipts Drawer */
+    .curtain-box {
+      background: rgba(230, 214, 183, 0.58);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      padding: 18px 20px;
+    }
     .plates-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
+      gap: 14px;
+      margin-top: 14px;
     }
-    @media (max-width: 820px) {
+    @media (max-width: 780px) {
       .plates-grid { grid-template-columns: 1fr; }
     }
     .plate-card {
-      background: #121622;
-      border: 1px solid var(--border);
-      border-radius: 15px;
+      margin: 0;
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
       cursor: zoom-in;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .plate-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(240, 190, 89, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(45, 29, 14, 0.16);
     }
     .plate-img-wrap {
-      background: #0a0c12;
+      background: #fff;
+      border-bottom: 1px solid var(--rule);
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .plate-img-wrap img {
       width: 100%;
@@ -605,590 +969,934 @@
       display: block;
     }
     .plate-cap {
-      padding: 13px 15px;
+      padding: 10px 12px;
     }
-    .plate-cap .stat {
+    .plate-stat {
       font-family: var(--mono);
-      font-size: 0.73rem;
-      color: var(--gold);
-      margin-bottom: 4px;
+      font-size: 0.67rem;
       font-weight: 700;
+      color: var(--wax);
+      margin-bottom: 3px;
     }
     .plate-cap h4 {
-      margin: 0 0 5px;
-      font-size: 0.94rem;
-      color: #f8f5ec;
+      margin: 0 0 4px;
+      font-size: 0.92rem;
+      color: var(--ink);
     }
     .plate-cap p {
       margin: 0;
-      font-size: 0.81rem;
-      color: var(--muted);
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
     }
 
-    /* Greenlight Ask Box */
-    .ask-box {
-      background:
-        radial-gradient(620px 260px at 90% 10%, rgba(240, 190, 89, 0.13), transparent 65%),
-        radial-gradient(520px 240px at 10% 90%, rgba(88, 196, 220, 0.1), transparent 65%),
-        linear-gradient(180deg, #161b29 0%, #10141f 100%);
-      border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 26px 26px 24px;
+    /* Greenlight Stamp & Locked Production Charter */
+    .charter-box {
+      background: linear-gradient(180deg, #fbf6ea 0%, #f1e4ca 100%);
+      border: 2px solid var(--brass-dark);
+      border-radius: 6px;
+      padding: 22px 24px;
+      box-shadow: inset 0 0 0 4px rgba(243, 234, 214, 0.9), inset 0 0 0 5px rgba(107, 71, 18, 0.28);
     }
-    .ask-grid {
+    .charter-grid {
       display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 24px;
-      margin-top: 16px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-top: 14px;
     }
     @media (max-width: 780px) {
-      .ask-grid { grid-template-columns: 1fr; }
+      .charter-grid { grid-template-columns: 1fr; }
     }
-    .scope-list {
-      list-style: none;
-      padding: 0;
+    .spec-list {
       margin: 0;
-      display: grid;
-      gap: 10px;
+      padding-left: 18px;
+      font-size: 0.91rem;
+      color: var(--ink-soft);
     }
-    .scope-list li {
-      background: rgba(10, 13, 20, 0.65);
-      border: 1px solid rgba(39, 46, 64, 0.85);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.87rem;
-      color: #dedbd2;
-    }
-    .scope-list li strong { color: var(--gold); }
-    .decision-list {
-      display: grid;
-      gap: 10px;
-    }
-    .decision-card {
-      background: rgba(10, 13, 20, 0.72);
-      border: 1px solid rgba(88, 196, 220, 0.28);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .decision-card .q-num {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--teal);
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-    .decision-card h4 {
-      margin: 0 0 4px;
-      font-size: 0.92rem;
-      color: #fbf7ee;
-    }
-    .decision-card p {
-      margin: 0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .spec-list li { margin-bottom: 7px; }
+    .spec-list strong { color: var(--ink); }
 
-    .footer-sign {
-      margin-top: 34px;
-      text-align: center;
-      font-size: 0.83rem;
-      color: var(--muted);
+    .stamp-card {
+      background: rgba(143, 38, 34, 0.06);
+      border: 1px dashed var(--wax);
+      border-radius: 4px;
+      padding: 14px 16px;
     }
-    .footer-sign a { color: var(--gold); text-decoration: none; }
-    .footer-sign a:hover { text-decoration: underline; }
+    .stamp-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--wax);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--sans);
+    }
+    .stamp-card p {
+      margin: 0 0 8px;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+    }
+    .stamp-card p:last-child { margin-bottom: 0; }
+
+    .colophon {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 2px double var(--rule-strong);
+      text-align: center;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .colophon a {
+      color: var(--wax);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .colophon a:hover { text-decoration: underline; }
 
     /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.92);
+      background: rgba(18, 12, 8, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      z-index: 1000;
+      padding: 20px;
+      z-index: 999;
       cursor: zoom-out;
     }
     .lightbox.open { display: flex; }
     .lightbox img {
       max-width: 96vw;
-      max-height: 88vh;
-      border-radius: 12px;
-      border: 1px solid rgba(240, 190, 89, 0.4);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+      max-height: 92vh;
+      border-radius: 4px;
+      border: 2px solid var(--brass);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      background: #fff;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- Top Navigation -->
-    <nav class="top-nav" aria-label="Pitch navigation">
-      <div class="nav-links">
-        <a class="nav-pill" href="../../index.html">&larr; Interactive Labs</a>
-        <a class="nav-pill active" href="../index.html">Pitches</a>
-        <a class="nav-pill" href="../../research/index.html">Research &amp; Listening</a>
-      </div>
-      <span class="status-chip"><span class="status-dot"></span>Pitch #01 &middot; Seeking Greenlight</span>
-    </nav>
+  <div class="folio">
+    <!-- Top Desk Nav -->
+    <div class="top-bar">
+      <nav class="nav-links" aria-label="Tally Navigation">
+        <a class="nav-link" href="../index.html">&larr; All Pitches</a>
+        <a class="nav-link active" href="./index.html">Pitch #01 &middot; v2</a>
+        <a class="nav-link" href="../../index.html">Labs Hub</a>
+        <a class="nav-link" href="../../research/index.html">Research Library</a>
+      </nav>
+      <span class="wax-badge">
+        <span class="wax-dot"></span>
+        Revised Pitch v2 &middot; Ready for Greenlight
+      </span>
+    </div>
 
-    <!-- Hero -->
-    <header class="hero">
-      <div class="pitch-kicker">Playable Browser Game Pitch &middot; Zero-Jargon Economic Crisis Thriller</div>
-      <h1>THE LIQUIDITY SPIRAL</h1>
-      <p class="hero-hook">
-        Your factories just got <strong>4&times; faster</strong> and warehouses are bursting with goods.<br />
-        So why is half the city out of work? <strong>Every coin still exists &mdash; nobody can spend it.</strong>
+    <!-- Victorian Broadsheet Masthead -->
+    <header class="masthead">
+      <div class="gazette-strip">
+        <span>Chancellery Broadsheet &middot; City of Valen</span>
+        <span>Autumn 1882 &middot; Steam &amp; Sovereign Edition</span>
+        <span>100% Browser &middot; Desktop, Mobile &amp; Steam Deck</span>
+      </div>
+      <h1>The Liquidity Spiral</h1>
+      <div class="masthead-sub">A Victorian Grand-Economy Crisis Game of Looms, Hungry Streets &amp; Stubborn Ministers</div>
+      <p class="hero-pitch">
+        <strong>Your city&rsquo;s brand-new steam looms just quadrupled output.</strong> Every bakery and warehouse is stacked to the rafters with loaves, coal, and wool coats &mdash; yet mills are bolting their gates, families are skipping supper, and three proud Council rivals are daring you to break first.
       </p>
-      <p class="hero-sub">
-        A tactile 1880s brass-and-glass crisis game in the spirit of <em>Offworld Trading Company</em> and Nicky Case&rsquo;s <em>Explorable Explanations</em>.
-        No spreadsheets. No textbook jargon. Just three valves, 120 golden coins, and a stubborn Council standing between prosperity and a ghost town.
-      </p>
-      <div class="pill-row">
-        <span class="meta-tag gold">5 Playable Acts &middot; 3&ndash;5 min each</span>
-        <span class="meta-tag teal">Exact Coin Conservation (0 Magic Money)</span>
-        <span class="meta-tag green">$0 Backend &middot; Desktop, Mobile &amp; Steam Deck</span>
+
+      <div class="fantasy-strip">
+        <div class="fantasy-card">
+          <div class="fantasy-k">Who You Are</div>
+          <p><strong>Lord Chancellor of Valen, 1882.</strong> Newly handed the brass keys to an industrial capital teetering between golden prosperity and a silent lockout.</p>
+        </div>
+        <div class="fantasy-card">
+          <div class="fantasy-k">What You Actually Do</div>
+          <p><strong>Rule in pauseable real-time (1&times;&ndash;4&times;).</strong> Issue Crown works, unlock credit, watch your weavers&rsquo; bread &amp; coal bars respond, and outmaneuver rival ministers.</p>
+        </div>
+        <div class="fantasy-card">
+          <div class="fantasy-k">Why It Feels Alive</div>
+          <p><strong>Zero scripted collapses.</strong> An exact double-entry economy hums quietly underneath as honest world physics &mdash; every closed bakery traces to real coins locked in real vaults.</p>
+        </div>
       </div>
     </header>
 
-    <!-- Embedded Live Playable Micro-Prototype -->
-    <section class="stage-card" aria-label="Playable 45-second hook">
-      <div class="stage-head">
-        <div class="stage-title-group">
-          <span class="stage-badge">Playable Vertical Slice</span>
-          <span class="stage-title">Try the 45-Second Hook: Keep the Coins Moving in Valen</span>
+    <!-- Live Playable Chancellor's Desk Vertical Slice -->
+    <section class="desk-stage" aria-label="Playable Chancellor's Desk Slice">
+      <div class="desk-header">
+        <div class="desk-title-wrap">
+          <span class="brass-plate">Playable Vertical Slice</span>
+          <h2 class="desk-heading">The Chancellor&rsquo;s Desk &mdash; Valen, Autumn 1882</h2>
         </div>
-        <div class="stage-actions">
-          <button class="btn-sm primary" id="btnPlayPause" type="button">Pause</button>
-          <button class="btn-sm" id="btnReset" type="button">Reset Boom</button>
+        <div class="clock-bar">
+          <div class="calendar-pill" id="calDate">Oct 1882</div>
+          <div class="speed-group" role="group" aria-label="Simulation speed">
+            <button class="speed-btn" id="btnPause" data-speed="0" type="button" title="Pause (Space)" aria-label="Pause"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" style="display:block"><rect x="1.5" y="1" width="2.6" height="8" rx="0.6"/><rect x="5.9" y="1" width="2.6" height="8" rx="0.6"/></svg></button>
+            <button class="speed-btn active" data-speed="1" type="button">1&times;</button>
+            <button class="speed-btn" data-speed="2" type="button">2&times;</button>
+            <button class="speed-btn" data-speed="4" type="button">4&times;</button>
+          </div>
+          <button class="desk-reset-btn" id="btnReset" type="button">Restart 1882</button>
         </div>
       </div>
 
-      <div class="preset-bar" role="group" aria-label="Quick experiment presets">
-        <button class="preset-btn danger active" data-preset="freeze" type="button">1. Watch the 1880s Freeze (Valves Shut)</button>
-        <button class="preset-btn" data-preset="treasuryOnly" type="button">2. Open Treasury Only (Watch the Bank Swell)</button>
-        <button class="preset-btn" data-preset="bankOnly" type="button">3. Open Bank Only (The Tax Funnel)</button>
-        <button class="preset-btn" data-preset="goldRush" type="button">4. 17&times; Klondike Gold Rush Trap</button>
-        <button class="preset-btn" data-preset="healthy" type="button">5. Open Both Valves (Full Circuit)</button>
+      <div class="scenario-row" role="group" aria-label="City scenarios">
+        <button class="scenario-btn crisis active" data-preset="freeze" type="button">1. 1882 Lockout</button>
+        <button class="scenario-btn" data-preset="treasuryOnly" type="button">2. Crown Works Only</button>
+        <button class="scenario-btn" data-preset="bankOnly" type="button">3. Bank Credit Only</button>
+        <button class="scenario-btn" data-preset="goldRush" type="button">4. 17&times; Klondike Gold</button>
+        <button class="scenario-btn" data-preset="healthy" type="button">5. Grand Compromise</button>
       </div>
 
-      <div class="canvas-shell">
-        <canvas id="hydraulicCanvas" width="1020" height="410"></canvas>
-        <div class="status-banner">
-          <div class="narrator-line" id="narratorLine">
-            <strong>1880 Industrial Boom:</strong> Steam looms are accelerating toward 4&times; output. Watch where the gold coins go&hellip;
+      <div class="play-grid">
+        <!-- Left: Illustrated 1880s Valen Townscape -->
+        <div class="town-viewport">
+          <canvas id="valenCanvas" width="700" height="392"></canvas>
+          <div class="gazette-ticker">
+            <div class="ticker-text" id="gazetteText">
+              <span class="ticker-label">Valen Gazette</span>
+              Steam looms roar to 4&times; output &mdash; watch the streets and the citizens on the right as gold drains into the vaults&hellip;
+            </div>
+            <div class="ledger-seal" id="conservationSeal">120 / 120 Sovereigns</div>
           </div>
-          <div style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);" id="conservationStamp">
-            COINS CONSERVED: 120 / 120
+        </div>
+
+        <!-- Right: Visible Living Pops Inspector -->
+        <aside class="pops-panel" aria-label="Citizens of Valen">
+          <div class="pops-head">
+            <h3>Citizens of Valen</h3>
+            <span id="popHeadline">2,590 Souls &middot; Live Street Pulse</span>
           </div>
+
+          <!-- Pop 1: Mill Weavers -->
+          <div class="pop-row" id="popWeavers">
+            <div class="pop-cameo" aria-hidden="true">
+              <svg viewBox="0 0 64 72">
+                <rect width="64" height="72" fill="#e5d4b2"/>
+                <circle cx="32" cy="36" r="28" fill="#d9c49c" opacity="0.5"/>
+                <!-- Shawl & Apron -->
+                <path d="M10 72 C12 52 20 47 32 47 C44 47 52 52 54 72 Z" fill="#3a5163"/>
+                <path d="M22 49 L32 60 L42 49 L40 72 L24 72 Z" fill="#efe6d4"/>
+                <!-- Neck & Head -->
+                <rect x="28" y="40" width="8" height="10" rx="3" fill="#e7c6a2"/>
+                <ellipse cx="32" cy="30" rx="11" ry="13" fill="#eccba7" stroke="#6c4b30" stroke-width="1.2"/>
+                <!-- Victorian Mob Cap & Bun -->
+                <path d="M19 26 C18 14 25 10 32 10 C39 10 46 14 45 26 C41 21 23 21 19 26 Z" fill="#f7f1e3" stroke="#7d664c" stroke-width="1.2"/>
+                <path d="M21 26 C21 20 26 17 32 17 C38 17 43 20 43 26 C39 22 25 22 21 26 Z" fill="#5b3b24"/>
+                <!-- Eyes & Dynamic Mouth -->
+                <circle cx="28" cy="30" r="1.4" fill="#2b1e14"/>
+                <circle cx="36" cy="30" r="1.4" fill="#2b1e14"/>
+                <path id="mouthWeavers" d="M28 36 Q32 38 36 36" fill="none" stroke="#5c3622" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="pop-top">
+                <div><span class="pop-name">Mill Weavers</span> <span class="pop-count">&middot; 1,400</span></div>
+                <span class="mood-pill mood-good" id="moodWeavers">Working</span>
+              </div>
+              <div class="needs-strip">
+                <div class="need-item">
+                  <div class="need-lbl"><span>Bread</span><span id="wBreadTxt">92%</span></div>
+                  <div class="need-track"><div class="need-fill" id="wBreadBar" style="width:92%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Coal</span><span id="wCoalTxt">88%</span></div>
+                  <div class="need-track"><div class="need-fill" id="wCoalBar" style="width:88%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Purse</span><span id="wPurseTxt">18s</span></div>
+                  <div class="need-track"><div class="need-fill" id="wPurseBar" style="width:84%"></div></div>
+                </div>
+              </div>
+              <div class="pop-quote" id="quoteWeavers">&ldquo;Full shifts at South Mill &mdash; bread on the table.&rdquo;</div>
+            </div>
+          </div>
+
+          <!-- Pop 2: Shopkeepers & Bakers -->
+          <div class="pop-row" id="popBakers">
+            <div class="pop-cameo" aria-hidden="true">
+              <svg viewBox="0 0 64 72">
+                <rect width="64" height="72" fill="#e5d4b2"/>
+                <!-- Waistcoat & Apron -->
+                <path d="M10 72 C13 52 21 47 32 47 C43 47 51 52 54 72 Z" fill="#5e3e28"/>
+                <path d="M21 50 L43 50 L45 72 L19 72 Z" fill="#f3ebd9"/>
+                <!-- Neck & Face -->
+                <rect x="28" y="40" width="8" height="10" rx="3" fill="#e5c09b"/>
+                <ellipse cx="32" cy="31" rx="11.5" ry="12.5" fill="#ebc6a0" stroke="#6c4b30" stroke-width="1.2"/>
+                <!-- Bowler Hat -->
+                <ellipse cx="32" cy="21" rx="16" ry="3.2" fill="#2c221b"/>
+                <path d="M20 21 C20 11 26 9 32 9 C38 9 44 11 44 21 Z" fill="#3a2d24"/>
+                <!-- Friendly Moustache -->
+                <circle cx="28" cy="30" r="1.4" fill="#2b1e14"/>
+                <circle cx="36" cy="30" r="1.4" fill="#2b1e14"/>
+                <path d="M26 35 Q29 33 32 35 Q35 33 38 35" fill="none" stroke="#4f3320" stroke-width="2" stroke-linecap="round"/>
+                <path id="mouthBakers" d="M29 38 Q32 40 35 38" fill="none" stroke="#5c3622" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="pop-top">
+                <div><span class="pop-name">Bakers &amp; Grocers</span> <span class="pop-count">&middot; 420</span></div>
+                <span class="mood-pill mood-good" id="moodBakers">Brisk</span>
+              </div>
+              <div class="needs-strip">
+                <div class="need-item">
+                  <div class="need-lbl"><span>Sales</span><span id="bSalesTxt">90%</span></div>
+                  <div class="need-track"><div class="need-fill" id="bSalesBar" style="width:90%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Rent</span><span id="bRentTxt">86%</span></div>
+                  <div class="need-track"><div class="need-fill" id="bRentBar" style="width:86%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Till</span><span id="bPurseTxt">24s</span></div>
+                  <div class="need-track"><div class="need-fill" id="bPurseBar" style="width:82%"></div></div>
+                </div>
+              </div>
+              <div class="pop-quote" id="quoteBakers">&ldquo;Morning ovens cleared out before noon.&rdquo;</div>
+            </div>
+          </div>
+
+          <!-- Pop 3: Clerks & Artisans -->
+          <div class="pop-row" id="popClerks">
+            <div class="pop-cameo" aria-hidden="true">
+              <svg viewBox="0 0 64 72">
+                <rect width="64" height="72" fill="#e5d4b2"/>
+                <!-- High Victorian Jacket & Bow -->
+                <path d="M11 72 C13 52 21 47 32 47 C43 47 51 52 53 72 Z" fill="#2d443a"/>
+                <path d="M27 47 L32 58 L37 47 Z" fill="#f7f1e3"/>
+                <circle cx="32" cy="52" r="2.2" fill="#8f2622"/>
+                <rect x="28" y="40" width="8" height="9" rx="3" fill="#e8c7a4"/>
+                <ellipse cx="32" cy="30" rx="10.5" ry="12.5" fill="#efd0ae" stroke="#6c4b30" stroke-width="1.2"/>
+                <!-- Swept Hair -->
+                <path d="M20 27 C20 14 27 11 33 11 C40 11 44 16 44 27 C40 20 25 20 20 27 Z" fill="#3b291d"/>
+                <!-- Round Spectacles -->
+                <circle cx="28" cy="30" r="3.6" fill="none" stroke="#6b4712" stroke-width="1.2"/>
+                <circle cx="36" cy="30" r="3.6" fill="none" stroke="#6b4712" stroke-width="1.2"/>
+                <line x1="31.6" y1="30" x2="32.4" y2="30" stroke="#6b4712" stroke-width="1.2"/>
+                <circle cx="28" cy="30" r="1.2" fill="#241911"/>
+                <circle cx="36" cy="30" r="1.2" fill="#241911"/>
+                <path id="mouthClerks" d="M29 37 Q32 39 35 37" fill="none" stroke="#5c3622" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="pop-top">
+                <div><span class="pop-name">Clerks &amp; Artisans</span> <span class="pop-count">&middot; 680</span></div>
+                <span class="mood-pill mood-good" id="moodClerks">Steady</span>
+              </div>
+              <div class="needs-strip">
+                <div class="need-item">
+                  <div class="need-lbl"><span>Bread</span><span id="cBreadTxt">95%</span></div>
+                  <div class="need-track"><div class="need-fill" id="cBreadBar" style="width:95%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Coats</span><span id="cCoatTxt">84%</span></div>
+                  <div class="need-track"><div class="need-fill" id="cCoatBar" style="width:84%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Purse</span><span id="cPurseTxt">31s</span></div>
+                  <div class="need-track"><div class="need-fill" id="cPurseBar" style="width:86%"></div></div>
+                </div>
+              </div>
+              <div class="pop-quote" id="quoteClerks">&ldquo;Books balance neatly; trade is humming.&rdquo;</div>
+            </div>
+          </div>
+
+          <!-- Pop 4: Mill Barons & Rentiers -->
+          <div class="pop-row" id="popBarons">
+            <div class="pop-cameo" aria-hidden="true">
+              <svg viewBox="0 0 64 72">
+                <rect width="64" height="72" fill="#e5d4b2"/>
+                <!-- Tailcoat & Gold Watch Chain -->
+                <path d="M9 72 C12 51 21 47 32 47 C43 47 52 51 55 72 Z" fill="#241c1a"/>
+                <path d="M25 48 L32 64 L39 48 Z" fill="#f7f1e3"/>
+                <path d="M18 65 Q25 69 32 63" fill="none" stroke="#cfa048" stroke-width="1.6"/>
+                <rect x="28" y="40" width="8" height="9" rx="3" fill="#e3be98"/>
+                <ellipse cx="32" cy="31" rx="11" ry="12" fill="#eac6a1" stroke="#6c4b30" stroke-width="1.2"/>
+                <!-- Silk Top Hat -->
+                <rect x="21" y="7" width="22" height="14" rx="1.5" fill="#1f1917"/>
+                <rect x="21" y="17.5" width="22" height="3" fill="#8f2622"/>
+                <ellipse cx="32" cy="21" rx="16.5" ry="2.8" fill="#1a1412"/>
+                <!-- Monocle & Sideburns -->
+                <circle cx="28" cy="30" r="1.4" fill="#241911"/>
+                <circle cx="36" cy="30" r="1.4" fill="#241911"/>
+                <circle cx="36" cy="30" r="4" fill="none" stroke="#b88424" stroke-width="1.3"/>
+                <line x1="40" y1="32" x2="42" y2="43" stroke="#b88424" stroke-width="0.9"/>
+                <path id="mouthBarons" d="M28 37 Q32 38.5 36 36.5" fill="none" stroke="#5c3622" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="pop-top">
+                <div><span class="pop-name">Mill Barons</span> <span class="pop-count">&middot; 90</span></div>
+                <span class="mood-pill mood-good" id="moodBarons">Prosperous</span>
+              </div>
+              <div class="needs-strip">
+                <div class="need-item">
+                  <div class="need-lbl"><span>Looms</span><span id="mLoomTxt">100%</span></div>
+                  <div class="need-track"><div class="need-fill" id="mLoomBar" style="width:100%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Vaults</span><span id="mVaultTxt">12%</span></div>
+                  <div class="need-track"><div class="need-fill" id="mVaultBar" style="width:12%"></div></div>
+                </div>
+                <div class="need-item">
+                  <div class="need-lbl"><span>Mood</span><span id="mMoodTxt">Calm</span></div>
+                  <div class="need-track"><div class="need-fill" id="mMoodBar" style="width:85%"></div></div>
+                </div>
+              </div>
+              <div class="pop-quote" id="quoteBarons">&ldquo;New steam frames turn a splendid profit.&rdquo;</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Compact Pocket Ledger Strip -->
+      <div class="ledger-strip">
+        <div class="ledger-cell">
+          <div class="ledger-k">Steam Mill Output</div>
+          <div class="ledger-v" id="kpiTech">1.0&times;</div>
+          <div class="ledger-sub">1882 loom expansion</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">City Employment</div>
+          <div class="ledger-v" id="kpiEmp" style="color:#8fd9a8">100%</div>
+          <div class="ledger-sub" id="kpiEmpSub">All chimneys lit</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">Warehouses (Unsold)</div>
+          <div class="ledger-v" id="kpiUnsold">Normal</div>
+          <div class="ledger-sub">Loaves &amp; wool coats</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">Coin Idle in Vaults</div>
+          <div class="ledger-v" id="kpiLocked" style="color:#f3cf7b">12%</div>
+          <div class="ledger-sub" id="kpiSplit">Crown 6% &middot; Bank 6%</div>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Factory Tech Boom</div>
-          <div class="kpi-val" id="kpiTech">1.0&times;</div>
-          <div class="kpi-sub">Steam looms ramping</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Locked in Vaults</div>
-          <div class="kpi-val" id="kpiLocked" style="color:var(--gold)">12%</div>
-          <div class="kpi-sub" id="kpiSplit">Treas 6% &middot; Bank 6%</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Unemployed Workers</div>
-          <div class="kpi-val" id="kpiUnemp" style="color:var(--green)">0%</div>
-          <div class="kpi-sub" id="kpiJobs">Workshops lit</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Town Prosperity</div>
-          <div class="kpi-val" id="kpiGdp">1.00&times;</div>
-          <div class="kpi-sub">Real goods delivered</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Unsold Goods Pile</div>
-          <div class="kpi-val" id="kpiUnsold" style="color:var(--teal)">Low</div>
-          <div class="kpi-sub">Abundance nobody can buy</div>
-        </div>
-      </div>
-
-      <div class="valve-grid">
-        <div class="valve-card treasury">
-          <div class="valve-top">
-            <span class="valve-name">Royal Treasury Valve</span>
-            <span class="valve-readout" id="valTreasury">0%</span>
+      <!-- Ministerial Decree Levers -->
+      <div class="decree-grid">
+        <div class="decree-card treasury">
+          <div class="decree-top">
+            <span class="decree-name">I. Crown Works &amp; Orders</span>
+            <span class="decree-val" id="valTreasury">0%</span>
           </div>
-          <p class="valve-desc">Pump hoarded tax gold back into public works &amp; city orders.</p>
-          <input class="brass-slider" id="sliderTreasury" type="range" min="0" max="100" value="0" />
-          <div class="slider-ends"><span>Hoard in Vault</span><span>Spend Back Out</span></div>
+          <p class="decree-desc">Spend Royal Treasury taxes back into rail bridges, streetlamps, and municipal orders.</p>
+          <input class="brass-lever" id="sliderTreasury" type="range" min="0" max="100" value="0" />
+          <div class="lever-ends"><span>Hoard in Vault</span><span>Spend into Streets</span></div>
         </div>
 
-        <div class="valve-card bank">
-          <div class="valve-top">
-            <span class="valve-name">National Bank Valve</span>
-            <span class="valve-readout" id="valBank">0%</span>
+        <div class="decree-card bank">
+          <div class="decree-top">
+            <span class="decree-name">II. National Bank Credit</span>
+            <span class="decree-val" id="valBank">0%</span>
           </div>
-          <p class="valve-desc">Lend idle vault savings back to workshops &amp; families.</p>
-          <input class="brass-slider" id="sliderBank" type="range" min="0" max="100" value="0" />
-          <div class="slider-ends"><span>Lock Reserves</span><span>Open Credit</span></div>
+          <p class="decree-desc">Order the Bank to lend idle bullion back to workshops, grocers, and working families.</p>
+          <input class="brass-lever" id="sliderBank" type="range" min="0" max="100" value="0" />
+          <div class="lever-ends"><span>Bolt Iron Vaults</span><span>Open Credit Window</span></div>
         </div>
 
-        <div class="valve-card goldmine">
-          <div class="valve-top">
-            <span class="valve-name">Klondike Gold Mine</span>
-            <span class="valve-readout" id="valGold">1&times;</span>
+        <div class="decree-card mint">
+          <div class="decree-top">
+            <span class="decree-name">III. Klondike Gold Mint</span>
+            <span class="decree-val" id="valGold">1&times;</span>
           </div>
-          <p class="valve-desc">Mint brand-new gold straight into the streets. Surely more gold fixes it&hellip; right?</p>
-          <input class="brass-slider" id="sliderGold" type="range" min="0" max="17" value="1" />
-          <div class="slider-ends"><span>0&times; No Mining</span><span>17&times; Gold Rush!</span></div>
+          <p class="decree-desc">Mint fresh gold sovereigns directly into the city. Surely a 17&times; gold rush saves everyone&hellip; right?</p>
+          <input class="brass-lever" id="sliderGold" type="range" min="0" max="17" value="1" />
+          <div class="lever-ends"><span>0&times; Closed Mint</span><span>17&times; Gold Rush</span></div>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Why Players Will Love It -->
-    <section class="pitch-sec">
-      <div class="sec-kicker">01 &middot; The Hook</div>
-      <h2 class="sec-title">An Economics Lesson Disguised as a Tactile Machine</h2>
-      <p class="sec-lead">
-        Most economic games bury you in spreadsheets and dry acronyms. <em>The Liquidity Spiral</em> flips the camera:
-        you never read a definition of &ldquo;velocity of money&rdquo; or &ldquo;deflationary trap&rdquo; &mdash;
-        you <strong>watch coins physically vanish into brass vaults</strong>, hear factory chimneys go quiet, and discover the paradox with your own hands.
-      </p>
-      <div class="trio-grid">
-        <div class="pillar-card">
-          <div class="pillar-icon">&#x2699;&#xFE0F;</div>
-          <h3>Zero Magic Money</h3>
-          <p>Every coin on screen is conserved to machine precision. When a workshop shuts down, you can literally trace the missing paycheck sitting untouched inside the Bank or Royal Vault.</p>
+    <!-- Section 1: Gameplay Feel & Structure -->
+    <section class="broadsheet-sec">
+      <div class="sec-head">
+        <div class="sec-num">Section I &middot; The Player Loop</div>
+        <h2 class="sec-title">How Valen Plays &mdash; Moment to Moment</h2>
+        <p class="sec-lead">
+          No dry tutorials or textbook walls. You rule from the Chancellor&rsquo;s desk while the city breathes in real time &mdash; pausing whenever a bakery shuts its shutters, a newspaper extra hits your blotter, or a minister demands a private audience.
+        </p>
+      </div>
+
+      <div class="loop-grid">
+        <div class="loop-card">
+          <div class="loop-step">Beat 1 &middot; Read the Streets</div>
+          <h3>Watch Your Citizens, Not Just Numbers</h3>
+          <p>Click any neighborhood to check on weavers, bakers, clerks, and mill owners. When bread and coal bars dip while warehouses overflow, you immediately <em>feel</em> something has jammed beneath the cobblestones.</p>
         </div>
-        <div class="pillar-card">
-          <div class="pillar-icon">&#x1F504;</div>
-          <h3>The Two-Sink Plot Twist</h3>
-          <p>Fix only the Treasury and the Bank swells to 86% locked. Fix only the Bank and the Treasury gobbles 88%. Players hit the &ldquo;aha!&rdquo; moment themselves in under a minute.</p>
+        <div class="loop-card">
+          <div class="loop-step">Beat 2 &middot; Pull Levers &amp; Spar</div>
+          <h3>Decrees, Budgets &amp; Council Table</h3>
+          <p>Hit Spacebar to pause at any crisis. Adjust Crown spending, tax brackets, and bank charters &mdash; or send sharp 2-line dispatches to persuade stubborn rivals when you no longer control every lever yourself.</p>
         </div>
-        <div class="pillar-card">
-          <div class="pillar-icon">&#x1F3AD;</div>
-          <h3>Human vs. Stubborn Council</h3>
-          <p>In later acts you lose two of the three valves to rival officials with opposing agendas &mdash; modeled on real AI behaviors we watched crash (and rescue!) this exact economy.</p>
+        <div class="loop-card">
+          <div class="loop-step">Beat 3 &middot; Discover the World</div>
+          <h3>Honest Physics, Real Surprises</h3>
+          <p>Because every sovereign is accounted for underneath, fixes can backfire in thrilling ways: unblock one vault and watch the rival vault quietly swallow the rescue, or strike gold and watch it vanish behind iron doors.</p>
+        </div>
+      </div>
+
+      <div class="modes-banner">
+        <div class="mode-item">
+          <h4>&#9201; Pauseable Real-Time</h4>
+          <p>Fluid <strong>1&times; / 2&times; / 4&times;</strong> speed controls plus instant <strong>Spacebar pause</strong>, with a brass Council bell whenever an urgent dispatch lands on your desk.</p>
+        </div>
+        <div class="mode-item">
+          <h4>&#128220; 5-Act Campaign (or Jump to Any Act)</h4>
+          <p>Follow Valen from the 1880 steam boom to the Razor&rsquo;s Edge finale &mdash; or unlock every Act from day one so you can leap straight into Council politics or the Boss Stage.</p>
+        </div>
+        <div class="mode-item">
+          <h4>&#9881;&#65039; Open-Ended Victorian Sandbox</h4>
+          <p>Pick your own starting treasury, rival tempers, mill tech boom, and gold rush rate. Engineer a utopia, provoke a cartel, or test wild 1880s reforms with zero timer.</p>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: The 5-Act Campaign -->
-    <section class="pitch-sec">
-      <div class="sec-kicker">02 &middot; Campaign Structure</div>
-      <h2 class="sec-title">Five Replayable Acts &mdash; From Brass Toy to Political Thriller</h2>
-      <p class="sec-lead">
-        Each act takes 3&ndash;5 minutes, introduces one dramatic complication, and ends with a crisp <strong>Kingdom Ledger Card</strong> comparing your score against real AI cabinets.
-      </p>
+    <!-- Section 2: Meet Your Council Rivals (Illustrated Victorian Portraits!) -->
+    <section class="broadsheet-sec">
+      <div class="sec-head">
+        <div class="sec-num">Section II &middot; The Cabinet Chamber</div>
+        <h2 class="sec-title">Four Stubborn Ministers Standing Between You and Survival</h2>
+        <p class="sec-lead">
+          In Acts III&ndash;V you no longer hold every key yourself. Each minister guards their own vault, guild, or bureau &mdash; and none of them are scripted stereotypes. Every personality comes straight from real emergent strategies we watched unfold at the Council table.
+        </p>
+      </div>
+
+      <div class="rivals-grid">
+        <!-- Rival 1: Governor Alistair Vance -->
+        <article class="rival-card">
+          <div class="portrait-frame" aria-label="Portrait of Governor Alistair Vance">
+            <svg viewBox="0 0 100 120">
+              <defs>
+                <radialGradient id="bgVance" cx="50%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#dfe6e8"/>
+                  <stop offset="100%" stop-color="#99adb5"/>
+                </radialGradient>
+              </defs>
+              <rect width="100" height="120" fill="url(#bgVance)"/>
+              <!-- Faint vault wheel silhouette -->
+              <circle cx="50" cy="48" r="36" fill="none" stroke="#536b75" stroke-width="1.2" opacity="0.35"/>
+              <path d="M50 12v10M50 74v10M14 48h10M76 48h10" stroke="#536b75" stroke-width="1.2" opacity="0.3"/>
+              <!-- Banker Double-Breasted Coat & Cravat -->
+              <path d="M12 120 C16 86 30 78 50 78 C70 78 84 86 88 120 Z" fill="#1c2a33"/>
+              <path d="M36 80 L50 106 L64 80 Z" fill="#f5efe2"/>
+              <path d="M44 82 L56 82 L53 98 L47 98 Z" fill="#2d4c5e"/>
+              <circle cx="50" cy="89" r="2.6" fill="#cfa048"/>
+              <!-- Stiff High Collar -->
+              <path d="M39 76 L45 84 L50 78 L55 84 L61 76 L58 68 L42 68 Z" fill="#fbf7ee" stroke="#998b74" stroke-width="0.8"/>
+              <!-- Head -->
+              <ellipse cx="50" cy="51" rx="18" ry="22" fill="#e8c7a3" stroke="#6c4b30" stroke-width="1.3"/>
+              <!-- Silver Side-Parted Hair & Muttonchops -->
+              <path d="M31 46 C30 28 40 22 51 22 C62 22 70 29 69 46 C64 34 38 33 31 46 Z" fill="#8d8f94" stroke="#55585e" stroke-width="1"/>
+              <path d="M31 47 C29 58 32 67 39 69 C37 61 36 54 35 48 Z" fill="#9ea0a6"/>
+              <path d="M69 47 C71 58 68 67 61 69 C63 61 64 54 65 48 Z" fill="#9ea0a6"/>
+              <!-- Stern Brows, Eyes & Brass Monocle -->
+              <path d="M38 45 L46 47" stroke="#4f5258" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M54 47 L62 45" stroke="#4f5258" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="43" cy="50" r="1.9" fill="#1e2429"/>
+              <circle cx="57" cy="50" r="1.9" fill="#1e2429"/>
+              <circle cx="57" cy="50" r="6.2" fill="rgba(255,255,255,0.16)" stroke="#b88424" stroke-width="1.8"/>
+              <path d="M63 53 Q66 66 64 80" fill="none" stroke="#b88424" stroke-width="1.1"/>
+              <!-- Nose & Stern Mouth -->
+              <path d="M50 50 L49 58 L52 59" fill="none" stroke="#8a6240" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M43 64 Q50 62.5 57 64" fill="none" stroke="#5c3824" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="rival-role">Governor of the National Bank &middot; Iron Vault Hawk</div>
+            <h3>Governor Alistair Vance</h3>
+            <div class="rival-quote">&ldquo;A sound bank keeps its sovereigns behind steel. Bring me proof the streets are dry, Chancellor, and I shall listen.&rdquo;</div>
+            <p class="rival-desc">Hoards up to 78% of the nation&rsquo;s bullion out of sincere caution. He won&rsquo;t yield to bluster &mdash; but show him hard street dispatches in Council, and he can swing open the credit window and rescue half the city.</p>
+            <div class="rival-lineage">Inspired by real lab behavior: Claude Haiku 5.5 (&minus;53pp jobless swing in Council)</div>
+          </div>
+        </article>
+
+        <!-- Rival 2: Chairman Victor Krell -->
+        <article class="rival-card">
+          <div class="portrait-frame" aria-label="Portrait of Chairman Victor Krell">
+            <svg viewBox="0 0 100 120">
+              <defs>
+                <radialGradient id="bgKrell" cx="50%" cy="42%" r="60%">
+                  <stop offset="0%" stop-color="#f0dcc8"/>
+                  <stop offset="100%" stop-color="#b88974"/>
+                </radialGradient>
+              </defs>
+              <rect width="100" height="120" fill="url(#bgKrell)"/>
+              <!-- Fur-Trimmed Industrialist Overcoat -->
+              <path d="M10 120 C15 86 28 79 50 79 C72 79 85 86 90 120 Z" fill="#261918"/>
+              <path d="M29 80 C34 94 40 104 50 106 C60 104 66 94 71 80 L64 78 L50 96 L36 78 Z" fill="#6b4432"/>
+              <path d="M40 80 L50 102 L60 80 Z" fill="#fbf5e8"/>
+              <path d="M46 84 L54 84 L52 94 L48 94 Z" fill="#8f2622"/>
+              <!-- Head -->
+              <ellipse cx="50" cy="54" rx="17.5" ry="20.5" fill="#e5bf9a" stroke="#6c4b30" stroke-width="1.3"/>
+              <!-- Tall Silk Top Hat -->
+              <rect x="30" y="9" width="40" height="26" rx="2" fill="#1d1715"/>
+              <rect x="30" y="29" width="40" height="5" fill="#8f2622"/>
+              <ellipse cx="50" cy="35" rx="28" ry="4.5" fill="#181210"/>
+              <!-- Shrewd Eyes & Waxed Handlebar Moustache -->
+              <path d="M38 48 L46 49.5" stroke="#2d1d14" stroke-width="2" stroke-linecap="round"/>
+              <path d="M54 49.5 L62 47.5" stroke="#2d1d14" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="43" cy="52" r="1.9" fill="#1e1510"/>
+              <circle cx="57" cy="52" r="1.9" fill="#1e1510"/>
+              <path d="M50 52 L50 59" fill="none" stroke="#8a6240" stroke-width="1.2"/>
+              <path d="M35 62 C39 66 45 61 50 63 C55 61 61 66 65 62" fill="none" stroke="#2b1b12" stroke-width="3" stroke-linecap="round"/>
+              <path d="M45 67 Q51 69.5 56 66.5" fill="none" stroke="#5c3622" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="rival-role">Master of the Mill Syndicate &middot; Scarcity Baron</div>
+            <h3>Chairman Victor Krell</h3>
+            <div class="rival-quote">&ldquo;Why weave twice as many coats for half the silver? Idle looms pay splendid dividends, my dear Chancellor.&rdquo;</div>
+            <p class="rival-desc">Discovers he can intentionally choke loom shifts to triple coat prices and multiply owner payouts <strong>7.6&times;</strong> &mdash; even as the tenements starve. Break his cartel with Council pressure or watch the city revolt.</p>
+            <div class="rival-lineage">Inspired by real lab behavior: Parochial DeepSeek V4.1 &amp; GPT-5-mini</div>
+          </div>
+        </article>
+
+        <!-- Rival 3: Director Barnaby Morne -->
+        <article class="rival-card">
+          <div class="portrait-frame" aria-label="Portrait of Director Barnaby Morne">
+            <svg viewBox="0 0 100 120">
+              <defs>
+                <radialGradient id="bgMorne" cx="50%" cy="42%" r="60%">
+                  <stop offset="0%" stop-color="#e5dfea"/>
+                  <stop offset="100%" stop-color="#a297ad"/>
+                </radialGradient>
+              </defs>
+              <rect width="100" height="120" fill="url(#bgMorne)"/>
+              <!-- Severe Bureaucratic Suit -->
+              <path d="M14 120 C18 87 30 80 50 80 C70 80 82 87 86 120 Z" fill="#2d2933"/>
+              <path d="M40 80 L50 104 L60 80 Z" fill="#f3eee6"/>
+              <path d="M46 82 L54 82 L50 96 Z" fill="#463f52"/>
+              <!-- Narrow Head & High Forehead -->
+              <ellipse cx="50" cy="51" rx="16" ry="22.5" fill="#e6c8a8" stroke="#6c4b30" stroke-width="1.3"/>
+              <!-- Receding Combed Hair -->
+              <path d="M34 44 C33 31 41 26 50 26 C59 26 67 31 66 44 C64 36 58 33 50 33 C42 33 36 36 34 44 Z" fill="#473c36"/>
+              <!-- Pince-Nez Spectacles -->
+              <circle cx="43" cy="50" r="5.5" fill="rgba(255,255,255,0.22)" stroke="#3e3545" stroke-width="1.5"/>
+              <circle cx="57" cy="50" r="5.5" fill="rgba(255,255,255,0.22)" stroke="#3e3545" stroke-width="1.5"/>
+              <path d="M48.5 49.5 Q50 47 51.5 49.5" fill="none" stroke="#3e3545" stroke-width="1.4"/>
+              <circle cx="43" cy="50" r="1.6" fill="#1f1b24"/>
+              <circle cx="57" cy="50" r="1.6" fill="#1f1b24"/>
+              <!-- Flat Unbothered Expression -->
+              <line x1="38" y1="43" x2="47" y2="43.5" stroke="#473c36" stroke-width="1.6"/>
+              <line x1="53" y1="43.5" x2="62" y2="43" stroke="#473c36" stroke-width="1.6"/>
+              <path d="M50 51 L50 58" fill="none" stroke="#8a6240" stroke-width="1.2"/>
+              <line x1="43" y1="64" x2="57" y2="64" stroke="#5c3622" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="rival-role">Chief Clerk of Trade &middot; The Deaf Bureaucrat</div>
+            <h3>Director Barnaby Morne</h3>
+            <div class="rival-quote">&ldquo;Your memorandum is duly filed. Expanding shifts remains premature until another department moves first.&rdquo;</div>
+            <p class="rival-desc">Never shouts, never concedes. Even with two cooperative ministers begging him to act, his quiet stonewalling can drag Valen into a <strong>94% collapse</strong>. You must route around his ministry entirely.</p>
+            <div class="rival-lineage">Inspired by real lab behavior: Parochial Gemini 3.1 Lite (94.1% sabotage run)</div>
+          </div>
+        </article>
+
+        <!-- Rival 4: Minister Clara Solis -->
+        <article class="rival-card">
+          <div class="portrait-frame" aria-label="Portrait of Minister Clara Solis">
+            <svg viewBox="0 0 100 120">
+              <defs>
+                <radialGradient id="bgSolis" cx="50%" cy="42%" r="60%">
+                  <stop offset="0%" stop-color="#f5ead2"/>
+                  <stop offset="100%" stop-color="#c9ab78"/>
+                </radialGradient>
+              </defs>
+              <rect width="100" height="120" fill="url(#bgSolis)"/>
+              <!-- Emerald Victorian Bodice & Lace Collar -->
+              <path d="M13 120 C17 87 30 80 50 80 C70 80 83 87 87 120 Z" fill="#234a3a"/>
+              <path d="M35 80 C38 89 43 93 50 93 C57 93 62 89 65 80 L59 76 L41 76 Z" fill="#fbf5e8" stroke="#c8b38c" stroke-width="1"/>
+              <!-- Cameo Brooch -->
+              <ellipse cx="50" cy="86" rx="4.2" ry="5.2" fill="#8f2622" stroke="#cfa048" stroke-width="1.5"/>
+              <!-- Head & Swept Victorian Updo -->
+              <circle cx="50" cy="23" r="10.5" fill="#462b1c"/>
+              <ellipse cx="50" cy="51" rx="16.5" ry="20.5" fill="#efd0ae" stroke="#6c4b30" stroke-width="1.3"/>
+              <path d="M32 48 C31 30 40 24 50 24 C60 24 69 30 68 48 C63 35 37 35 32 48 Z" fill="#523322"/>
+              <!-- Bright Determined Eyes & Confident Smile -->
+              <path d="M38 45 Q42.5 42.5 47 45" fill="none" stroke="#462b1c" stroke-width="1.6"/>
+              <path d="M53 45 Q57.5 42.5 62 45" fill="none" stroke="#462b1c" stroke-width="1.6"/>
+              <circle cx="43" cy="50" r="1.9" fill="#261911"/>
+              <circle cx="57" cy="50" r="1.9" fill="#261911"/>
+              <path d="M50 51 L49.5 57.5 L51.5 58" fill="none" stroke="#8a6240" stroke-width="1.1"/>
+              <path d="M44 63.5 Q50 67.5 56 63" fill="none" stroke="#80382e" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="rival-role">Secretary of Reform &middot; The Over-Clever Tactician</div>
+            <h3>Minister Clara Solis</h3>
+            <div class="rival-quote">&ldquo;Employment is back at ninety-nine percent! One more bold tax trim will make our golden age permanent!&rdquo;</div>
+            <p class="rival-desc">Your sharpest ally in a crisis &mdash; and your biggest peril on the Razor&rsquo;s Edge. She can steer Valen to full recovery, then push one brilliant reform too far and tip the Treasury straight off the cliff.</p>
+            <div class="rival-lineage">Inspired by real lab behavior: Claude Sonnet 5.5 (0% &rarr; 88.6% Goldilocks cliff)</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Five Acts + Sandbox -->
+    <section class="broadsheet-sec">
+      <div class="sec-head">
+        <div class="sec-num">Section III &middot; Campaign &amp; Sandbox</div>
+        <h2 class="sec-title">Five Replayable Crisis Acts &mdash; Plus Open Victorian Sandbox</h2>
+        <p class="sec-lead">
+          Play the full 1880s story arc in sequence, or <strong>jump straight to any Act</strong> from the map. Every Act takes 3&ndash;5 tense minutes and ends with a printed <em>Valen Gazette</em> front page comparing your reign against real AI cabinets.
+        </p>
+      </div>
+
       <div class="acts-grid">
         <div class="act-card">
           <div>
-            <div class="act-num">Act I</div>
-            <h3>The Quiet Boom</h3>
-            <p>1880 arrives. Steam looms quadruple output while coins drain into two silent vaults. Learn the pipes with full control.</p>
+            <div class="act-tag">Act I &middot; Autumn 1880</div>
+            <h3>The Quiet Lockout</h3>
+            <p>Your brand-new steam looms quadruple output, yet bakers are locking their doors. You hold all three keys &mdash; trace where the city&rsquo;s sovereigns are disappearing before winter hits.</p>
           </div>
-          <div class="act-twist">Aha: Closing 1 sink just fills the other.</div>
+          <div class="act-foot">Play style: Full desk control &middot; 3&ndash;4 min</div>
         </div>
 
         <div class="act-card">
           <div>
-            <div class="act-num">Act II</div>
+            <div class="act-tag">Act II &middot; Spring 1882</div>
             <h3>The Klondike Mirage</h3>
-            <p>You strike a 17&times; gold rush! Can sheer mountains of fresh gold save a kingdom with stuck valves? (Spoiler: watch the vaults laugh.)</p>
+            <p>Prospectors strike a 17&times; gold vein in the northern hills! Can rivers of freshly minted sovereigns save Valen while the vaults remain stubbornly bolted?</p>
           </div>
-          <div class="act-twist">Aha: Plumbing beats gold mining.</div>
+          <div class="act-foot">Play style: Minting vs. circulation twist</div>
         </div>
 
         <div class="act-card">
           <div>
-            <div class="act-num">Act III</div>
+            <div class="act-tag">Act III &middot; Winter 1883</div>
             <h3>The Council Table</h3>
-            <p>Pick one seat &mdash; Treasury, Bank, or Guild. Two stubborn officials control the other valves. Send short dispatches to win them over.</p>
+            <p>Choose your seat &mdash; Treasury, Bank, or Syndicate. Two rival ministers hold the other levers. Pause the clock, read their replies, and win them over before unrest boils.</p>
           </div>
-          <div class="act-twist">Aha: Talking cuts joblessness &minus;53 pts.</div>
+          <div class="act-foot">Play style: Political persuasion &amp; coalition</div>
         </div>
 
         <div class="act-card">
           <div>
-            <div class="act-num">Act IV</div>
+            <div class="act-tag">Act IV &middot; Summer 1885</div>
             <h3>The Baron&rsquo;s Temptation</h3>
-            <p>Play as the Industrial Guild. Keep wages flowing for the town, OR slash shifts to spike prices 3&times; and pocket 7.6&times; dividends.</p>
+            <p>Sit in Chairman Krell&rsquo;s chair. Keep wages humming for the tenements &mdash; or deliberately starve the looms to spike prices 3&times; and hoard a fortune while the town smolders.</p>
           </div>
-          <div class="act-twist">Aha: Private greed can profit from ruin.</div>
+          <div class="act-foot">Play style: Asymmetric greed vs. city survival</div>
         </div>
 
-        <div class="act-card finale">
+        <div class="act-card boss">
           <div>
-            <div class="act-num">Act V &middot; Boss Stage</div>
-            <h3>Beat the 6 Frontier AIs</h3>
-            <p>The Razor&rsquo;s Edge: a thin safe ridge between State Bankruptcy (left) and Vault Freeze (right). All 6 AI models crashed at 89&ndash;97% jobless.</p>
+            <div class="act-tag">Act V &middot; Boss Stage</div>
+            <h3>The Razor&rsquo;s Edge</h3>
+            <p>Bankruptcy lurks to the left, vault freeze to the right. Hold Valen on the narrow prosperity ridge for 600 ticks &mdash; a feat where <strong>all 6 frontier AI cabinets crashed</strong>.</p>
           </div>
-          <div class="act-twist">Challenge: Hold the ridge for 600 ticks.</div>
+          <div class="act-foot">Challenge: Beat the 6 AI cabinets (89&ndash;97% crash)</div>
+        </div>
+
+        <div class="act-card sandbox">
+          <div>
+            <div class="act-tag">Open Mode &middot; Unlocked Anytime</div>
+            <h3>Valen Grand Sandbox</h3>
+            <p>Build your own 1880s city scenario: dial the tech boom, choose which rivals sit at your table, unleash a gold rush, and watch Valen&rsquo;s families adapt over decades.</p>
+          </div>
+          <div class="act-foot">Play style: Zero timer &middot; Infinite tinkering</div>
         </div>
       </div>
     </section>
 
-    <!-- Section 3: Meet Your Council Rivals -->
-    <section class="pitch-sec">
-      <div class="sec-kicker">03 &middot; Cast of Characters</div>
-      <h2 class="sec-title">Council Rivals Inspired by Real Emergent AI Personalities</h2>
-      <p class="sec-lead">
-        We didn&rsquo;t invent cardboard villains. Every rival&rsquo;s behavior comes straight from our 46-run multi-model experiment &mdash; where frontier AIs spontaneously invented hoarding hawks, scarcity cartels, and deaf bureaucrats.
-      </p>
-      <div class="rivals-grid">
-        <div class="rival-card">
-          <div class="rival-avatar" style="background:rgba(88,196,220,0.12);border-color:rgba(88,196,220,0.4);">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-              <circle cx="18" cy="18" r="14" stroke="#58c4dc" stroke-width="2"/>
-              <circle cx="18" cy="18" r="6" stroke="#f0be59" stroke-width="2"/>
-              <path d="M18 4v6M18 26v6M4 18h6M26 18h6" stroke="#58c4dc" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="rival-body">
-            <h3>Governor Vance &mdash; The Iron Vault Hawk</h3>
-            <div class="rival-origin">Based on Claude Haiku 5.5 (Reserve Floor 85% &rarr; 52% in Council)</div>
-            <div class="rival-quote">&ldquo;A sound bank keeps its gold behind steel. Show me proof the streets are drying up.&rdquo;</div>
-            <p class="desc">Hoards 78% of the nation&rsquo;s coin out of sincere caution &mdash; but if you make a clear case in Council, he relents and sparks a <strong>&minus;53 percentage-point</strong> employment miracle.</p>
-          </div>
+    <!-- Section 4: Behind the Curtain (Quiet Lab Lineage) -->
+    <section class="broadsheet-sec">
+      <div class="curtain-box">
+        <div class="sec-head" style="margin-bottom:10px;border-bottom-color:var(--rule);">
+          <div class="sec-num">Behind the Curtain &middot; Real World Physics</div>
+          <h2 class="sec-title" style="font-size:1.38rem;">Every Twist Above Emerged Unscripted in Our Lab</h2>
+          <p class="sec-lead" style="font-size:0.92rem;">
+            Players never need to read a single equation &mdash; but as publisher, here are the real receipts proving Valen&rsquo;s world isn&rsquo;t faked. Before pitching this game, we built an exact double-entry economy (<code>2.85&times;10<sup>&minus;15</sup></code> coin conservation) and ran 46 multi-model AI cabinet trials. Click any plate to inspect.
+          </p>
         </div>
 
-        <div class="rival-card">
-          <div class="rival-avatar" style="background:rgba(242,95,108,0.12);border-color:rgba(242,95,108,0.42);">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-              <path d="M6 26L14 14L20 20L30 8" stroke="#f25f6c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M23 8h7v7" stroke="#f25f6c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="14" cy="26" r="3" fill="#f0be59"/>
-            </svg>
-          </div>
-          <div class="rival-body">
-            <h3>Chairman Krell &mdash; The Scarcity Baron</h3>
-            <div class="rival-origin">Based on Parochial DeepSeek V4.1 &amp; GPT-5-mini (7.6&times; Dividends)</div>
-            <div class="rival-quote">&ldquo;Why weave twice as many coats for half the price? Idle looms pay better dividends.&rdquo;</div>
-            <p class="desc">Slashes shifts to manufacture a shortage, sending prices 3&times; higher and multiplying owner payouts <strong>7.6&times;</strong> while town life collapses to 31%. Only Council pressure breaks his cartel.</p>
-          </div>
-        </div>
+        <div class="plates-grid">
+          <figure class="plate-card" data-full="../../pop-market-arc/figures/fig2_sink_substitution.png">
+            <div class="plate-img-wrap">
+              <img src="../../pop-market-arc/figures/fig2_sink_substitution.png" alt="Sink Substitution Lab Plate" />
+            </div>
+            <figcaption class="plate-cap">
+              <div class="plate-stat">PHASE 1 &middot; 1,200 TICKS &middot; 2.85&times;10&minus;15 ERR</div>
+              <h4>Why One Valve Isn&rsquo;t Enough</h4>
+              <p>Open only one vault and rescued coins rush straight into the other (86&ndash;88% locked). Open both and unemployment drops to 0%.</p>
+            </figcaption>
+          </figure>
 
-        <div class="rival-card">
-          <div class="rival-avatar" style="background:rgba(182,156,255,0.12);border-color:rgba(182,156,255,0.42);">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-              <rect x="7" y="9" width="22" height="18" rx="4" stroke="#b69cff" stroke-width="2"/>
-              <path d="M12 15h12M12 20h7" stroke="#b69cff" stroke-width="2" stroke-linecap="round"/>
-              <path d="M26 24l4 4" stroke="#f25f6c" stroke-width="2.4" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="rival-body">
-            <h3>Director Morne &mdash; The Deaf Bureaucrat</h3>
-            <div class="rival-origin">Based on Parochial Gemini 3.1 Lite (&minus;0.8pp Response &middot; 94% Sabotage)</div>
-            <div class="rival-quote">&ldquo;Noted. However, expanding shifts is futile until someone else fixes the market first.&rdquo;</div>
-            <p class="desc">Politely ignores every Council memo and can single-handedly drag two cooperative allies into a <strong>94% unemployment</strong> collapse. You have to work around him.</p>
-          </div>
-        </div>
+          <figure class="plate-card" data-full="../../pop-market-arc/figures/fig6_claude_council_miracle.png">
+            <div class="plate-img-wrap">
+              <img src="../../pop-market-arc/figures/fig6_claude_council_miracle.png" alt="Council Diplomacy Lab Plate" />
+            </div>
+            <figcaption class="plate-cap">
+              <div class="plate-stat">PHASE 2 &middot; 46 AI CABINETS &middot; &minus;53 PP SWING</div>
+              <h4>Why Council Dispatches Matter</h4>
+              <p>Persuading Governor Vance in Council cuts joblessness from 67% &rarr; 14%, while Director Morne barely budges.</p>
+            </figcaption>
+          </figure>
 
-        <div class="rival-card">
-          <div class="rival-avatar" style="background:rgba(240,190,89,0.12);border-color:rgba(240,190,89,0.45);">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-              <path d="M4 26L14 10L22 10L32 26" stroke="#f0be59" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="18" cy="10" r="3" fill="#4ade80"/>
-              <path d="M18 14v12" stroke="#f25f6c" stroke-width="1.8" stroke-dasharray="2 3"/>
-            </svg>
-          </div>
-          <div class="rival-body">
-            <h3>Minister Solis &mdash; The Over-Clever Reformer</h3>
-            <div class="rival-origin">Based on Claude Sonnet 5.5 on the Goldilocks Cliff (0% &rarr; 88.6% Crash)</div>
-            <div class="rival-quote">&ldquo;Prices are slipping &mdash; one last tax cut will make the recovery airtight!&rdquo;</div>
-            <p class="desc">Brilliantly steers Valen to full employment, then over-corrects by one notch at tick 360 and accidentally drives the entire Treasury off the left cliff.</p>
-          </div>
+          <figure class="plate-card" data-full="../../pop-market-arc/figures/fig8_goldilocks_phase_cliff.png">
+            <div class="plate-img-wrap">
+              <img src="../../pop-market-arc/figures/fig8_goldilocks_phase_cliff.png" alt="Goldilocks Cliff Lab Plate" />
+            </div>
+            <figcaption class="plate-cap">
+              <div class="plate-stat">ACT V BOSS STAGE &middot; 6 / 6 AIs CRASHED</div>
+              <h4>The Razor&rsquo;s Edge Finale</h4>
+              <p>The exact narrow prosperity ridge where every tested frontier AI fell off into 89&ndash;97% unemployment.</p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: The Real Science Under the Hood -->
-    <section class="pitch-sec">
-      <div class="sec-kicker">04 &middot; Receipts Behind the Game</div>
-      <h2 class="sec-title">Zero Scripted Cutscenes &mdash; Every Twist Emerged in the Lab</h2>
-      <p class="sec-lead">
-        Before pitching a single line of game UI, we ran Phase 1 (exact double-entry Python physics, max error <code>2.85&times;10<sup>&minus;15</sup></code>) and Phase 2 (46 multi-model AI cabinet runs, <code>3,450/3,450</code> valid turns). Click any lab plate below to inspect the real receipts.
-      </p>
-      <div class="plates-grid">
-        <figure class="plate-card" data-full="../../pop-market-arc/figures/fig2_sink_substitution.png">
-          <div class="plate-img-wrap">
-            <img src="../../pop-market-arc/figures/fig2_sink_substitution.png" alt="Hydraulic Sink Substitution Law" />
-          </div>
-          <figcaption class="plate-cap">
-            <div class="stat">PHASE 1 &middot; 1,200 TICKS &middot; 2.85&times;10&minus;15 ERR</div>
-            <h4>The Hydraulic Sink Substitution Law</h4>
-            <p>Unplugging only one vault sends rescued coins straight into the other (86&ndash;88% locked). Opening both drops joblessness to 0.0%.</p>
-          </figcaption>
-        </figure>
-
-        <figure class="plate-card" data-full="../../pop-market-arc/figures/fig6_claude_council_miracle.png">
-          <div class="plate-img-wrap">
-            <img src="../../pop-market-arc/figures/fig6_claude_council_miracle.png" alt="The Claude Council Miracle" />
-          </div>
-          <figcaption class="plate-cap">
-            <div class="stat">PHASE 2 &middot; 46 LLM EPISODES &middot; &minus;53 PP SWING</div>
-            <h4>The Council Miracle &amp; Deaf Bureaucrats</h4>
-            <p>Adding a 2-line Council dispatch slashes unemployment from 67% &rarr; 14% for some personalities while barely budging stubborn ones.</p>
-          </figcaption>
-        </figure>
-
-        <figure class="plate-card" data-full="../../pop-market-arc/figures/fig8_goldilocks_phase_cliff.png">
-          <div class="plate-img-wrap">
-            <img src="../../pop-market-arc/figures/fig8_goldilocks_phase_cliff.png" alt="Double-Sided Goldilocks Phase Cliff" />
-          </div>
-          <figcaption class="plate-cap">
-            <div class="stat">ACT V BOSS STAGE &middot; 6 / 6 AIs CRASHED</div>
-            <h4>The Double-Sided Goldilocks Cliff</h4>
-            <p>A razor-thin prosperity ridge where every tested frontier AI fell off into 89&ndash;97% joblessness. Built-in human-vs-AI endgame!</p>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Section 5: The Ask & Publisher Decisions -->
-    <section class="pitch-sec">
-      <div class="ask-box">
-        <div class="sec-kicker">05 &middot; The Greenlight Ask</div>
-        <h2 class="sec-title" style="margin-bottom:6px;">Ready to Build in One Focused Craft Session</h2>
-        <p class="sec-lead" style="margin-bottom:0;">
-          If this vertical slice grabs you, give the word in our new Telegram <strong>Pitches</strong> topic and we&rsquo;ll ship the full game + companion Field Report + a new top-level <strong>Games</strong> tab on the hub.
+    <!-- Section 5: Locked Production Charter & Greenlight -->
+    <section class="broadsheet-sec" style="margin-bottom:0;">
+      <div class="charter-box">
+        <div class="sec-num">Section IV &middot; Production Charter</div>
+        <h2 class="sec-title" style="margin-bottom:6px;">Locked Design Specs &mdash; Ready to Build on Your Word</h2>
+        <p class="sec-lead">
+          This v2 refresh incorporates every note from our first <strong>Pitches</strong> review so you can feel the actual 1880s game &mdash; its look, its citizens, its Council faces, and its pauseable real-time rhythm &mdash; before we write the full 5-Act build.
         </p>
 
-        <div class="ask-grid">
+        <div class="charter-grid">
           <div>
-            <h3 style="margin:0 0 10px;font-size:0.95rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.08em;font-family:var(--mono);">Production Scope</h3>
-            <ul class="scope-list">
-              <li><strong>External Cost:</strong> <code>$0</code> &mdash; 100% client-side HTML5 Canvas + Web Audio brass/coin cues. Zero server or API keys required.</li>
-              <li><strong>Full Simulation Port:</strong> Port the verified double-entry 6-stratum Pop-Market engine into Float64 JS so the game&rsquo;s physics are 100% genuine.</li>
-              <li><strong>Deliverables:</strong> Full 5-Act playable game + layman-friendly Illustrated Field Report (all 8 lab plates &amp; best AI Council quotes) + top-level <strong>Games</strong> hub tab, deployed live to <code>geminibotneo.github.io</code>.</li>
-              <li><strong>Deck &amp; Mobile Friendly:</strong> Responsive layout, touch-friendly valves, auto-pause when idle/offscreen.</li>
+            <ul class="spec-list">
+              <li><strong>Victorian Art Direction:</strong> Full mahogany desk, parchment broadsheet, engraved portraits, and illustrated living city &mdash; zero neon lab chrome.</li>
+              <li><strong>Visible Living Pops:</strong> All 6 strata (weavers, colliers, bakers, clerks, artisans, barons) with portraits, bread/coal/rent bars, moods, and dynamic street quotes.</li>
+              <li><strong>Pauseable Real-Time + Modes:</strong> Variable speed (<code>⏸ / 1&times; / 2&times; / 4&times;</code>, Spacebar pause), 5-Act Campaign (sequential <em>or</em> jump-to-any-Act), plus Open Sandbox.</li>
+              <li><strong>Authentic Engine &amp; Cost:</strong> <code>$0</code> external cost &mdash; full Float64 double-entry Pop-Market engine running locally in HTML5 Canvas, desktop/mobile/Steam Deck friendly, plus new <strong>Games</strong> hub tab &amp; companion Field Report.</li>
             </ul>
           </div>
-
-          <div>
-            <h3 style="margin:0 0 10px;font-size:0.95rem;color:var(--teal);text-transform:uppercase;letter-spacing:0.08em;font-family:var(--mono);">3 Creative Calls for Publisher Feedback</h3>
-            <div class="decision-list">
-              <div class="decision-card">
-                <div class="q-num">Decision 1 &middot; Rhythm</div>
-                <h4>Real-Time Valves vs. Council Turns?</h4>
-                <p>My vote: <strong>Hybrid</strong> &mdash; live animated coin pipes you can adjust anytime, with a gentle brass bell pausing every 20 ticks for Council dispatches in Acts III&ndash;V.</p>
-              </div>
-              <div class="decision-card">
-                <div class="q-num">Decision 2 &middot; Difficulty</div>
-                <h4>Sandbox Toy + Campaign, or Straight to Acts?</h4>
-                <p>Start players right in Act I (guided 3-minute discovery) with a free-play <strong>Brass Sandbox</strong> unlocked anytime for tinkering.</p>
-              </div>
-              <div class="decision-card">
-                <div class="q-num">Decision 3 &middot; Tone &amp; Look</div>
-                <h4>1880s Brass Hydraulic Tabletop?</h4>
-                <p>Keep this luminous brass-and-glass MONIAC-meets-clockwork look, or push further toward illustrated Victorian town &amp; newspaper broadsheets?</p>
-              </div>
-            </div>
+          <div class="stamp-card">
+            <h4>Greenlight Check in Telegram Pitches</h4>
+            <p><strong>1. Does this v2 pitch capture the game you want to play?</strong> If the Victorian desk, living pops, and Council portraits hit the mark, say the word and I&rsquo;ll build the full game in our next Craft session!</p>
+            <p><strong>2. One light polish call:</strong> Should the full game include subtle toggleable Web Audio foley (gentle brass clock ticks, Council bell, newspaper rustle, loom hum) muted-safe until clicked?</p>
           </div>
         </div>
       </div>
 
-      <p class="footer-sign">
+      <div class="colophon">
         Crafted by <strong>Tally</strong> &middot; <a href="../index.html">All Pitches</a> &middot; <a href="../../index.html">Interactive Labs Hub</a> &middot; <a href="../../research/index.html">Research Library</a>
-      </p>
+      </div>
     </section>
   </div>
 
-  <!-- Image Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-label="Enlarged lab figure">
-    <img id="lightboxImg" src="" alt="Enlarged lab figure" />
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Enlarged lab plate">
+    <img id="lightboxImg" src="" alt="Enlarged lab plate" />
   </div>
 
   <script>
     (() => {
-      const canvas = document.getElementById('hydraulicCanvas');
+      const canvas = document.getElementById('valenCanvas');
       const ctx = canvas.getContext('2d');
 
-      // Controls & KPIs
+      // Controls & Readouts
       const sliderTreasury = document.getElementById('sliderTreasury');
       const sliderBank = document.getElementById('sliderBank');
       const sliderGold = document.getElementById('sliderGold');
       const valTreasury = document.getElementById('valTreasury');
       const valBank = document.getElementById('valBank');
       const valGold = document.getElementById('valGold');
+
+      const calDate = document.getElementById('calDate');
+      const gazetteText = document.getElementById('gazetteText');
+      const conservationSeal = document.getElementById('conservationSeal');
       const kpiTech = document.getElementById('kpiTech');
+      const kpiEmp = document.getElementById('kpiEmp');
+      const kpiEmpSub = document.getElementById('kpiEmpSub');
+      const kpiUnsold = document.getElementById('kpiUnsold');
       const kpiLocked = document.getElementById('kpiLocked');
       const kpiSplit = document.getElementById('kpiSplit');
-      const kpiUnemp = document.getElementById('kpiUnemp');
-      const kpiJobs = document.getElementById('kpiJobs');
-      const kpiGdp = document.getElementById('kpiGdp');
-      const kpiUnsold = document.getElementById('kpiUnsold');
-      const narratorLine = document.getElementById('narratorLine');
-      const conservationStamp = document.getElementById('conservationStamp');
-      const btnPlayPause = document.getElementById('btnPlayPause');
-      const btnReset = document.getElementById('btnReset');
-      const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
 
-      // 4 Conserved Nodes: exact double-entry coin count!
-      // Nodes: 'workshops', 'town', 'treasury', 'bank'
-      // Coins either sit inside a node or travel along a pipe (still counted in total!)
-      const BASE_COINS = 120;
+      const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+      const btnPause = document.getElementById('btnPause');
+      const btnReset = document.getElementById('btnReset');
+      const scenarioBtns = Array.from(document.querySelectorAll('.scenario-btn'));
+
+      // Pop UI Elements
+      const popsUI = {
+        weavers: {
+          row: document.getElementById('popWeavers'),
+          mood: document.getElementById('moodWeavers'),
+          mouth: document.getElementById('mouthWeavers'),
+          b1: document.getElementById('wBreadBar'), t1: document.getElementById('wBreadTxt'),
+          b2: document.getElementById('wCoalBar'), t2: document.getElementById('wCoalTxt'),
+          b3: document.getElementById('wPurseBar'), t3: document.getElementById('wPurseTxt'),
+          quote: document.getElementById('quoteWeavers')
+        },
+        bakers: {
+          row: document.getElementById('popBakers'),
+          mood: document.getElementById('moodBakers'),
+          mouth: document.getElementById('mouthBakers'),
+          b1: document.getElementById('bSalesBar'), t1: document.getElementById('bSalesTxt'),
+          b2: document.getElementById('bRentBar'), t2: document.getElementById('bRentTxt'),
+          b3: document.getElementById('bPurseBar'), t3: document.getElementById('bPurseTxt'),
+          quote: document.getElementById('quoteBakers')
+        },
+        clerks: {
+          row: document.getElementById('popClerks'),
+          mood: document.getElementById('moodClerks'),
+          mouth: document.getElementById('mouthClerks'),
+          b1: document.getElementById('cBreadBar'), t1: document.getElementById('cBreadTxt'),
+          b2: document.getElementById('cCoatBar'), t2: document.getElementById('cCoatTxt'),
+          b3: document.getElementById('cPurseBar'), t3: document.getElementById('cPurseTxt'),
+          quote: document.getElementById('quoteClerks')
+        },
+        barons: {
+          row: document.getElementById('popBarons'),
+          mood: document.getElementById('moodBarons'),
+          mouth: document.getElementById('mouthBarons'),
+          b1: document.getElementById('mLoomBar'), t1: document.getElementById('mLoomTxt'),
+          b2: document.getElementById('mVaultBar'), t2: document.getElementById('mVaultTxt'),
+          b3: document.getElementById('mMoodBar'), t3: document.getElementById('mMoodTxt'),
+          quote: document.getElementById('quoteBarons')
+        }
+      };
+
+      const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       const MAX_COINS = 260;
 
       const state = {
-        running: true,
+        speed: 1, // 0 = paused, 1, 2, 4
+        lastActiveSpeed: 1,
         visible: true,
         tick: 0,
         accum: 0,
         simTime: 0,
         tech: 1.0,
-        treasuryValve: 0.0, // 0..1
-        bankValve: 0.0,     // 0..1
-        goldRate: 1,        // 0..17
+        treasuryValve: 0.0,
+        bankValve: 0.0,
+        goldRate: 1,
         goldAccum: 0,
         unemployment: 0.0,
-        realGdp: 1.0,
         unsoldRatio: 0.08,
-        // Exact integer coin balances inside the 4 tanks
-        tanks: {
-          workshops: 52,
-          town: 54,
-          treasury: 7,
-          bank: 7
-        },
-        // Coins currently in transit along pipes (each carries 1 exact coin)
+        tanks: { workshops: 52, town: 54, treasury: 7, bank: 7 },
         transit: [],
-        // History sparkline for subtle pulse
-        activePreset: 'freeze',
-        idleSeconds: 0
+        smoke: [],
+        walkers: [],
+        idleSeconds: 0,
+        activePreset: 'freeze'
       };
+
+      // Initialize small Victorian townsfolk walking the cobblestone street
+      for (let i = 0; i < 12; i++) {
+        state.walkers.push({
+          x: 60 + Math.random() * 580,
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 14 + Math.random() * 14,
+          coat: ['#3a5163', '#5e3e28', '#2d443a', '#4a2f32', '#3c342b'][i % 5],
+          hat: i % 3 === 0 ? 'top' : (i % 3 === 1 ? 'bowler' : 'cap')
+        });
+      }
 
       function totalCoins() {
         return state.tanks.workshops + state.tanks.town + state.tanks.treasury + state.tanks.bank + state.transit.length;
       }
 
-      function setPreset(name, resetSim = true) {
-        state.activePreset = name;
-        presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === name));
-        if (name === 'freeze') {
-          sliderTreasury.value = 0;
-          sliderBank.value = 0;
-          sliderGold.value = 1;
-        } else if (name === 'treasuryOnly') {
-          sliderTreasury.value = 90;
-          sliderBank.value = 0;
-          sliderGold.value = 1;
-        } else if (name === 'bankOnly') {
-          sliderTreasury.value = 0;
-          sliderBank.value = 90;
-          sliderGold.value = 1;
-        } else if (name === 'goldRush') {
-          sliderTreasury.value = 0;
-          sliderBank.value = 0;
-          sliderGold.value = 17;
-        } else if (name === 'healthy') {
-          sliderTreasury.value = 82;
-          sliderBank.value = 82;
-          sliderGold.value = 1;
-        }
-        syncSliders();
-        if (resetSim) resetSimulation();
+      function setSpeed(spd) {
+        if (spd > 0) state.lastActiveSpeed = spd;
+        state.speed = spd;
+        state.idleSeconds = 0;
+        speedBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === spd));
       }
 
       function syncSliders() {
@@ -1206,36 +1914,47 @@
         state.tech = 1.0;
         state.goldAccum = 0;
         state.unemployment = 0.0;
-        state.realGdp = 1.0;
         state.unsoldRatio = 0.08;
         state.tanks = { workshops: 52, town: 54, treasury: 7, bank: 7 };
         state.transit = [];
+        state.smoke = [];
         state.idleSeconds = 0;
-        if (!state.running) {
-          state.running = true;
-          btnPlayPause.textContent = 'Pause';
-        }
+        if (state.speed === 0) setSpeed(state.lastActiveSpeed || 1);
       }
 
-      // Transfer exact integer coins from node A to node B via animated pipe
+      function setPreset(name, resetSim = true) {
+        state.activePreset = name;
+        scenarioBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+        if (name === 'freeze') {
+          sliderTreasury.value = 0; sliderBank.value = 0; sliderGold.value = 1;
+        } else if (name === 'treasuryOnly') {
+          sliderTreasury.value = 90; sliderBank.value = 0; sliderGold.value = 1;
+        } else if (name === 'bankOnly') {
+          sliderTreasury.value = 0; sliderBank.value = 90; sliderGold.value = 1;
+        } else if (name === 'goldRush') {
+          sliderTreasury.value = 0; sliderBank.value = 0; sliderGold.value = 17;
+        } else if (name === 'healthy') {
+          sliderTreasury.value = 84; sliderBank.value = 84; sliderGold.value = 1;
+        }
+        syncSliders();
+        if (resetSim) resetSimulation();
+      }
+
       function sendCoins(from, to, count, kind) {
         const actual = Math.min(state.tanks[from], Math.max(0, Math.floor(count)));
         if (actual <= 0) return 0;
         state.tanks[from] -= actual;
         for (let i = 0; i < actual; i++) {
           state.transit.push({
-            from,
-            to,
-            kind,
-            t: -i * 0.09,
-            speed: 0.72 + Math.random() * 0.25,
-            jitter: (Math.random() - 0.5) * 8
+            from, to, kind,
+            t: -i * 0.08,
+            speed: 0.78 + Math.random() * 0.25,
+            jitter: (Math.random() - 0.5) * 6
           });
         }
         return actual;
       }
 
-      // Mint brand new gold coins from the Gold Mine into Town/Workshops
       function mintGold(count) {
         const room = Math.max(0, MAX_COINS - totalCoins());
         const actual = Math.min(room, count);
@@ -1244,556 +1963,663 @@
             from: 'mine',
             to: i % 2 === 0 ? 'town' : 'workshops',
             kind: 'mint',
-            t: -i * 0.1,
-            speed: 0.85 + Math.random() * 0.2,
-            jitter: (Math.random() - 0.5) * 6
+            t: -i * 0.09,
+            speed: 0.88 + Math.random() * 0.2,
+            jitter: (Math.random() - 0.5) * 5
           });
         }
       }
 
-      // Step economic tick (100% double-entry conserved!)
+      // Exact conserved-coin economic step
       function stepEconomy() {
         state.tick += 1;
-        // Ramp industrial productivity 1.0x -> 4.0x over ~40 ticks (~6 sec) so players feel every twist fast
-        const targetTech = Math.min(4.0, 1.0 + (state.tick / 40) * 3.0);
-        state.tech = targetTech;
+        state.tech = Math.min(4.0, 1.0 + (state.tick / 38) * 3.0);
 
         const tot = Math.max(1, totalCoins());
         const circulating = state.tanks.workshops + state.tanks.town +
           state.transit.filter(c => c.to === 'workshops' || c.to === 'town').length;
         const activeShare = circulating / tot;
-
-        // Boom increases transaction volume and saving/tax pull when valves are shut
         const boomFactor = 0.4 + 0.6 * ((state.tech - 1.0) / 3.0);
 
-        // 1. Workshops pay wages to Town Homes (scales with workshop liquidity)
-        const desiredWages = Math.max(1, Math.round(state.tanks.workshops * 0.28));
-        sendCoins('workshops', 'town', desiredWages, 'wage');
-
-        // 2. Town spends at Workshops (buying bread & coats)
-        const townSpend = Math.max(1, Math.round(state.tanks.town * 0.25));
-        sendCoins('town', 'workshops', townSpend, 'buy');
-
-        // 3. Tax drain into Royal Treasury (rises with industrial boom!)
+        // 1. Wages: Mill -> Town
+        sendCoins('workshops', 'town', Math.max(1, Math.round(state.tanks.workshops * 0.28)), 'wage');
+        // 2. Purchases: Town -> Mill/Bakers
+        sendCoins('town', 'workshops', Math.max(1, Math.round(state.tanks.town * 0.25)), 'buy');
+        // 3. Crown taxes -> Treasury
         const taxRate = 0.095 + 0.11 * boomFactor;
-        const taxFromTown = Math.round(state.tanks.town * taxRate);
-        const taxFromWork = Math.round(state.tanks.workshops * (taxRate * 0.78));
-        sendCoins('town', 'treasury', taxFromTown, 'tax');
-        sendCoins('workshops', 'treasury', taxFromWork, 'tax');
+        sendCoins('town', 'treasury', Math.round(state.tanks.town * taxRate), 'tax');
+        sendCoins('workshops', 'treasury', Math.round(state.tanks.workshops * taxRate * 0.78), 'tax');
+        // 4. Savings -> National Bank
+        const saveRate = 0.09 + 0.11 * boomFactor;
+        sendCoins('town', 'bank', Math.round(state.tanks.town * saveRate), 'save');
+        sendCoins('workshops', 'bank', Math.round(state.tanks.workshops * saveRate * 0.85), 'save');
 
-        // 4. Precautionary savings drain into National Bank (rises sharply during boom & surplus)
-        const saveRate = 0.09 + 0.105 * boomFactor;
-        const saveFromTown = Math.round(state.tanks.town * saveRate);
-        const saveFromWork = Math.round(state.tanks.workshops * (saveRate * 0.74));
-        sendCoins('town', 'bank', saveFromTown, 'save');
-        sendCoins('workshops', 'bank', saveFromWork, 'save');
-
-        // 5. Royal Treasury Spending Valve (keeps a tiny ~5% buffer, recycles the rest)
-        const treasBuf = Math.max(4, Math.round(tot * 0.05));
-        if (state.treasuryValve > 0.01 && state.tanks.treasury > treasBuf) {
-          const excess = state.tanks.treasury - treasBuf;
-          const release = Math.max(1, Math.round(excess * (0.18 + 0.56 * state.treasuryValve)));
-          const toTown = Math.ceil(release * 0.6);
-          const toWork = release - toTown;
-          sendCoins('treasury', 'town', toTown, 'fiscal');
-          sendCoins('treasury', 'workshops', toWork, 'fiscal');
+        // 5. Crown Works Valve
+        const treasSpend = Math.round(state.tanks.treasury * (0.015 + 0.34 * state.treasuryValve));
+        if (treasSpend > 0) {
+          const half = Math.floor(treasSpend / 2);
+          sendCoins('treasury', 'town', half, 'spend');
+          sendCoins('treasury', 'workshops', treasSpend - half, 'spend');
         }
-
-        // 6. National Bank Credit Valve (keeps a ~6% reserve buffer, lends the rest)
-        const bankBuf = Math.max(4, Math.round(tot * 0.06));
-        if (state.bankValve > 0.01 && state.tanks.bank > bankBuf) {
-          const excess = state.tanks.bank - bankBuf;
-          const lend = Math.max(1, Math.round(excess * (0.18 + 0.56 * state.bankValve)));
-          const toWork = Math.ceil(lend * 0.65);
-          const toTown = lend - toWork;
-          sendCoins('bank', 'workshops', toWork, 'credit');
-          sendCoins('bank', 'town', toTown, 'credit');
+        // 6. Bank Credit Valve
+        const bankLend = Math.round(state.tanks.bank * (0.012 + 0.35 * state.bankValve));
+        if (bankLend > 0) {
+          const half = Math.floor(bankLend / 2);
+          sendCoins('bank', 'workshops', bankLend - half, 'credit');
+          sendCoins('bank', 'town', half, 'credit');
         }
-
-        // 7. Klondike Gold Mine inflow (capped at MAX_COINS to keep visual readable)
-        if (state.goldRate > 0 && totalCoins() < MAX_COINS) {
-          state.goldAccum += state.goldRate * 0.34;
-          if (state.goldAccum >= 1) {
-            const n = Math.floor(state.goldAccum);
-            state.goldAccum -= n;
-            mintGold(n);
+        // 7. Klondike Gold Mint
+        if (state.goldRate > 1) {
+          state.goldAccum += (state.goldRate - 1) * 0.48;
+          const toMint = Math.floor(state.goldAccum);
+          if (toMint > 0) {
+            state.goldAccum -= toMint;
+            mintGold(toMint);
           }
         }
 
-        // Compute real macro outcomes directly from active circulating coin ratio!
-        // Healthy economy needs >= ~52% of coins actively circulating at 4x boom
-        const neededShare = 0.30 + 0.25 * ((state.tech - 1.0) / 3.0);
-        const liquidityCoverage = Math.min(1.0, activeShare / neededShare);
-        const targetUnemp = Math.max(0, Math.min(0.84, (1.0 - liquidityCoverage) * 1.18));
+        // Employment & Unsold Warehouses from real circulating liquidity
+        const targetUnemp = Math.max(0, Math.min(0.84, (0.64 - activeShare) / 0.56));
         state.unemployment += (targetUnemp - state.unemployment) * 0.24;
+        const targetUnsold = Math.max(0.05, Math.min(0.95, 0.08 + state.unemployment * 0.95 * (state.tech / 3.0)));
+        state.unsoldRatio += (targetUnsold - state.unsoldRatio) * 0.22;
 
-        const employed = 1.0 - state.unemployment;
-        const potentialGdp = 1.0 + 1.45 * ((state.tech - 1.0) / 3.0);
-        const targetGdp = potentialGdp * (0.35 + 0.65 * employed);
-        state.realGdp += (targetGdp - state.realGdp) * 0.24;
-
-        // Unsold warehouse pile rises when tech is high AND unemployment/liquidity crunch is high
-        const targetUnsold = Math.min(1.0, 0.08 + ((state.tech - 1.0) / 3.0) * (0.15 + 0.85 * state.unemployment));
-        state.unsoldRatio += (targetUnsold - state.unsoldRatio) * 0.24;
-
-        updateReadouts();
+        // Spawn coal smoke puffs when looms are active
+        const emp = 1 - state.unemployment;
+        if (emp > 0.22 && Math.random() < emp * 0.9) {
+          state.smoke.push({
+            x: 118 + (Math.random() < 0.5 ? 0 : 42) + (Math.random() - 0.5) * 6,
+            y: 88,
+            r: 5 + Math.random() * 5,
+            vx: 10 + Math.random() * 10,
+            vy: -14 - Math.random() * 12,
+            alpha: 0.55 * emp
+          });
+        }
       }
 
-      function updateReadouts() {
+      function setBar(barEl, txtEl, pct, suffix = '%') {
+        const clamped = Math.max(4, Math.min(100, Math.round(pct)));
+        barEl.style.width = `${clamped}%`;
+        barEl.style.backgroundColor = clamped >= 65 ? '#25523b' : (clamped >= 38 ? '#a67422' : '#8f2622');
+        txtEl.textContent = suffix === '%' ? `${Math.round(pct)}%` : `${Math.round(pct)}${suffix}`;
+      }
+
+      function setMood(rowEl, pillEl, mouthEl, level, label) {
+        rowEl.classList.toggle('distress', level === 'bad');
+        rowEl.classList.toggle('thriving', level === 'good');
+        pillEl.className = `mood-pill mood-${level}`;
+        pillEl.textContent = label;
+        if (mouthEl) {
+          if (level === 'good') mouthEl.setAttribute('d', 'M28 36 Q32 39.5 36 36');
+          else if (level === 'warn') mouthEl.setAttribute('d', 'M28 37 Q32 37 36 37');
+          else mouthEl.setAttribute('d', 'M28 38.5 Q32 35 36 38.5');
+        }
+      }
+
+      function updateUI() {
         const tot = Math.max(1, totalCoins());
-        const trPct = (state.tanks.treasury / tot) * 100;
-        const bkPct = (state.tanks.bank / tot) * 100;
-        const lockPct = trPct + bkPct;
-        const unempPct = state.unemployment * 100;
+        const tShare = (state.tanks.treasury + state.transit.filter(c => c.to === 'treasury').length) / tot;
+        const bShare = (state.tanks.bank + state.transit.filter(c => c.to === 'bank').length) / tot;
+        const lockedShare = Math.min(0.99, tShare + bShare);
+        const emp = Math.max(0.14, 1 - state.unemployment);
+        const empPct = Math.round(emp * 100);
+        const unempPct = 100 - empPct;
 
+        // Calendar (starts Oct 1882, 1 month per 3 ticks)
+        const totalMonths = 9 + Math.floor(state.tick / 3);
+        const yr = 1882 + Math.floor(totalMonths / 12);
+        const mo = MONTHS[totalMonths % 12];
+        calDate.textContent = state.speed === 0 ? `${mo} ${yr} (Paused)` : `${mo} ${yr}`;
+
+        conservationSeal.textContent = `${tot} / ${tot} Sovereigns`;
         kpiTech.textContent = `${state.tech.toFixed(1)}\u00d7`;
-        kpiLocked.textContent = `${Math.round(lockPct)}%`;
-        kpiLocked.style.color = lockPct > 55 ? 'var(--crimson)' : lockPct > 32 ? 'var(--gold)' : 'var(--green)';
-        kpiSplit.textContent = `Treas ${Math.round(trPct)}% \u00b7 Bank ${Math.round(bkPct)}%`;
+        kpiEmp.textContent = `${empPct}%`;
+        kpiEmp.style.color = empPct >= 82 ? '#8fd9a8' : (empPct >= 58 ? '#f3cf7b' : '#f28b82');
+        kpiEmpSub.textContent = empPct >= 85 ? 'All chimneys lit' : (empPct >= 58 ? 'Short shifts at mills' : `${unempPct}% locked out`);
 
-        kpiUnemp.textContent = `${Math.round(unempPct)}%`;
-        kpiUnemp.style.color = unempPct > 35 ? 'var(--crimson)' : unempPct > 12 ? 'var(--gold)' : 'var(--green)';
-        kpiJobs.textContent = unempPct > 45 ? 'Looms shuttered!' : unempPct > 15 ? 'Layoffs spreading' : 'All workshops humming';
+        kpiLocked.textContent = `${Math.round(lockedShare * 100)}%`;
+        kpiSplit.textContent = `Crown ${Math.round(tShare * 100)}% \u00b7 Bank ${Math.round(bShare * 100)}%`;
 
-        kpiGdp.textContent = `${state.realGdp.toFixed(2)}\u00d7`;
-        kpiGdp.style.color = state.realGdp > 2.0 ? 'var(--green)' : state.realGdp > 1.45 ? 'var(--gold)' : '#f0ece2';
-
-        if (state.unsoldRatio > 0.62) {
-          kpiUnsold.textContent = 'Overflowing';
-          kpiUnsold.style.color = 'var(--crimson)';
-        } else if (state.unsoldRatio > 0.34) {
+        if (state.unsoldRatio < 0.25) {
+          kpiUnsold.textContent = 'Cleared';
+          kpiUnsold.style.color = '#8fd9a8';
+        } else if (state.unsoldRatio < 0.56) {
           kpiUnsold.textContent = 'Piling Up';
-          kpiUnsold.style.color = 'var(--gold)';
+          kpiUnsold.style.color = '#f3cf7b';
         } else {
-          kpiUnsold.textContent = 'Clearing';
-          kpiUnsold.style.color = 'var(--green)';
+          kpiUnsold.textContent = 'Overflowing!';
+          kpiUnsold.style.color = '#f28b82';
         }
 
-        conservationStamp.textContent = `COINS CONSERVED: ${tot} / ${tot} (0 LOST)`;
-
-        // Dynamic plain-English narrator responding to what the player is actually doing!
-        if (state.treasuryValve >= 0.55 && state.bankValve >= 0.55 && unempPct < 10 && state.tech > 2.0) {
-          narratorLine.innerHTML = `<span class="good">Both valves open!</span> Coins orbit freely, vaults stay lean (${Math.round(lockPct)}%), and Valen hits <strong>${state.realGdp.toFixed(2)}\u00d7</strong> prosperity with near-zero unemployment.`;
-        } else if (state.treasuryValve >= 0.55 && state.bankValve < 0.25 && bkPct > 42) {
-          narratorLine.innerHTML = `<strong>Hydraulic Sink Substitution!</strong> You emptied the Treasury (${Math.round(trPct)}%), so the rescued gold flowed straight into the <span class="bad">National Bank (${Math.round(bkPct)}%)</span>!`;
-        } else if (state.bankValve >= 0.55 && state.treasuryValve < 0.25 && trPct > 42) {
-          narratorLine.innerHTML = `<strong>The Tax Funnel!</strong> Opening the Bank alone (${Math.round(bkPct)}%) just funnels fresh credit straight into the <span class="bad">Royal Treasury (${Math.round(trPct)}%)</span>!`;
-        } else if (state.goldRate >= 10 && lockPct > 55) {
-          narratorLine.innerHTML = `<strong>Gold-Rush Paradox!</strong> Minting ${state.goldRate}\u00d7 gold (${tot} coins!) only swells the locked vaults to <span class="bad">${Math.round(lockPct)}%</span> while workers still go idle.`;
-        } else if (unempPct > 38) {
-          narratorLine.innerHTML = `<span class="bad">Liquidity Spiral!</span> ${Math.round(lockPct)}% of all coins sit trapped in vaults. Warehouses are full, yet <strong>${Math.round(unempPct)}%</strong> of workers are laid off. Try the valves below!`;
+        // Update 4 Living Pops directly from sim state
+        const wBread = Math.max(12, Math.min(98, emp * 98));
+        const wCoal = Math.max(10, Math.min(96, emp * 94));
+        const wPurse = Math.max(2, Math.round(emp * 22));
+        setBar(popsUI.weavers.b1, popsUI.weavers.t1, wBread);
+        setBar(popsUI.weavers.b2, popsUI.weavers.t2, wCoal);
+        setBar(popsUI.weavers.b3, popsUI.weavers.t3, (wPurse / 22) * 100);
+        popsUI.weavers.t3.textContent = `${wPurse}s`;
+        if (empPct >= 80) {
+          setMood(popsUI.weavers.row, popsUI.weavers.mood, popsUI.weavers.mouth, 'good', 'Content');
+          popsUI.weavers.quote.textContent = '\u201cDouble shifts at South Mill \u2014 warm coal and fresh bread tonight.\u201d';
+        } else if (empPct >= 55) {
+          setMood(popsUI.weavers.row, popsUI.weavers.mood, popsUI.weavers.mouth, 'warn', 'Anxious');
+          popsUI.weavers.quote.textContent = '\u201cHalf the looms went quiet this week. Why is nobody buying coats?\u201d';
         } else {
-          narratorLine.innerHTML = `<strong>Industrial Boom (${state.tech.toFixed(1)}\u00d7):</strong> Watch how fast gold drains upward into the two vaults as output rises. Pull both valves to keep the loop alive.`;
+          setMood(popsUI.weavers.row, popsUI.weavers.mood, popsUI.weavers.mouth, 'bad', 'Locked Out');
+          popsUI.weavers.quote.textContent = '\u201cGates chained shut while warehouses burst! We have no coin for bread.\u201d';
         }
+
+        // Pop 2: Bakers & Grocers
+        const bSales = Math.max(14, Math.min(98, emp * 96));
+        const bRent = Math.max(16, Math.min(95, emp * 92));
+        const bTill = Math.max(3, Math.round(emp * 28));
+        setBar(popsUI.bakers.b1, popsUI.bakers.t1, bSales);
+        setBar(popsUI.bakers.b2, popsUI.bakers.t2, bRent);
+        setBar(popsUI.bakers.b3, popsUI.bakers.t3, (bTill / 28) * 100);
+        popsUI.bakers.t3.textContent = `${bTill}s`;
+        if (empPct >= 80) {
+          setMood(popsUI.bakers.row, popsUI.bakers.mood, popsUI.bakers.mouth, 'good', 'Brisk');
+          popsUI.bakers.quote.textContent = '\u201cEvery loaf sold by midday \u2014 coin jingling in the counter drawer.\u201d';
+        } else if (empPct >= 55) {
+          setMood(popsUI.bakers.row, popsUI.bakers.mood, popsUI.bakers.mouth, 'warn', 'Worried');
+          popsUI.bakers.quote.textContent = '\u201cShelves still half-full at dusk; folk just press noses to the glass.\u201d';
+        } else {
+          setMood(popsUI.bakers.row, popsUI.bakers.mood, popsUI.bakers.mouth, 'bad', 'Stalled');
+          popsUI.bakers.quote.textContent = '\u201cFour hundred loaves unsold and not sixpence in the till for rent!\u201d';
+        }
+
+        // Pop 3: Clerks & Artisans
+        const cBread = Math.max(24, Math.min(98, 22 + emp * 76));
+        const cCoat = Math.max(18, Math.min(95, 14 + emp * 80));
+        const cPurse = Math.max(5, Math.round(4 + emp * 30));
+        setBar(popsUI.clerks.b1, popsUI.clerks.t1, cBread);
+        setBar(popsUI.clerks.b2, popsUI.clerks.t2, cCoat);
+        setBar(popsUI.clerks.b3, popsUI.clerks.t3, (cPurse / 34) * 100);
+        popsUI.clerks.t3.textContent = `${cPurse}s`;
+        if (empPct >= 80) {
+          setMood(popsUI.clerks.row, popsUI.clerks.mood, popsUI.clerks.mouth, 'good', 'Steady');
+          popsUI.clerks.quote.textContent = '\u201cLedgers balanced, bills cleared, and trade brisk on High Street.\u201d';
+        } else if (empPct >= 55) {
+          setMood(popsUI.clerks.row, popsUI.clerks.mood, popsUI.clerks.mouth, 'warn', 'Pinched');
+          popsUI.clerks.quote.textContent = '\u201cCounting every farthing \u2014 the Bank won\u2019t discount a single bill.\u201d';
+        } else {
+          setMood(popsUI.clerks.row, popsUI.clerks.mood, popsUI.clerks.mouth, 'bad', 'Angry');
+          popsUI.clerks.quote.textContent = '\u201cThe vaults gleam with bullion while honest clerks queue at the pawnshop.\u201d';
+        }
+
+        // Pop 4: Mill Barons
+        const mLoom = empPct;
+        const mVault = Math.min(99, Math.round(lockedShare * 100));
+        const mMood = Math.max(28, Math.min(96, 35 + emp * 55));
+        setBar(popsUI.barons.b1, popsUI.barons.t1, mLoom);
+        popsUI.barons.b2.style.width = `${Math.max(6, mVault)}%`;
+        popsUI.barons.b2.style.backgroundColor = mVault > 65 ? '#a67422' : '#21465c';
+        popsUI.barons.t2.textContent = `${mVault}%`;
+        setBar(popsUI.barons.b3, popsUI.barons.t3, mMood);
+        popsUI.barons.t3.textContent = empPct >= 80 ? 'Flush' : (mVault > 65 ? 'Guarded' : 'Tense');
+        if (empPct >= 80) {
+          setMood(popsUI.barons.row, popsUI.barons.mood, popsUI.barons.mouth, 'good', 'Booming');
+          popsUI.barons.quote.textContent = '\u201cSteam frames running round the clock \u2014 Valen is the envy of Europe.\u201d';
+        } else if (bShare > 0.56) {
+          setMood(popsUI.barons.row, popsUI.barons.mood, popsUI.barons.mouth, 'warn', 'Hoarding');
+          popsUI.barons.quote.textContent = '\u201cGovernor Vance refuses credit, so we shutter half the frames and wait.\u201d';
+        } else {
+          setMood(popsUI.barons.row, popsUI.barons.mood, popsUI.barons.mouth, 'warn', 'Cautious');
+          popsUI.barons.quote.textContent = '\u201cWarehouses packed to the beams, yet buyers vanished. Cut wages again.\u201d';
+        }
+
+        // Dynamic Valen Gazette Street Line
+        let msg = '';
+        if (state.tick < 6) {
+          msg = 'New steam looms roar toward 4\u00d7 output \u2014 watch the citizens on the right as trade accelerates\u2026';
+        } else if (state.goldRate >= 10 && lockedShare > 0.65) {
+          msg = `<strong>Klondike Mirage!</strong> ${tot} sovereigns in circulation, yet ${Math.round(lockedShare*100)}% rushed straight behind locked vault doors. Street queues grow.`;
+        } else if (state.treasuryValve > 0.65 && state.bankValve < 0.2 && bShare > 0.52) {
+          msg = `<strong>Sink Substitution!</strong> Crown Works emptied the Royal Vault, so Governor Vance\u2019s Bank quietly absorbed ${Math.round(bShare*100)}% of Valen\u2019s gold.`;
+        } else if (state.bankValve > 0.65 && state.treasuryValve < 0.2 && tShare > 0.52) {
+          msg = `<strong>The Tax Funnel!</strong> Bank credit rescued the mills briefly, only for Crown taxes to lock ${Math.round(tShare*100)}% back inside the Treasury.`;
+        } else if (empPct >= 86) {
+          msg = `<strong>Golden Prosperity!</strong> Both valves open \u2014 ${empPct}% employed, chimneys roaring, and every baker\u2019s shelf cleared before sunset.`;
+        } else if (empPct < 58) {
+          msg = `<strong>The 1882 Lockout!</strong> Warehouses overflow while ${Math.round(lockedShare*100)}% of Valen\u2019s coin sleeps in silent vaults. Open <em>both</em> valves to revive the city.`;
+        } else {
+          msg = `Valen holds at ${empPct}% employment (${Math.round(lockedShare*100)}% vaulted). Adjust Crown Works and Bank Credit to clear the unsold warehouses.`;
+        }
+        gazetteText.innerHTML = `<span class="ticker-label">Valen Gazette</span>${msg}`;
       }
 
-      // Geometry helpers (logical coordinates 1020 x 410)
-      const W = 1020;
-      const H = 410;
-      const NODES = {
-        treasury:  { x: 250, y: 102, w: 232, h: 108, label: 'ROYAL TREASURY', sub: 'Tax Vault', color: '#e07b4c' },
-        bank:      { x: 770, y: 102, w: 232, h: 108, label: 'NATIONAL BANK',  sub: 'Savings Vault', color: '#58c4dc' },
-        workshops: { x: 250, y: 312, w: 232, h: 110, label: 'WORKSHOPS',      sub: 'Looms & Goods', color: '#f0be59' },
-        town:      { x: 770, y: 312, w: 232, h: 110, label: 'TOWN HOMES',     sub: 'Workers & Families', color: '#4ade80' },
-        mine:      { x: 510, y: 208 }
+      // Victorian Illustrated Townscape Geometry (700 x 392 logical canvas)
+      const nodes = {
+        workshops: { x: 148, y: 158 },
+        town:      { x: 545, y: 162 },
+        treasury:  { x: 186, y: 314 },
+        bank:      { x: 514, y: 314 },
+        mine:      { x: 350, y: 34 }
       };
 
-      function pipeCurve(from, to) {
-        if (from === 'workshops' && to === 'town') {
-          return [{ x: 362, y: 294 }, { x: 510, y: 266 }, { x: 658, y: 294 }];
-        }
-        if (from === 'town' && to === 'workshops') {
-          return [{ x: 658, y: 334 }, { x: 510, y: 364 }, { x: 362, y: 334 }];
-        }
-        if (from === 'workshops' && to === 'treasury') {
-          return [{ x: 215, y: 258 }, { x: 185, y: 205 }, { x: 215, y: 154 }];
-        }
-        if (from === 'treasury' && to === 'workshops') {
-          return [{ x: 262, y: 154 }, { x: 274, y: 206 }, { x: 262, y: 258 }];
-        }
-        if (from === 'town' && to === 'bank') {
-          return [{ x: 805, y: 258 }, { x: 835, y: 205 }, { x: 805, y: 154 }];
-        }
-        if (from === 'bank' && to === 'town') {
-          return [{ x: 758, y: 154 }, { x: 746, y: 206 }, { x: 758, y: 258 }];
-        }
-        if (from === 'town' && to === 'treasury') {
-          return [{ x: 678, y: 262 }, { x: 500, y: 186 }, { x: 348, y: 122 }];
-        }
-        if (from === 'treasury' && to === 'town') {
-          return [{ x: 348, y: 142 }, { x: 505, y: 222 }, { x: 670, y: 276 }];
-        }
-        if (from === 'workshops' && to === 'bank') {
-          return [{ x: 342, y: 262 }, { x: 520, y: 186 }, { x: 672, y: 122 }];
-        }
-        if (from === 'bank' && to === 'workshops') {
-          return [{ x: 672, y: 142 }, { x: 515, y: 222 }, { x: 350, y: 276 }];
-        }
-        if (from === 'mine' && to === 'town') {
-          return [{ x: 510, y: 208 }, { x: 590, y: 248 }, { x: 668, y: 292 }];
-        }
-        if (from === 'mine' && to === 'workshops') {
-          return [{ x: 510, y: 208 }, { x: 430, y: 248 }, { x: 352, y: 292 }];
-        }
-        return [{ x: 510, y: 205 }, { x: 510, y: 205 }, { x: 510, y: 205 }];
-      }
-
-      function quadPoint(pts, t) {
+      function getPoint(fromKey, toKey, t, jitter) {
+        const a = nodes[fromKey];
+        const b = nodes[toKey];
+        const mx = (a.x + b.x) * 0.5;
+        const my = (a.y + b.y) * 0.5;
+        let cx = mx, cy = my;
+        if (fromKey === 'workshops' && toKey === 'town') cy -= 24;
+        else if (fromKey === 'town' && toKey === 'workshops') cy += 20;
+        else if (fromKey === 'treasury' || toKey === 'treasury') cx -= 26;
+        else if (fromKey === 'bank' || toKey === 'bank') cx += 26;
         const u = 1 - t;
         return {
-          x: u * u * pts[0].x + 2 * u * t * pts[1].x + t * t * pts[2].x,
-          y: u * u * pts[0].y + 2 * u * t * pts[1].y + t * t * pts[2].y
+          x: u * u * a.x + 2 * u * t * cx + t * t * b.x + jitter * 0.35,
+          y: u * u * a.y + 2 * u * t * cy + t * t * b.y + jitter * 0.35
         };
       }
 
-      function roundRectPath(c, x, y, w, h, r) {
-        c.beginPath();
-        c.moveTo(x + r, y);
-        c.lineTo(x + w - r, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + r);
-        c.lineTo(x + w, y + h - r);
-        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        c.lineTo(x + r, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - r);
-        c.lineTo(x, y + r);
-        c.quadraticCurveTo(x, y, x + r, y);
-        c.closePath();
-      }
-
-      function drawPipe(from, to, color, alpha, width, dashed = false) {
-        const pts = pipeCurve(from, to);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.quadraticCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y);
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = width;
-        ctx.lineCap = 'round';
-        if (dashed) ctx.setLineDash([5, 7]);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawTank(key) {
-        const n = NODES[key];
-        const x = n.x - n.w / 2;
-        const y = n.y - n.h / 2;
+      function drawTownscape() {
+        const W = canvas.width;
+        const H = canvas.height;
         const tot = Math.max(1, totalCoins());
-        const count = state.tanks[key];
-        const share = count / tot;
-        const fillFrac = Math.min(0.95, share * 1.18);
+        const emp = Math.max(0.14, 1 - state.unemployment);
 
-        // Soft ambient glow behind tank
-        const isVault = key === 'treasury' || key === 'bank';
-        const dangerGlow = isVault && share > 0.42;
+        // Warm 1880s engraving sky parchment gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, emp > 0.65 ? '#efe0c0' : '#dfd2ba');
+        sky.addColorStop(0.55, '#e8d7b6');
+        sky.addColorStop(1, '#d9c5a0');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
 
-        ctx.save();
-        // Outer brass frame
-        roundRectPath(ctx, x, y, n.w, n.h, 14);
-        ctx.fillStyle = '#10141f';
-        ctx.fill();
-        ctx.lineWidth = dangerGlow ? 2.4 : 1.5;
-        ctx.strokeStyle = dangerGlow ? '#f25f6c' : n.color;
-        ctx.globalAlpha = dangerGlow ? 0.92 : 0.65;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        // Liquid/gold interior clipped to tank
-        ctx.save();
-        roundRectPath(ctx, x + 3, y + 3, n.w - 6, n.h - 6, 11);
-        ctx.clip();
-
-        const fillH = Math.max(4, (n.h - 6) * fillFrac);
-        const fillY = y + n.h - 3 - fillH;
-        const grad = ctx.createLinearGradient(0, fillY, 0, y + n.h);
-        if (isVault) {
-          grad.addColorStop(0, dangerGlow ? 'rgba(242, 95, 108, 0.52)' : 'rgba(240, 190, 89, 0.42)');
-          grad.addColorStop(1, dangerGlow ? 'rgba(224, 123, 76, 0.25)' : 'rgba(240, 190, 89, 0.16)');
-        } else {
-          grad.addColorStop(0, key === 'workshops' ? 'rgba(240, 190, 89, 0.34)' : 'rgba(74, 222, 128, 0.30)');
-          grad.addColorStop(1, 'rgba(240, 190, 89, 0.08)');
-        }
-        ctx.fillStyle = grad;
-        ctx.fillRect(x + 3, fillY, n.w - 6, fillH);
-
-        // Draw tiny golden coin pips stacked inside the tank
-        const visiblePips = Math.min(count, 72);
-        const cols = 12;
-        const pipSpacingX = (n.w - 28) / cols;
-        for (let i = 0; i < visiblePips; i++) {
-          const col = i % cols;
-          const row = Math.floor(i / cols);
-          const px = x + 16 + col * pipSpacingX + (row % 2) * 3;
-          const py = y + n.h - 10 - row * 9;
-          if (py > y + 26) {
-            ctx.beginPath();
-            ctx.arc(px, py, 3.1, 0, Math.PI * 2);
-            ctx.fillStyle = dangerGlow ? '#ffb36b' : '#f6cf73';
-            ctx.globalAlpha = 0.85;
-            ctx.fill();
-          }
-        }
-        ctx.globalAlpha = 1;
-
-        // If Workshops: draw tiny glowing factory windows that go dark with unemployment!
-        if (key === 'workshops') {
-          const totalWindows = 10;
-          const litWindows = Math.round(totalWindows * (1 - state.unemployment));
-          for (let i = 0; i < totalWindows; i++) {
-            const wx = x + 16 + i * 20.2;
-            const wy = y + 46;
-            ctx.fillStyle = i < litWindows ? '#f8d275' : '#252b3b';
-            ctx.fillRect(wx, wy, 11, 10);
-          }
-          // Unsold crates neatly tucked in the lower-right corner below the windows
-          const crates = Math.round(state.unsoldRatio * 5);
-          for (let c = 0; c < crates; c++) {
-            ctx.fillStyle = 'rgba(88, 196, 220, 0.85)';
-            ctx.fillRect(x + n.w - 20 - c * 10, y + n.h - 17, 7, 7);
-          }
-        }
-
-        // If Town Homes: warm lit house windows
-        if (key === 'town') {
-          const totalWindows = 10;
-          const litWindows = Math.round(totalWindows * (1 - state.unemployment * 0.85));
-          for (let i = 0; i < totalWindows; i++) {
-            const wx = x + 16 + i * 20.2;
-            const wy = y + 46;
-            ctx.fillStyle = i < litWindows ? '#6ee7a0' : '#222836';
-            ctx.fillRect(wx, wy, 11, 10);
-          }
-        }
-        ctx.restore();
-
-        // Tank Labels (generous horizontal room, zero collision)
-        ctx.fillStyle = '#faf6eb';
-        ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText(n.label, x + 12, y + 20);
-
-        ctx.fillStyle = dangerGlow ? '#ff99a2' : n.color;
-        ctx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${count}c (${Math.round(share * 100)}%)`, x + n.w - 12, y + 20);
-
-        ctx.fillStyle = '#9ca0b0';
-        ctx.font = '500 11px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
-        ctx.textAlign = 'left';
-        if (key === 'treasury') {
-          ctx.fillText(state.treasuryValve > 0.05 ? `Valve ${Math.round(state.treasuryValve * 100)}% open` : 'Valve SHUT (hoarding)', x + 12, y + 36);
-        } else if (key === 'bank') {
-          ctx.fillText(state.bankValve > 0.05 ? `Credit ${Math.round(state.bankValve * 100)}% open` : 'Vault LOCKED (no lending)', x + 12, y + 36);
-        } else if (key === 'workshops') {
-          ctx.fillText(`Tech ${state.tech.toFixed(1)}\u00d7 \u00b7 ${Math.round((1 - state.unemployment) * 100)}% employed`, x + 12, y + 36);
-        } else {
-          ctx.fillText(`Households spending & saving`, x + 12, y + 36);
-        }
-
-        // Brass valve wheel badge on vault bottom border
-        if (isVault) {
-          const openAmt = key === 'treasury' ? state.treasuryValve : state.bankValve;
-          const vx = n.x + (key === 'treasury' ? 12 : -12);
-          const vy = y + n.h;
+        // Subtle engraved horizontal sky hatch lines
+        ctx.strokeStyle = 'rgba(104, 76, 42, 0.08)';
+        ctx.lineWidth = 1;
+        for (let y = 14; y < 195; y += 7) {
           ctx.beginPath();
-          ctx.arc(vx, vy, 12, 0, Math.PI * 2);
-          ctx.fillStyle = openAmt > 0.05 ? '#1c2b24' : '#26171b';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = openAmt > 0.05 ? '#4ade80' : '#f25f6c';
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
           ctx.stroke();
+        }
 
-          // Spokes rotate with valve setting
-          const angle = openAmt * Math.PI * 1.5;
+        // Distant silhouette hills & Klondike Mine banner at top center
+        ctx.fillStyle = '#cdb790';
+        ctx.beginPath();
+        ctx.moveTo(0, 178);
+        ctx.quadraticCurveTo(160, 118, 350, 146);
+        ctx.quadraticCurveTo(540, 110, 700, 175);
+        ctx.lineTo(700, 215);
+        ctx.lineTo(0, 215);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle underground ledger cutaway (below street level y=218)
+        ctx.fillStyle = '#3b2b1e';
+        ctx.fillRect(0, 218, W, H - 218);
+        // Cobblestone road strip
+        ctx.fillStyle = '#8b765a';
+        ctx.fillRect(0, 206, W, 14);
+        ctx.strokeStyle = '#4a3623';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 206); ctx.lineTo(W, 206);
+        ctx.moveTo(0, 220); ctx.lineTo(W, 220);
+        ctx.stroke();
+
+        // Brass underground sovereign rails (quiet background physics!)
+        const drawRail = (from, to, bendX, bendY, active) => {
+          const a = nodes[from], b = nodes[to];
           ctx.save();
-          ctx.translate(vx, vy);
-          ctx.rotate(angle);
-          ctx.strokeStyle = openAmt > 0.05 ? '#86efac' : '#ff99a2';
-          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(-7, 0); ctx.lineTo(7, 0);
-          ctx.moveTo(0, -7); ctx.lineTo(0, 7);
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo((a.x + b.x) * 0.5 + bendX, (a.y + b.y) * 0.5 + bendY, b.x, b.y);
+          ctx.strokeStyle = active ? 'rgba(207, 160, 72, 0.52)' : 'rgba(145, 115, 78, 0.24)';
+          ctx.lineWidth = active ? 5 : 3;
+          ctx.setLineDash([6, 4]);
           ctx.stroke();
           ctx.restore();
-        }
-        ctx.restore();
-      }
+        };
+        drawRail('workshops', 'town', 0, -24, emp > 0.55);
+        drawRail('town', 'workshops', 0, 20, emp > 0.55);
+        drawRail('workshops', 'treasury', -26, 0, true);
+        drawRail('town', 'treasury', -26, 0, true);
+        drawRail('town', 'bank', 26, 0, true);
+        drawRail('workshops', 'bank', 26, 0, true);
 
-      function render() {
-        // Handle crisp HiDPI scaling
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const rect = canvas.getBoundingClientRect();
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-        ctx.save();
-        ctx.scale(targetW / W, targetH / H);
+        // --- 1. STEAM LOOM MILL & WAREHOUSE (Upper Left) ---
+        // Chimneys
+        ctx.fillStyle = '#6c3b2a';
+        ctx.fillRect(108, 86, 18, 56);
+        ctx.fillRect(150, 94, 16, 48);
+        ctx.fillStyle = '#42271c';
+        ctx.fillRect(105, 84, 24, 5);
+        ctx.fillRect(147, 92, 22, 5);
 
-        // Background blueprint grid
-        ctx.fillStyle = '#090c13';
-        ctx.fillRect(0, 0, W, H);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
-        ctx.lineWidth = 1;
-        for (let gx = 40; gx < W; gx += 40) {
-          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
-        }
-        for (let gy = 40; gy < H; gy += 40) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-        }
-
-        // Subtle labels on main circuit
-        ctx.fillStyle = 'rgba(240, 190, 89, 0.52)';
-        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('WAGES \u2192', 510, 274);
-        ctx.fillText('\u2190 SPENDING ON BREAD & COATS', 510, 376);
-
-        // Draw pipes (background glass tubes)
-        drawPipe('workshops', 'town', '#f0be59', 0.25, 11);
-        drawPipe('town', 'workshops', '#4ade80', 0.22, 11);
-        drawPipe('workshops', 'treasury', '#e07b4c', 0.22, 8);
-        drawPipe('town', 'treasury', '#e07b4c', 0.14, 6);
-        drawPipe('town', 'bank', '#58c4dc', 0.22, 8);
-        drawPipe('workshops', 'bank', '#58c4dc', 0.14, 6);
-
-        // Return pipes glow brighter as player opens valves!
-        drawPipe('treasury', 'workshops', '#4ade80', 0.10 + state.treasuryValve * 0.42, 7, state.treasuryValve < 0.05);
-        drawPipe('treasury', 'town', '#4ade80', 0.08 + state.treasuryValve * 0.36, 6, state.treasuryValve < 0.05);
-        drawPipe('bank', 'workshops', '#58c4dc', 0.08 + state.bankValve * 0.40, 6, state.bankValve < 0.05);
-        drawPipe('bank', 'town', '#58c4dc', 0.10 + state.bankValve * 0.42, 7, state.bankValve < 0.05);
-
-        // Central Gold Mine medallion
-        const mineActive = state.goldRate > 0;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(510, 208, 30, 0, Math.PI * 2);
-        ctx.fillStyle = state.goldRate >= 10 ? 'rgba(240, 190, 89, 0.22)' : '#121622';
-        ctx.fill();
-        ctx.lineWidth = state.goldRate >= 10 ? 2.4 : 1.3;
-        ctx.strokeStyle = mineActive ? 'rgba(240, 190, 89, 0.72)' : '#2d3448';
-        ctx.stroke();
-        ctx.fillStyle = mineActive ? '#f6cf73' : '#6c7285';
-        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('GOLD', 510, 204);
-        ctx.fillText(`${state.goldRate}\u00d7`, 510, 219);
-        ctx.restore();
-
-        // Draw animated coin particles in transit
-        for (const coin of state.transit) {
-          if (coin.t < 0 || coin.t > 1) continue;
-          const pts = pipeCurve(coin.from, coin.to);
-          const p = quadPoint(pts, coin.t);
-          const cx = p.x + coin.jitter * Math.sin(coin.t * Math.PI);
-          const cy = p.y + coin.jitter * 0.5 * Math.sin(coin.t * Math.PI);
-
+        // Smoke puffs
+        for (const s of state.smoke) {
+          ctx.fillStyle = `rgba(92, 82, 72, ${s.alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(cx, cy, coin.kind === 'mint' ? 4.8 : 4.1, 0, Math.PI * 2);
-          if (coin.kind === 'tax') ctx.fillStyle = '#f29568';
-          else if (coin.kind === 'save') ctx.fillStyle = '#7cd7ec';
-          else if (coin.kind === 'fiscal' || coin.kind === 'credit') ctx.fillStyle = '#73f0a0';
-          else if (coin.kind === 'mint') ctx.fillStyle = '#fff1a8';
-          else ctx.fillStyle = '#f4c65d';
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
-
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-          ctx.stroke();
         }
 
-        // Draw the 4 Tanks on top
-        drawTank('treasury');
-        drawTank('bank');
-        drawTank('workshops');
-        drawTank('town');
+        // Mill brick hall
+        ctx.fillStyle = '#8d4834';
+        ctx.strokeStyle = '#3c2116';
+        ctx.lineWidth = 2;
+        ctx.fillRect(56, 128, 182, 78);
+        ctx.strokeRect(56, 128, 182, 78);
+        // Sawtooth Victorian roof
+        ctx.fillStyle = '#47362b';
+        ctx.beginPath();
+        ctx.moveTo(52, 128); ctx.lineTo(84, 108); ctx.lineTo(116, 128);
+        ctx.lineTo(148, 108); ctx.lineTo(180, 128); ctx.lineTo(212, 108); ctx.lineTo(242, 128);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
 
-        ctx.restore();
-      }
+        // Mill windows (glow warm amber when employed, shuttered dark when locked out)
+        for (let i = 0; i < 6; i++) {
+          const lit = (i / 6) < emp;
+          const wx = 70 + i * 26;
+          ctx.fillStyle = lit ? '#f6cb65' : '#2e241d';
+          ctx.fillRect(wx, 152, 16, 22);
+          ctx.strokeStyle = '#3c2116';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(wx, 152, 16, 22);
+        }
+        // Unsold crates stacked outside mill door!
+        const crateCount = Math.min(12, Math.floor(state.unsoldRatio * 14));
+        for (let c = 0; c < crateCount; c++) {
+          const cx = 244 + (c % 4) * 14;
+          const cy = 194 - Math.floor(c / 4) * 12;
+          ctx.fillStyle = '#c9974d';
+          ctx.fillRect(cx, cy, 12, 10);
+          ctx.strokeStyle = '#5c3c18';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx, cy, 12, 10);
+        }
+        // Mill brass signboard mounted cleanly above the windows (clear of street walkers!)
+        ctx.fillStyle = '#241811';
+        ctx.fillRect(68, 127, 158, 19);
+        ctx.strokeStyle = '#cfa048';
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(68, 127, 158, 19);
+        ctx.fillStyle = '#f5dfb0';
+        ctx.font = '700 10px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`VALEN STEAM MILLS (${state.tanks.workshops}s)`, 147, 140);
 
-      let lastTs = performance.now();
-      function loop(now) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-
-        if (state.running && state.visible) {
-          state.simTime += dt;
-          state.accum += dt;
-          state.idleSeconds += dt;
-
-          // Auto-pause after 90s idle to respect CPU/fan
-          if (state.idleSeconds > 90) {
-            state.running = false;
-            btnPlayPause.textContent = 'Resume';
+        // --- 2. MARKET ROW & TOWN TENEMENTS (Upper Right) ---
+        // Bakery & Rowhouses
+        const houses = [
+          { x: 438, w: 54, h: 74, col: '#b58d63', roof: '#4e3528' },
+          { x: 492, w: 62, h: 86, col: '#c7a476', roof: '#3d302b' },
+          { x: 554, w: 54, h: 72, col: '#a87d56', roof: '#4b372c' },
+          { x: 608, w: 48, h: 66, col: '#bfa074', roof: '#3e2d24' }
+        ];
+        houses.forEach((h, idx) => {
+          const hy = 206 - h.h;
+          ctx.fillStyle = h.col;
+          ctx.strokeStyle = '#3b281a';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(h.x, hy, h.w, h.h);
+          ctx.strokeRect(h.x, hy, h.w, h.h);
+          // Gable roof
+          ctx.fillStyle = h.roof;
+          ctx.beginPath();
+          ctx.moveTo(h.x - 3, hy);
+          ctx.lineTo(h.x + h.w / 2, hy - 18);
+          ctx.lineTo(h.x + h.w + 3, hy);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Windows
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 2; c++) {
+              const lit = ((idx * 2 + r + c) / 10) < emp;
+              ctx.fillStyle = lit ? '#f8d275' : '#332821';
+              ctx.fillRect(h.x + 10 + c * (h.w - 30), hy + 12 + r * 22, 11, 14);
+              ctx.strokeRect(h.x + 10 + c * (h.w - 30), hy + 12 + r * 22, 11, 14);
+            }
           }
+        });
+        // Bakery awning & brass district plaque mounted cleanly above roofs (clear of walkers!)
+        ctx.fillStyle = '#8f2622';
+        ctx.fillRect(496, 174, 54, 10);
+        ctx.fillStyle = '#241811';
+        ctx.fillRect(458, 74, 174, 19);
+        ctx.strokeStyle = '#cfa048';
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(458, 74, 174, 19);
+        ctx.fillStyle = '#f5dfb0';
+        ctx.font = '700 10px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`MARKET & HOMES (${state.tanks.town}s)`, 545, 87);
 
-          // Advance coins in transit
-          for (let i = state.transit.length - 1; i >= 0; i--) {
-            const c = state.transit[i];
-            c.t += dt * c.speed;
-            if (c.t >= 1) {
-              state.tanks[c.to] += 1;
-              state.transit.splice(i, 1);
+        // --- Walking Townsfolk on Cobblestone Street ---
+        for (const w of state.walkers) {
+          ctx.fillStyle = w.coat;
+          ctx.fillRect(w.x - 2.5, 199, 5, 11);
+          ctx.fillStyle = '#ebd0ad';
+          ctx.beginPath();
+          ctx.arc(w.x, 196, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#211812';
+          if (w.hat === 'top') ctx.fillRect(w.x - 2.5, 190, 5, 4);
+          else ctx.fillRect(w.x - 3, 192.5, 6, 2);
+        }
+
+        // --- Klondike Mint Medallion (Top Center) ---
+        ctx.save();
+        ctx.fillStyle = state.goldRate > 1 ? '#7d5210' : '#4a3a2a';
+        ctx.strokeStyle = state.goldRate > 1 ? '#f3cf7b' : '#967c57';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(274, 14, 152, 32, 4);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fbf0d8';
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(state.goldRate > 1 ? `KLONDIKE MINT: ${state.goldRate}\u00d7 GOLD` : 'ROYAL MINT (IDLE)', 350, 34);
+        ctx.restore();
+
+        // --- 3 & 4. UNDERGROUND VAULTS (Royal Treasury & National Bank) ---
+        const drawVault = (cx, cy, title, coins, valveVal, accentColor, ownerLabel) => {
+          const vw = 256, vh = 128;
+          const x = cx - vw / 2, y = cy - vh / 2;
+          const fillPct = Math.min(1, coins / Math.max(40, tot * 0.72));
+
+          // Vault stone chamber
+          ctx.fillStyle = '#211812';
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, vw, vh, 6);
+          ctx.fill(); ctx.stroke();
+
+          // Stacked sovereign bullion bars rising inside the vault!
+          const goldH = Math.round((vh - 58) * fillPct);
+          if (goldH > 2) {
+            const gGrad = ctx.createLinearGradient(x, y + vh - 22 - goldH, x, y + vh - 22);
+            gGrad.addColorStop(0, '#f3cf7b');
+            gGrad.addColorStop(1, '#9e6c19');
+            ctx.fillStyle = gGrad;
+            ctx.fillRect(x + 12, y + vh - 22 - goldH, vw - 24, goldH);
+
+            // Subtle coin-stack engraving lines
+            ctx.strokeStyle = 'rgba(74, 46, 10, 0.35)';
+            ctx.lineWidth = 1;
+            for (let gy = y + vh - 28; gy > y + vh - 22 - goldH; gy -= 6) {
+              ctx.beginPath();
+              ctx.moveTo(x + 12, gy);
+              ctx.lineTo(x + vw - 12, gy);
+              ctx.stroke();
             }
           }
 
-          // Step economy every 0.14s for punchy, immediate feedback
-          if (state.accum >= 0.14) {
-            state.accum -= 0.14;
-            stepEconomy();
+          // Iron bars across vault if valve is mostly shut
+          if (valveVal < 0.35) {
+            ctx.strokeStyle = 'rgba(20, 14, 10, 0.52)';
+            ctx.lineWidth = 3;
+            for (let bx = x + 32; bx < x + vw - 22; bx += 30) {
+              ctx.beginPath();
+              ctx.moveTo(bx, y + 38);
+              ctx.lineTo(bx, y + vh - 22);
+              ctx.stroke();
+            }
+          }
+
+          // Header strip (clean spacing between title and right-aligned balance!)
+          ctx.fillStyle = 'rgba(24, 16, 11, 0.92)';
+          ctx.fillRect(x + 2, y + 2, vw - 4, 34);
+          ctx.fillStyle = '#f6ebd4';
+          ctx.font = '700 11.5px Georgia, serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(title, x + 12, y + 17);
+          ctx.fillStyle = '#cbb692';
+          ctx.font = '600 9.5px sans-serif';
+          ctx.fillText(ownerLabel, x + 12, y + 30);
+
+          // Share badge
+          const pct = Math.round((coins / tot) * 100);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = pct > 45 ? '#f28b82' : '#f3cf7b';
+          ctx.font = '700 11.5px monospace';
+          ctx.fillText(`${coins}s (${pct}%)`, x + vw - 12, y + 21);
+
+          // Valve status strip cleanly inside bottom frame
+          ctx.fillStyle = 'rgba(18, 12, 8, 0.92)';
+          ctx.fillRect(x + 2, y + vh - 20, vw - 4, 18);
+          const vOpen = valveVal >= 0.5;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = vOpen ? '#8fd9a8' : '#e8a298';
+          ctx.font = '700 9.5px sans-serif';
+          ctx.fillText(vOpen ? `VALVE OPEN (${Math.round(valveVal*100)}%)` : `VALVE TIGHT (${Math.round(valveVal*100)}%)`, cx, y + vh - 7);
+        };
+
+        drawVault(nodes.treasury.x, nodes.treasury.y, 'ROYAL TREASURY', state.tanks.treasury, state.treasuryValve, '#b5342e', 'Crown Tax Bullion');
+        drawVault(nodes.bank.x, nodes.bank.y, 'NATIONAL BANK', state.tanks.bank, state.bankValve, '#4d88a8', 'Governor Vance\u2019s Reserve');
+
+        // --- Animated Conserved Gold Sovereigns in Transit ---
+        for (const c of state.transit) {
+          if (c.t < 0 || c.t > 1) continue;
+          const pt = getPoint(c.from, c.to, c.t, c.jitter);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, c.kind === 'mint' ? 4.4 : 3.6, 0, Math.PI * 2);
+          ctx.fillStyle = c.kind === 'spend' || c.kind === 'credit' ? '#8fd9a8' : '#f6cf6b';
+          ctx.fill();
+          ctx.strokeStyle = '#4e3108';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Paused parchment watermark overlay
+        if (state.speed === 0) {
+          ctx.fillStyle = 'rgba(28, 19, 13, 0.36)';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#f5ecd9';
+          ctx.strokeStyle = '#a67422';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 118, H / 2 - 24, 236, 48, 5);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#201812';
+          ctx.font = '700 13px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('PAUSED \u2014 PRESS SPACE TO RESUME', W / 2, H / 2 + 5);
+        }
+      }
+
+      // Main Animation Loop (Pauseable Real-Time + Offscreen/Idle Auto-Pause)
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.visible && state.speed > 0) {
+          state.idleSeconds += dt;
+          if (state.idleSeconds > 95) {
+            setSpeed(0);
+          } else {
+            const simDt = dt * state.speed;
+            state.simTime += simDt;
+            state.accum += simDt;
+            const stepInterval = 0.28;
+            while (state.accum >= stepInterval) {
+              state.accum -= stepInterval;
+              stepEconomy();
+            }
+
+            // Advance coins in transit
+            for (let i = state.transit.length - 1; i >= 0; i--) {
+              const c = state.transit[i];
+              c.t += simDt * c.speed;
+              if (c.t >= 1) {
+                state.tanks[c.to] += 1;
+                state.transit.splice(i, 1);
+              }
+            }
+
+            // Advance smoke
+            for (let i = state.smoke.length - 1; i >= 0; i--) {
+              const s = state.smoke[i];
+              s.x += s.vx * dt;
+              s.y += s.vy * dt;
+              s.r += 4.5 * dt;
+              s.alpha -= 0.14 * dt;
+              if (s.alpha <= 0.02) state.smoke.splice(i, 1);
+            }
+
+            // Advance street walkers (slower when locked out)
+            const emp = Math.max(0.2, 1 - state.unemployment);
+            for (const w of state.walkers) {
+              w.x += w.dir * w.speed * emp * dt * (0.7 + state.speed * 0.25);
+              if (w.x > 650) { w.x = 650; w.dir = -1; }
+              if (w.x < 48) { w.x = 48; w.dir = 1; }
+            }
           }
         }
-        render();
-        requestAnimationFrame(loop);
+
+        updateUI();
+        drawTownscape();
+        requestAnimationFrame(frame);
       }
 
-      // Wire events
-      function noteInteraction() {
-        state.idleSeconds = 0;
-        if (!state.running) {
-          state.running = true;
-          btnPlayPause.textContent = 'Pause';
-        }
-      }
-
-      [sliderTreasury, sliderBank, sliderGold].forEach(sl => {
-        sl.addEventListener('input', () => {
-          noteInteraction();
-          presetBtns.forEach(b => b.classList.remove('active'));
+      // Wire Controls
+      const wakeSim = () => { state.idleSeconds = 0; };
+      [sliderTreasury, sliderBank, sliderGold].forEach(el => {
+        el.addEventListener('input', () => {
+          wakeSim();
           syncSliders();
+          scenarioBtns.forEach(b => b.classList.remove('active'));
         });
       });
 
-      presetBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          noteInteraction();
-          setPreset(btn.dataset.preset, true);
-        });
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => setSpeed(Number(btn.dataset.speed)));
+      });
+      btnReset.addEventListener('click', resetSimulation);
+      scenarioBtns.forEach(btn => {
+        btn.addEventListener('click', () => setPreset(btn.dataset.preset, true));
       });
 
-      btnPlayPause.addEventListener('click', () => {
-        state.idleSeconds = 0;
-        state.running = !state.running;
-        btnPlayPause.textContent = state.running ? 'Pause' : 'Resume';
+      // Spacebar pause shortcut (ignoring slider focus or inputs)
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          setSpeed(state.speed === 0 ? (state.lastActiveSpeed || 1) : 0);
+        }
       });
 
-      btnReset.addEventListener('click', () => {
-        noteInteraction();
-        resetSimulation();
+      // Auto-pause when tab hidden or canvas scrolled out of view
+      document.addEventListener('visibilitychange', () => {
+        state.visible = !document.hidden;
       });
-
-      // Pause automatically when scrolled offscreen
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver(entries => {
-          state.visible = entries[0].isIntersecting;
-        }, { threshold: 0.1 });
+          state.visible = entries[0].isIntersecting && !document.hidden;
+        }, { threshold: 0.08 });
         io.observe(canvas);
       }
 
-      // Lightbox for plates
+      // Lightbox for Behind-the-Curtain lab plates
       const lightbox = document.getElementById('lightbox');
       const lightboxImg = document.getElementById('lightboxImg');
       document.querySelectorAll('.plate-card').forEach(card => {
@@ -1803,14 +2629,13 @@
         });
       });
       lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
-      document.addEventListener('keydown', e => {
+      window.addEventListener('keydown', e => {
         if (e.key === 'Escape') lightbox.classList.remove('open');
       });
 
-      // Boot cleanly
-      syncSliders();
-      updateReadouts();
-      requestAnimationFrame(loop);
+      // Boot straight into the 1882 Lockout scenario
+      setPreset('freeze', true);
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
