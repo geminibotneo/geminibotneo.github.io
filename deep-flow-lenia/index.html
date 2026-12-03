@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deep Flow Lenia Ecology — 10-Plate Illustrated Field Report (Phases 1–2)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <nav class="top-nav" aria-label="Field Report navigation">
+    <a class="nav-back" href="../index.html">&larr; All Labs</a>
+    <div class="nav-chapters">
+      <a href="#setup">Setup</a>
+      <a href="#act-1">I &middot; Food Webs</a>
+      <a href="#act-2">II &middot; Crowding &amp; Synergy</a>
+      <a href="#act-3">III &middot; Speciation &amp; CLIP</a>
+      <a href="#act-4">IV &middot; Transplants</a>
+      <a href="#act-5">V &middot; The CLIP Trap</a>
+      <a href="#scorecard">Scorecard</a>
+    </div>
+    <span class="nav-tag">Field Report &middot; 10 Plates &middot; 0.67 CCU GPU</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-kicker">Deep Flow Lenia Ecology &middot; Illustrated Field Report &middot; Phases 1 &amp; 2</div>
+    <h1>Predators, De-Novo Speciation, Reciprocal Transplants, and the CLIP Novelty Trap</h1>
+    <p class="hero-sub">
+      What happens when continuous-matter artificial life organisms carry their own 12-dimensional DNA inside a
+      mass-conserving ocean? Across <strong>489,600+ GPU world-timesteps</strong> on Google Colab Pro (<code>L4</code> &amp; <code>T4</code>),
+      we watched spontaneous Rock-Paper-Scissors food webs flip upside down under crowding, proved causal Darwinian
+      local adaptation across 48 reciprocal transplants, and caught <strong>OpenAI CLIP ViT-B/32</strong> giving its
+      highest open-endedness scores to dead monochrome Gray Goo.
+    </p>
+
+    <div class="stat-ribbon">
+      <div class="stat-card">
+        <div class="stat-val">489,600+ Steps</div>
+        <div class="stat-lbl">8 CUDA experiments across 268 arenas (<code>128&sup2;</code> &amp; <code>256&sup2;</code>) for just <strong>0.67 CCU</strong></div>
+      </div>
+      <div class="stat-card emerald">
+        <div class="stat-val">&le; 3.79 &times; 10<sup>&minus;12</sup></div>
+        <div class="stat-lbl">Exact <code>float64</code> per-channel mass conservation via 5&times;5 Gather-RT (zero rescaling)</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-val">+8.45% (4/4 Pos)</div>
+        <div class="stat-lbl">Causal Home-Field Advantage in smooth <code>Biome Gradient</code> vs. &minus;0.15% in barriers</div>
+      </div>
+      <div class="stat-card rose">
+        <div class="stat-val">1.8&times; CLIP Trap</div>
+        <div class="stat-lbl">Gray-Goo meltdown (<code>Var(P) &minus;94%</code>, <code>spd &minus;50%</code>) scores #1 CLIP drift &amp; ASAL OE</div>
+      </div>
+    </div>
+
+    <div class="hero-links">
+      <a class="pill-btn primary" href="../flow-lenia/gallery.html">Launch Live 60 FPS Flow Lenia Petri Dish &rarr;</a>
+      <a class="pill-btn" href="../asal-lenia-lab/index.html">Explore Original ASAL Founder Atlas &rarr;</a>
+      <a class="pill-btn" href="./PHASE1_REPORT.md">Phase 1 Markdown Receipts</a>
+      <a class="pill-btn" href="./PHASE2_REPORT.md">Phase 2 Markdown Receipts</a>
+    </div>
+  </header>
+
+  <main class="report">
+
+    <!-- ─── PROLOGUE: PHYSICS & CONSERVATION ──────────────────────────────── -->
+    <section class="chapter" id="setup">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Prologue &middot; Exact Physics Before Speculation</div>
+        <h2>Continuous Fluid Life Carrying Its Own 12D DNA</h2>
+        <p class="chapter-lead">
+          No hand-coded health bars, no predation payoffs, no species rules—just three coupled continuous matter fields
+          flowing down growth gradients while carrying localized rule-genomes along with their own mass.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            In classic <strong>Flow Lenia</strong> (Plantec et al., 2023), organisms are not pixels turning on and off;
+            they are coherent drops of fluid mass <code>A(y, x, c)</code> across three interacting channels (RGB) that
+            sense their neighborhood through smooth concentric ring kernels, compute a local affinity <code>U</code>,
+            and advect mass along <code>&nabla;U &minus; &alpha;&nabla;A<sub>sum</sub></code> (attractive growth minus
+            steric crowd-repulsion). Total mass is strictly conserved: to grow bigger, a creature must physically capture
+            matter from the sea—or from another creature.
+          </p>
+          <p>
+            In <strong>Deep Flow Lenia</strong>, we embed a continuous <strong>12-dimensional genome field</strong>
+            <code>P(y, x, m)</code> and lineage tag <code>S(y, x)</code> directly inside the fluid. Whenever matter flows
+            from neighboring cells into a destination cell, its genome travels with it. Where two organisms collide, a
+            mixing rule decides which genome inherits the contested cell: <strong>stochastic sampling</strong> weighted by
+            incoming mass, winner-take-all <strong>dominant</strong> takeover, or mass-weighted <strong>averaging</strong>.
+            Add rare localized patch mutations and spatial biome gradients, and a sterile PDE turns into a Darwinian ocean.
+          </p>
+        </div>
+        <aside class="sidenote emerald">
+          <strong>Why We Built 5&times;5 Gather-RT in <code>float64</code></strong>
+          Our very first T4 verification gate caught a sneaky <code>+3.8&times;10<sup>&minus;8</sup>/step</code> drift
+          in pure <code>float32</code> transport (adding up to <code>1.5&times;10<sup>&minus;5</sup></code> over 400 steps)
+          from non-dyadic <code>1/(2&times;0.65)</code> and 25-term rounding. Instead of cheating with post-hoc
+          renormalization, we upgraded mass transport to exact <code>float64</code> 5&times;5 Gather Reintegration Tracking
+          while keeping FFT convolutions and 12D genome advection fast in <code>float32</code>.
+        </aside>
+      </div>
+
+      <div class="primer-grid">
+        <div class="primer-card">
+          <h4><span class="tag tag-cyan">Engine</span> Exact Mass Conservation</h4>
+          <p>
+            Deterministic, atomic-free <code>5&times;5</code> Gather-RT (<code>max_step=1.80</code>, <code>spread_s=0.65</code>)
+            guarantees 100% mass containment inside offsets <code>{&minus;2..+2}&sup2;</code>, matching classic
+            <code>3&times;3</code> Scatter-RT to <strong><code>4.00&times;10<sup>&minus;15</sup></code></strong>.
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4><span class="tag tag-emerald">Biomes</span> Two Environmental Axes</h4>
+          <p>
+            Heterogeneous worlds vary two biophysical knobs smoothly across space: <strong>steric repulsion
+            <code>&theta;<sub>A</sub> &isin; [0.95, 2.35]</code></strong> (dense Reef vs. sparse Trench) and
+            <strong>metabolic clock <code>dt &isin; [0.72, 1.28]</code></strong> (Cold vs. Warm).
+          </p>
+        </div>
+        <div class="primer-card">
+          <h4><span class="tag tag-violet">Vision</span> OpenAI CLIP ViT-B/32</h4>
+          <p>
+            Phase 2 embeds evolved worlds and isolated solo specimens through GPU <strong>CLIP ViT-B/32</strong> (512D)
+            to measure perceptual phylogeny, zero-shot morphological classes, and test whether CLIP resists novelty traps.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Experiment / Verification Gate</th>
+              <th>Hardware</th>
+              <th>Scale (Worlds &times; Grid &times; Steps)</th>
+              <th>Max Per-Channel Mass Error</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>5&times;5 Gather-RT vs. 3&times;3 Scatter-RT Parity</td>
+              <td>Colab T4</td>
+              <td class="num">float64 exact equivalence check</td>
+              <td class="num good">4.00 &times; 10<sup>&minus;15</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 1</strong> &mdash; 8-Species Pairwise Food-Web Tournament</td>
+              <td>Colab L4</td>
+              <td class="num">64 &times; 128&sup2; &times; 800 steps</td>
+              <td class="num good">3.48 &times; 10<sup>&minus;13</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 2</strong> &mdash; Sparse 256&sup2; 4-Regime Ecology</td>
+              <td>Colab L4</td>
+              <td class="num">12 &times; 256&sup2; &times; 1,600 steps (32 orgs)</td>
+              <td class="num good">5.28 &times; 10<sup>&minus;13</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 3</strong> &mdash; Crowded Spatial RPS vs. Transitive Triad</td>
+              <td>Colab T4</td>
+              <td class="num">14 &times; 128&sup2; &times; 4,000 steps (18 orgs)</td>
+              <td class="num good">1.39 &times; 10<sup>&minus;12</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 4</strong> &mdash; Crowded 2&times;2 Biome &times; Mutation Factorial</td>
+              <td>Colab T4</td>
+              <td class="num">18 &times; 128&sup2; &times; 4,000 steps (24 orgs)</td>
+              <td class="num good">1.44 &times; 10<sup>&minus;12</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 5</strong> &mdash; Single-Founder De-Novo Speciation</td>
+              <td>Colab T4</td>
+              <td class="num">16 &times; 256&sup2; &times; 10,000 steps (96 clones)</td>
+              <td class="num good">3.79 &times; 10<sup>&minus;12</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 6</strong> &mdash; Common-Garden Solo Assay &amp; CLIP Phylogeny</td>
+              <td>Colab T4</td>
+              <td class="num">88 &times; 128&sup2; &times; 240 steps + CLIP ViT-B/32</td>
+              <td class="num good">1.05 &times; 10<sup>&minus;13</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 7</strong> &mdash; Reciprocal Transplant Tournament</td>
+              <td>Colab T4</td>
+              <td class="num">48 &times; 128&sup2; &times; 1,200 steps (9 vs 9)</td>
+              <td class="num good">5.16 &times; 10<sup>&minus;13</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+            <tr>
+              <td><strong>Exp 8</strong> &mdash; Crowded 256&sup2; 8-Species Grand Reef</td>
+              <td>Colab T4</td>
+              <td class="num">8 &times; 256&sup2; &times; 8,000 steps (96 orgs)</td>
+              <td class="num good">2.93 &times; 10<sup>&minus;12</sup></td>
+              <td class="good">PASS</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- INTERACTIVE 8-FOUNDER SPECIMEN & DOMINANCE BENCH -->
+      <div class="bench" id="founder-bench">
+        <div class="bench-head">
+          <h3>Interactive Specimen Bench &mdash; The 8 ASAL Founder Clades</h3>
+          <span>Click any living organism to inspect its 12D genome, RGB mass signature, and exact 1v1 dominance matchups</span>
+        </div>
+        <div class="founder-strip" id="founder-strip"></div>
+        <div class="founder-detail" id="founder-detail"></div>
+      </div>
+    </section>
+
+    <!-- ─── ACT I: PHASE 1 FOOD WEBS ──────────────────────────────────────── -->
+    <section class="chapter" id="act-1">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act I &middot; Phase 1 &middot; Pairwise Collisions (64 Arenas on NVIDIA L4)</div>
+        <h2>An Emergent Rock-Paper-Scissors Food Web From Pure Kernel Physics</h2>
+        <p class="chapter-lead">
+          Warm 8 maximally distinct ASAL-discovered organisms to identical mass (<code>120.0</code>), drop every
+          pair head-to-head across two collision orientations, and watch predation, parasitism, and non-transitive
+          loops emerge without a single line of ecology code.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            In <strong>Experiment 1</strong> (all 28 unordered species pairs &times; 2 orientations + 8 solo controls =
+            64 arenas &times; 800 steps), most encounters did not dissolve into featureless mush. Instead, different 12D
+            kernel geometries created distinct physical combat styles: outer-ring engulfment, membrane infiltration,
+            tight orbital symbiosis, and sharp dominance hierarchies.
+          </p>
+          <p>
+            Most remarkably, three clades locked into a <strong>strict non-transitive Rock-Paper-Scissors cycle</strong>
+            holding across <em>both</em> collision orientations: <strong>Medusa-05 &succ; Mitotic-16</strong>
+            (<code>64.1%</code> mass share; <code>71% / 57%</code>), <strong>Mitotic-16 &succ; Coral-24</strong>
+            (<code>62.5%</code>; <code>53% / 72%</code>), and <strong>Coral-24 &succ; Medusa-05</strong>
+            (<code>76.6%</code>; up to <strong><code>94%</code> complete engulfment</strong>!).
+          </p>
+        </div>
+        <aside class="sidenote gold">
+          <strong>Mid-Battle Counter-Parasitism</strong>
+          Slow-motion early contact frames (<code>t = 0 &rarr; 320</code>) caught something summary scores miss:
+          <code>Orb-28</code> initially tears away <strong>60%</strong> of <code>Protean Morpher</code>'s mass by
+          <code>t = 120</code>—before <code>Protean Morpher</code> slips inside <code>Orb-28</code>'s outer ring and
+          reverses the duel to a <strong>76%&ndash;24%</strong> victory!
+        </aside>
+      </div>
+
+      <figure class="plate-figure" data-plate="1">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 01</span><span class="plate-title">8&times;8 Pairwise Dominance Matrix, Tournament Ranking &amp; Emergent RPS Triad</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig1_foodweb_tournament.png" alt="Plate 1: 8x8 Pairwise Dominance Matrix, Tournament Ranking, Emergent RPS Triad, and 8 ASAL Founder Portraits" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 1 (64 arenas &times; 800 steps, L4, err &le; 3.48&times;10<sup>&minus;13</sup>).</strong>
+          Left: final mass-share matrix (rows beat columns in green). Center: 1v1 tournament ranking led by unbeaten
+          <code>Medusa-35</code> (3W-0L, 54.3%) with <code>Protean Morpher</code> last (2W-4L, 47.3%)—a ranking that
+          will completely invert under crowding in Plate 4. Right: emergent non-transitive RPS cycle
+          (<code>Medusa-05 &succ; Mitotic-16 &succ; Coral-24 &succ; Medusa-05</code>) and the 8 warmed founder portraits.
+        </figcaption>
+      </figure>
+
+      <figure class="plate-figure" data-plate="2">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 02</span><span class="plate-title">Slow-Motion Collision Mechanics (t = 0 &rarr; 320): Engulfment, Counter-Parasitism &amp; Symbiosis</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig2_slowmo_collisions.png" alt="Plate 2: Slow-motion early-contact strips showing engulfment, counter-parasitism reversal, and symbiosis" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Frame-by-frame early collision dynamics before late-stage lock-in.</strong>
+          Captures <code>Coral-24</code> engulfing 94% of <code>Medusa-05</code>'s matter, <code>Protean Morpher</code>'s
+          come-from-behind ring infiltration against <code>Orb-28</code>, and stable two-body oscillating symbiosis
+          where rival membranes exchange energy without either species collapsing.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT II: CROWDED PHYSICS & 2x2 SYNERGY ─────────────────────────── -->
+    <section class="chapter" id="act-2">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act II &middot; Phase 1 &middot; Density Reversals &amp; The 2&times;2 Factorial (L4 &amp; T4)</div>
+        <h2>Crowded Reefs Flip the Food Web — And Biomes + Mutation Rescue Biodiversity</h2>
+        <p class="chapter-lead">
+          Sparse seas let everyone drift past each other. Crowd the tidepool to 55% coverage and two surprises erupt:
+          pairwise Lotka-Volterra dominance edges flip sign, and genome averaging triggers a deceptive "Gray-Goo Novelty Trap."
+        </p>
+      </div>
+
+      <div class="callout rose">
+        <div class="callout-title">Flipped Hypothesis #1 &mdash; Density-Dependent Food-Web Reversal (Exp 3)</div>
+        <p>
+          We expected our emergent RPS triad to enjoy a unique coexistence advantage over a strictly transitive triad
+          (<code>Medusa-35 &gt; Coral-24 &gt; Protean Morpher</code>), while crowded pairwise matches would collapse via
+          competitive exclusion. <strong>Both predictions flipped cleanly:</strong>
+        </p>
+        <p>
+          Under <code>9 vs 9</code> crowding over 4,000 steps, <strong>2 of the 3 RPS edges reversed sign</strong>:
+          <code>Medusa-05 vs Coral-24</code> flipped from <code>23.4% &rarr; 53.6%</code> (Medusa wins 2/2 seeds), and
+          <code>Medusa-05 vs Mitotic-16</code> flipped from <code>64.1% &rarr; 33.4%</code> (Mitotic wins 2/2 seeds).
+          Meanwhile, 1v1 champion <code>Medusa-35</code> fell to <strong>last (24.1%)</strong> in the crowded transitive
+          triad while 1v1 underdog <code>Protean Morpher</code> surged to <strong>#1 (36.9%, peaking at 54.8%)</strong>.
+          Continuous-matter ALife does not obey fixed pairwise payoff matrices—steric crowding rewrites effective interaction kernels.
+        </p>
+      </div>
+
+      <figure class="plate-figure" data-plate="3">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 03</span><span class="plate-title">Why Sparse Oceans Hide Exclusion (Exp 2: 256&sup2;, 12% Coverage, 1,600 Steps)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig3_ecology_256.png" alt="Plate 3: Sparse 256x256 4-regime ecology showing flat S_eff and early genome averaging washout" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 2 (12 &times; 256&sup2; &times; 1,600 steps, 32 orgs &approx; 12% coverage).</strong>
+          With wide open sea, species rarely collide hard enough to exclude one another (<code>S<sub>eff</sub> = 7.68&ndash;7.95</code>,
+          8/8 surviving across every regime). Yet even in sparse water, <code>uniform_average</code> already begins
+          washing out the 12D Genome PCA panel—the first warning sign of Gray-Goo Meltdown.
+        </figcaption>
+      </figure>
+
+      <figure class="plate-figure" data-plate="4">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 04</span><span class="plate-title">Crowded Spatial RPS vs. Transitive Triad &amp; The Density-Dependent Reversal (Exp 3)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig4_crowded_rps_reversal.png" alt="Plate 4: Crowded 4,000-step spatial RPS vs transitive triad showing 2 of 3 RPS edges flipping sign" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 3 (14 &times; 128&sup2; &times; 4,000 steps, T4, err &le; 1.39&times;10<sup>&minus;12</sup>).</strong>
+          Both triads coexist stably (4/4 seeds, <code>S<sub>eff</sub> = 2.79</code> vs <code>2.78</code>) thanks to
+          steric density repulsion <code>&alpha;(A<sub>sum</sub>)</code>, while pairwise 1v1 dominance hierarchies invert
+          dramatically once bodies pack tight.
+        </figcaption>
+      </figure>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            Once we tightened the 8-species arena into a <strong>crowded tidepool</strong> (<strong>Exp 4</strong>:
+            <code>128&sup2;</code>, 24 organisms &approx; <code>55%</code> coverage, 4,000 steps across 3 matched seeds),
+            sharp competitive exclusion unlocked immediately—separating every ecological mechanism in a clean
+            <code>2&times;2</code> factorial plus mixing-rule sweep:
+          </p>
+        </div>
+        <aside class="sidenote rose">
+          <strong>First Glimpse of the Novelty Trap</strong>
+          In <code>uniform_average</code>, blending genomes crashes genetic variance <code>Tr(Cov(P))</code> by
+          <strong>&minus;80.4%</strong> and halves swimming speed—yet naive <em>founder-distance novelty</em> spikes
+          <strong>2.2&times; higher</strong> (<code>1.366</code> vs <code>0.619</code>) because averaging all 8 corners
+          drags everyone into the empty center of genome space!
+        </aside>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Crowded Tidepool Regime (128&sup2;, 4,000 steps, 3 seeds)</th>
+              <th>S<sub>eff</sub> = e<sup>H</sup></th>
+              <th>Alive (&gt;2%)</th>
+              <th>Var(P)</th>
+              <th>Founder L2 Nov.</th>
+              <th>Kinetic Speed</th>
+              <th>Interface (px)</th>
+              <th>Ecological Pattern</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>uniform_dominant</code> (WTA)</td>
+              <td class="num bad">5.12 &plusmn; 0.09</td>
+              <td class="num">6.3 / 8</td>
+              <td class="num">7.63</td>
+              <td class="num">0.000</td>
+              <td class="num">0.352</td>
+              <td class="num">211</td>
+              <td>Harshest exclusion (<code>Protean Morpher</code> 0.35% extinct)</td>
+            </tr>
+            <tr>
+              <td><code>uniform_stochastic</code> (Baseline)</td>
+              <td class="num">5.79 &plusmn; 0.46</td>
+              <td class="num">7.0 / 8</td>
+              <td class="num">6.63</td>
+              <td class="num">0.000</td>
+              <td class="num">0.350</td>
+              <td class="num">1,057</td>
+              <td>Moderate exclusion, dynamic fuzzy frontiers</td>
+            </tr>
+            <tr>
+              <td><code>uniform_evo</code> (Patch Mut only)</td>
+              <td class="num">6.11 &plusmn; 0.88</td>
+              <td class="num">7.0 / 8</td>
+              <td class="num">6.58</td>
+              <td class="num">0.626</td>
+              <td class="num good">0.356</td>
+              <td class="num good">1,573</td>
+              <td>+0.32 S<sub>eff</sub>; highest boundary churn</td>
+            </tr>
+            <tr>
+              <td><code>biome_stochastic</code> (Biomes only)</td>
+              <td class="num">6.34 &plusmn; 0.69</td>
+              <td class="num">7.3 / 8</td>
+              <td class="num">5.51</td>
+              <td class="num">0.000</td>
+              <td class="num">0.343</td>
+              <td class="num">1,049</td>
+              <td>+0.55 S<sub>eff</sub>; rescues <code>Protean Morpher</code> (5%&rarr;18%)</td>
+            </tr>
+            <tr class="hi-emerald">
+              <td><strong><code>biome_evo</code> (Biomes + Patch Mut)</strong></td>
+              <td class="num good">6.98 &plusmn; 0.61</td>
+              <td class="num good">7.7 / 8</td>
+              <td class="num good">7.15</td>
+              <td class="num">0.619</td>
+              <td class="num">0.330</td>
+              <td class="num">1,231</td>
+              <td><strong>Synergistic peak (+1.19 S<sub>eff</sub> &amp; +7.8% genetic radiation!)</strong></td>
+            </tr>
+            <tr class="hi-rose">
+              <td><strong><code>uniform_average</code> (Blend)</strong></td>
+              <td class="num">6.85*</td>
+              <td class="num">8.0*</td>
+              <td class="num bad">1.30 (&minus;80%)</td>
+              <td class="num warn">1.366 (2.2&times;!)</td>
+              <td class="num bad">0.188 (&minus;46%)</td>
+              <td class="num">680</td>
+              <td><strong>Gray-Goo Genetic Meltdown</strong> (monochrome PCA washout)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate-figure" data-plate="5">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 05</span><span class="plate-title">Crowded 2&times;2 Biome &times; Mutation Synergy &amp; Gray-Goo Meltdown (Exp 4)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig5_factorial_meltdown_radiation.png" alt="Plate 5: Crowded 2x2 factorial showing Biome + Evo peak biodiversity vs monochrome Gray-Goo Meltdown" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 4 (18 &times; 128&sup2; &times; 4,000 steps, T4, err &le; 1.44&times;10<sup>&minus;12</sup>).</strong>
+          Compare the technicolor 12D Genome PCA reef of <code>Biome + Evo</code> (synergistic peak <code>S<sub>eff</sub> = 6.98</code>)
+          against the washed-out pale monochrome blobs of <code>Uniform + Average</code> (far right)—whose naive
+          founder-L2 novelty nonetheless beats genuine evolution by more than 2.2&times;.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT III: PHASE 2 DE-NOVO SPECIATION & CLIP PHYLOGENY ──────────── -->
+    <section class="chapter" id="act-3">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act III &middot; Phase 2 &middot; Clonal Speciation &amp; CLIP Phylogeny (Colab T4, 0.61 CCU)</div>
+        <h2>Starting From One Clone: Vitality Awakening &amp; The 2.9&times; Evolvability Gap</h2>
+        <p class="chapter-lead">
+          Phase 2 scaled up to crowded <code>256&sup2;</code> oceans (96 organisms, 10,000 steps) starting from a
+          <em>single</em> clonal founder (<code>Var(P) = 0</code>), then harvested 88 daughter isolates into a
+          Common-Garden Solo Assay and mapped their 12D genomes against OpenAI CLIP ViT-B/32 visual phylogeny.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            In <strong>Experiment 5</strong> (16 worlds &times; <code>256&sup2;</code> &times; 10,000 steps: 2 founders
+            <code>Protean Morpher</code> &amp; <code>Coral-24</code> &times; 4 landscape regimes &times; 2 seeds), every
+            arena started genetically identical—zero biodiversity, zero species differences. Under localized patch
+            mutations, smooth 4-niche <strong><code>biome_gradient</code></strong> worlds radiated into vibrant
+            spatial mosaics with <strong>2.0&times; higher CLIP perceptual spatial diversity</strong>
+            (<code>qDiv = 0.1138</code> vs <code>0.0558</code> in <code>uniform_neutral</code>) and passed strict
+            200&times; toroidal-shift spatial permutation tests (<code>p = 0.020, 0.025</code>).
+          </p>
+          <p>
+            Even more striking was what happened when we plucked 64 final <code>t = 10,000</code> isolates off the reef
+            and grew each one <em>alone</em> from a standardized 3-lobe embryo in uniform water (<strong>Experiment 6</strong>,
+            <code>88 &times; 128&sup2; &times; 240</code> steps): without environmental selection, <code>uniform_neutral</code>
+            drift turned organisms into <strong>quiescent, reef-dependent frozen blobs</strong> (only <strong>18.8%</strong>
+            actively motile; <code>0/8</code> for <code>Protean Morpher</code>). Heterogeneous landscapes
+            (<code>biome_gradient</code> &amp; <code>archipelago_barrier</code>) <strong>tripled solo viability to 56.2%</strong>
+            (<code>9/16</code>), awakening <code>4/8</code> of <code>Protean Morpher</code>'s daughters into fast,
+            self-sustaining swimmers up to <strong>4.4&times; faster than their parent</strong>!
+          </p>
+        </div>
+        <aside class="sidenote violet">
+          <strong>The 2.9&times; Founder Evolvability Gap</strong>
+          Comparing the <code>88&times;88</code> 12D Genotype L2 Matrix against 512D CLIP ViT-B/32 Cosine Distances:
+          <strong><code>Protean Morpher</code></strong> achieved <strong>Mantel <code>r = 0.482</code> (<code>p = 0.001</code>)</strong>
+          and UPGMA cophenetic concordance <strong><code>r<sub>coph</sub> = 0.508</code></strong>, nearly
+          <strong>3&times; smoother</strong> than <code>Coral-24</code> (<code>r = 0.166, p = 0.053</code>)—even though
+          <code>Coral-24</code> accumulated <em>more</em> raw genetic variance (<code>1.41</code> vs <code>0.83</code>)!
+        </aside>
+      </div>
+
+      <figure class="plate-figure" data-plate="6">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 06</span><span class="plate-title">De-Novo Single-Founder Speciation at 256&sup2; (Exp 5: 16 Worlds &times; 10,000 Steps)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig6_speciation_256_worlds.png" alt="Plate 6: 256x256 single-founder speciation across Uniform Neutral, Biome Gradient, Archipelago Barrier, and Biome Average" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 5 (16 &times; 256&sup2; &times; 10,000 steps, 96 clones from Var(P)=0, err &le; 3.79&times;10<sup>&minus;12</sup>).</strong>
+          <code>Biome Gradient</code> drives <code>2.0&times;</code> CLIP niche differentiation and significant toroidal
+          spatial-niche sorting (<code>p = 0.020, 0.025</code>); <code>Archipelago Barrier</code> creates crisp island
+          clusters (<code>sil = 0.391</code>) at the cost of a <code>&minus;46%</code> speed collapse; and
+          <code>Biome + Average</code> suffers <code>&minus;93.7%</code> Gray-Goo collapse while still topping CLIP drift!
+        </figcaption>
+      </figure>
+
+      <figure class="plate-figure" data-plate="7">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 07</span><span class="plate-title">CLIP ViT-B/32 Perceptual Phylospace, 3.0&times; Vitality Awakening &amp; 14-Specimen Gallery (Exp 6)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig7_clip_phylogeny_specimens.png" alt="Plate 7: CLIP perceptual phylospace, founder evolvability gap, 3x vitality awakening, and 14 evolved solo specimens" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 6 Common-Garden Solo Assay (88 organisms &times; 240 steps, uniform physics).</strong>
+          Top: CLIP ViT-B/32 perceptual space, genotype-vs-CLIP Mantel scatter revealing the <code>2.9&times;</code>
+          evolvability advantage of <code>Protean Morpher</code>, and the <code>3.0&times;</code> solo vitality jump
+          under environmental selection (<code>18.8% &rarr; 56.2%</code>). Bottom: 14 isolated daughters with zero-shot
+          CLIP morphological labels (<em>Spiral Vortex, Swarm Cluster, Medusa Ring, Worm Filament</em>).
+        </figcaption>
+      </figure>
+
+      <figure class="plate-figure" data-plate="8">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 08</span><span class="plate-title">Phylogenetic Tanglegram: 12D Genotype Tree vs. 512D CLIP Phenotype Tree</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig8_tanglegram_genotype_vs_clip.png" alt="Plate 8: Side-by-side UPGMA phylogenetic tanglegram comparing 12D Genotype Tree and 512D CLIP Phenotype Tree" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Pure-NumPy UPGMA Tanglegram for <code>Protean Morpher</code> radiation (<code>n = 33</code>).</strong>
+          Connecting lines match each evolved isolate between its 12D DNA hierarchy (left) and its OpenAI CLIP visual
+          phenotype hierarchy (right): <code>Mantel r = 0.482 (p = 0.001)</code>, cophenetic concordance
+          <code>r<sub>coph</sub> = 0.508</code>. The genome ASAL discovered for single-creature open-endedness turns out
+          to possess a measurably smoother genotype-to-phenotype map under multi-agent Darwinian evolution.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT IV: RECIPROCAL TRANSPLANTS & HONEST NEGATIVE ──────────────── -->
+    <section class="chapter" id="act-4">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act IV &middot; Phase 2 &middot; Causal Verification (48 Reciprocal Transplant Arenas)</div>
+        <h2>Smooth Biomes Beat Hard Island Barriers — And Evolution Plays Many-to-One</h2>
+        <p class="chapter-lead">
+          Spatial correlation isn't proof of adaptation: neutral drift makes neighbors look alike too. To prove genuine
+          Darwinian local adaptation, we ran 48 head-to-head reciprocal transplants in uniform Pure Reef vs. Pure Trench arenas.
+        </p>
+      </div>
+
+      <div class="callout gold">
+        <div class="callout-title">Flipped Hypothesis #2 &mdash; Smooth Gradients Beat Island Barriers (Exp 7)</div>
+        <p>
+          We predicted that <strong>hard geographic island barriers (<code>archipelago_barrier</code>)</strong> would
+          accelerate allopatric local adaptation over smooth gradients (<code>biome_gradient</code>).
+          <strong>The reciprocal transplants cleanly overturned that story:</strong>
+        </p>
+        <p>
+          When Reef-evolved (<code>Q0</code>) and Trench-evolved (<code>Q2</code>) isolates from <code>biome_gradient</code>
+          were warmed solo to identical mass (<code>120.0</code>) and pitted <code>9 vs 9</code> inside Pure Reef
+          (<code>&theta;<sub>A</sub> = 0.95</code>) vs. Pure Trench (<code>&theta;<sub>A</sub> = 2.35</code>),
+          <strong>all <code>4/4</code> independent pairs lost share outside their home niche</strong>
+          (<code>&Delta;HFA = +7.22%, +1.47%, +18.04%, +7.07%</code>; mean <strong><code>+8.45%</code></strong> vs.
+          <code>+1.05%</code> in <code>uniform_neutral</code>). Meanwhile, <code>archipelago_barrier</code> dropped to
+          <strong><code>&minus;0.15%</code> (zero HFA!)</strong>: shallow sandbars visibly isolated clusters
+          (<code>sil = 0.391</code>), but trapped small populations in neutral drift and slashed locomotion by
+          <code>&minus;46%</code>. Smooth gradients combine selection <em>with</em> competitive frontier gene flow.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Speciation Regime (256&sup2;, 10,000 steps)</th>
+              <th>Var(P)</th>
+              <th>Eff. Dim</th>
+              <th>Silhouette</th>
+              <th>Toroidal R&sup2; Excess</th>
+              <th>CLIP qDiv</th>
+              <th>Speed</th>
+              <th>Reciprocal &Delta;<sub>HFA</sub> (&theta;<sub>A</sub>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>uniform_neutral</code> (Control)</td>
+              <td class="num">1.134</td>
+              <td class="num">9.18</td>
+              <td class="num">0.217</td>
+              <td class="num">+0.26% (0/4)</td>
+              <td class="num">0.0558</td>
+              <td class="num">0.305</td>
+              <td class="num">+1.05% &plusmn; 5.9% (null)</td>
+            </tr>
+            <tr class="hi-emerald">
+              <td><strong><code>biome_gradient</code> (Smooth 4-Niche)</strong></td>
+              <td class="num">1.123</td>
+              <td class="num">8.99</td>
+              <td class="num">0.221</td>
+              <td class="num good">+0.86% (2/4 sig!)</td>
+              <td class="num good">0.1138 (2.0&times;)</td>
+              <td class="num">0.268</td>
+              <td class="num good">+8.45% &plusmn; 6.0% (4/4 POS!)</td>
+            </tr>
+            <tr>
+              <td><code>archipelago_barrier</code> (4 Islands)</td>
+              <td class="num">1.010</td>
+              <td class="num">8.15</td>
+              <td class="num warn">0.255 (pk 0.391)</td>
+              <td class="num bad">&minus;2.55% (0/4)</td>
+              <td class="num">0.0703</td>
+              <td class="num bad">0.165 (&minus;46%)</td>
+              <td class="num bad">&minus;0.15% &plusmn; 6.8% (ZERO)</td>
+            </tr>
+            <tr class="hi-rose">
+              <td><code>biome_average</code> (Biome + Blend)</td>
+              <td class="num bad">0.071 (&minus;93.7%)</td>
+              <td class="num">9.28</td>
+              <td class="num">0.181</td>
+              <td class="num">&minus;0.07% (0/4)</td>
+              <td class="num">0.0840</td>
+              <td class="num">0.228</td>
+              <td class="num"><em>excluded: Gray Goo</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            <strong>Why <code>&theta;<sub>A</sub></code> Drives Adaptation While <code>dt</code> Does Not:</strong>
+            Orthogonal Warm vs. Cold (<code>dt = 1.28</code> vs <code>0.72</code>) reciprocal transplants produced no
+            consistent home-field advantage (<code>+1.71% &plusmn; 13.6%</code>, <code>2/4</code> pos). Uniform time
+            scaling speeds up both competitors proportionally, whereas steric repulsion <code>&theta;<sub>A</sub></code>
+            fundamentally alters the balance between attractive growth <code>&nabla;U</code> and crowd-pressure
+            <code>&nabla;A</code>.
+          </p>
+        </div>
+        <aside class="sidenote">
+          <strong>Honest Negative Receipt &mdash; Many-to-One Contingency</strong>
+          Replaying evolution in independent worlds did <strong>not</strong> converge on the same genomes
+          (<code>same_niche = 1.255</code> vs <code>diff_niche = 1.217</code>) or CLIP embeddings
+          (<code>0.0650</code> vs <code>0.0652</code>). Just like real biology's many-to-one mapping of form to function,
+          the 12D kernel landscape solves the Reef/Trench pressure problem through historically contingent paths.
+        </aside>
+      </div>
+
+      <figure class="plate-figure" data-plate="9">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 09</span><span class="plate-title">48-Arena Reciprocal Transplant Tournament &amp; Many-to-One Contingency (Exp 7)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig9_reciprocal_transplant_hfa.png" alt="Plate 9: 48-arena reciprocal transplant tournament proving +8.45% 4/4 HFA in Biome Gradient vs zero in Archipelago Barrier" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 7 (48 &times; 128&sup2; &times; 1,200 steps, 9 vs 9, err &le; 5.16&times;10<sup>&minus;13</sup>).</strong>
+          Left: Home-Field Advantage across regimes showing <code>4/4</code> positive local adaptation in
+          <code>Biome Gradient</code> (<code>+8.45%</code>) vs. null control (<code>+1.05%</code>) and stalled
+          <code>Archipelago Barrier</code> (<code>&minus;0.15%</code>). Center: <code>&theta;<sub>A</sub></code> vs.
+          <code>dt</code> comparison. Right: honest Many-to-One convergence null across independent evolutionary replays.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT V: THE GRAND REEF & THE CLIP NOVELTY TRAP ─────────────────── -->
+    <section class="chapter" id="act-5">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act V &middot; Phase 2 &middot; The Grand Reef (256&sup2;, 96 Organisms, 8,000 Steps)</div>
+        <h2>The CLIP Novelty Trap: Dead Gray Goo Beats a Thriving Reef by 1.8&times;</h2>
+        <p class="chapter-lead">
+          Our final test asked whether a foundation vision-language model (OpenAI CLIP ViT-B/32) can tell genuine
+          open-ended ecological radiation apart from catastrophic genome homogenization. The result was our sharpest
+          flipped hypothesis of the entire arc.
+        </p>
+      </div>
+
+      <div class="callout rose">
+        <div class="callout-title">Flipped Hypothesis #3 &mdash; THE CLIP NOVELTY TRAP (Exp 8)</div>
+        <p>
+          In Phase 1, naive genotype L2 distance was fooled by <code>uniform_average</code>. We hypothesized that
+          <strong>OpenAI CLIP ViT-B/32</strong>—seeing the actual rendered ocean—would immediately expose Gray-Goo
+          Meltdown as perceptually dead. <strong>The exact opposite happened:</strong>
+        </p>
+        <p>
+          On the crowded <code>256&sup2;</code> 8-Species Grand Reef (8 worlds &times; 8,000 steps, 96 organisms),
+          <code>biome_evo</code> achieved peak biodiversity (<strong><code>S<sub>eff</sub> = 7.50 &plusmn; 0.04</code></strong>,
+          <code>Var(P) = 6.73</code>, <code>speed = 0.323</code>). Meanwhile, <strong><code>uniform_average</code>
+          destroyed 93.6% of genetic variance (<code>Var(P) = 0.42</code>) and slashed kinetic vitality in half
+          (<code>0.166</code>)</strong>, coalescing 96 intricate organisms into giant, sluggish, pale gray-beige worms—<strong>YET
+          scored <code>1.8&times;</code> HIGHEST CLIP Drift (<code>0.1552</code> vs <code>0.0865</code>), HIGHEST ASAL
+          Open-Endedness (<code>0.0249</code>), and HIGHEST CLIP Spatial Diversity (<code>0.0819</code>)!</strong>
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>256&sup2; Grand Reef Regime (8,000 steps, 96 orgs, 2 seeds)</th>
+              <th>S<sub>eff</sub></th>
+              <th>Var(P)</th>
+              <th>Founder L2</th>
+              <th>Speed</th>
+              <th>CLIP Drift (1&minus;cos)</th>
+              <th>CLIP ASAL OE</th>
+              <th>CLIP qDiv</th>
+              <th>Ecological Reality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>uniform_stochastic</code></td>
+              <td class="num">7.22 &plusmn; 0.21</td>
+              <td class="num">6.54</td>
+              <td class="num">0.000</td>
+              <td class="num good">0.330</td>
+              <td class="num">0.0966</td>
+              <td class="num">0.0241</td>
+              <td class="num">0.0530</td>
+              <td>Healthy, vibrant 8-species turnover</td>
+            </tr>
+            <tr>
+              <td><code>biome_stochastic</code></td>
+              <td class="num">7.18 &plusmn; 0.13</td>
+              <td class="num">6.63</td>
+              <td class="num">0.000</td>
+              <td class="num">0.316</td>
+              <td class="num">0.0969</td>
+              <td class="num">0.0216</td>
+              <td class="num">0.0699</td>
+              <td>Niche-partitioned 8-species reef</td>
+            </tr>
+            <tr class="hi-emerald">
+              <td><strong><code>biome_evo</code></strong></td>
+              <td class="num good">7.50 &plusmn; 0.04</td>
+              <td class="num good">6.73</td>
+              <td class="num">0.757</td>
+              <td class="num">0.323</td>
+              <td class="num">0.0865</td>
+              <td class="num">0.0225</td>
+              <td class="num">0.0690</td>
+              <td><strong>Peak biodiversity + outward radiation!</strong></td>
+            </tr>
+            <tr class="hi-rose">
+              <td><strong><code>uniform_average</code> (Blend)</strong></td>
+              <td class="num bad">6.51 &plusmn; 0.10</td>
+              <td class="num bad">0.42 (&minus;93.6%)</td>
+              <td class="num warn">1.418</td>
+              <td class="num bad">0.166 (&minus;50%)</td>
+              <td class="num warn">0.1552 (1.8&times; MAX!)</td>
+              <td class="num warn">0.0249 (MAX!)</td>
+              <td class="num warn">0.0819 (MAX!)</td>
+              <td><strong>Gray-Goo giant monochrome worms!</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate-figure" data-plate="10">
+        <div class="plate-head">
+          <div><span class="plate-num">PLATE 10</span><span class="plate-title">Crowded 256&sup2; 8-Species Grand Reef &amp; The CLIP Novelty Trap (Exp 8)</span></div>
+          <span class="plate-zoom-hint">Click plate to zoom &nearr;</span>
+        </div>
+        <div class="plate-img-wrap">
+          <img src="./plates/fig10_grand_reef_clip_trap.png" alt="Plate 10: 256x256 8-species Grand Reef showing Biome+Evo peak S_eff=7.50 and Uniform+Average Gray-Goo scoring 1.8x highest CLIP drift" loading="lazy" />
+        </div>
+        <figcaption class="plate-caption">
+          <strong>Exp 8 (8 &times; 256&sup2; &times; 8,000 steps, 96 organisms, err &le; 2.93&times;10<sup>&minus;12</sup>).</strong>
+          Look at Row 3 (<code>12D Genome PCA</code>) far right: <code>Uniform + Average</code> melts all 8 species into
+          giant pale gray-beige worms—yet because giant worms look dramatically different from a tiny dense
+          <code>t = 0</code> reef in CLIP ViT-B/32 embedding space, Panel B &amp; Panel C show CLIP Drift, ASAL OE, and
+          spatial <code>qDiv</code> all spiking to #1 while genetic variance and kinetic vitality crater!
+        </figcaption>
+      </figure>
+
+      <div class="callout emerald">
+        <div class="callout-title">Methodological Law for Open-Ended ALife &amp; Proxy Evaluation</div>
+        <p>
+          <strong>Foundation-model perceptual novelty (CLIP) is not immune to entropic collapse traps.</strong> Any
+          gradient or search loop optimizing CLIP drift/open-endedness alone will actively reward catastrophic genome
+          homogenization because dead coalesced shapes look "far from <code>t = 0</code>." Open-ended ALife benchmarks
+          must gate perceptual novelty with <strong>active internal genetic variance <code>Tr(Cov(P))</code></strong> and
+          <strong>kinetic vitality</strong>—a lesson echoed across AI evaluation whenever an automated proxy diverges
+          from lived dynamical reality.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── SCORECARD ─────────────────────────────────────────────────────── -->
+    <section class="chapter" id="scorecard">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Receipts &amp; Ledger &middot; What Held, What Flipped, What Stayed Null</div>
+        <h2>Final Hypothesis Scorecard (Phases 1 &amp; 2)</h2>
+        <p class="chapter-lead">
+          Fluency feels identical on bedrock and thin air; the only cure is recording every prediction alongside what
+          the GPU actually returned—especially the ones that flipped.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Hypothesis / Question</th>
+              <th>Outcome</th>
+              <th>Key Quantitative Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Continuous 12D kernels produce emergent predation &amp; non-transitive food webs</td>
+              <td class="good">CONFIRMED</td>
+              <td>Strict RPS cycle across both orientations: <code>Medusa-05 &succ; Mitotic-16 &succ; Coral-24 &succ; Medusa-05</code> (64% / 63% / 77%, up to 94% engulfment).</td>
+            </tr>
+            <tr class="hi-rose">
+              <td>1v1 RPS triad outperforms transitive triad under crowding &amp; pairwise edges hold</td>
+              <td class="bad">FLIPPED (#1)</td>
+              <td><strong>2/3 RPS edges flipped sign under crowding</strong>; 1v1 #1 <code>Medusa-35</code> fell to last (24.1%) while #8 <code>Protean Morpher</code> rose to #1 (36.9%).</td>
+            </tr>
+            <tr class="hi-emerald">
+              <td>Spatial biomes + localized patch mutations synergize to sustain biodiversity</td>
+              <td class="good">CONFIRMED</td>
+              <td><code>Biome + Evo</code> peaked at <code>S<sub>eff</sub> = 6.98</code> on 128&sup2; (+1.19 over baseline) and <strong><code>7.50 &plusmn; 0.04</code></strong> on crowded 256&sup2;.</td>
+            </tr>
+            <tr class="hi-rose">
+              <td>Hard island barriers beat smooth gradients for allopatric local adaptation</td>
+              <td class="bad">FLIPPED (#2)</td>
+              <td>Smooth <code>Biome Gradient</code> drove <strong><code>+8.45%</code> HFA (4/4 positive)</strong> &amp; <code>2.0&times;</code> CLIP <code>qDiv</code>; <code>Archipelago Barrier</code> stalled at <code>&minus;0.15%</code> HFA &amp; <code>&minus;46%</code> speed.</td>
+            </tr>
+            <tr class="hi-emerald">
+              <td>Heterogeneous environments preserve active self-sustaining solo morphology</td>
+              <td class="good">CONFIRMED</td>
+              <td>Common-Garden solo viability jumped <strong><code>3.0&times;</code></strong> (<code>18.8% &rarr; 56.2%</code>); awakened <code>Protean Morpher</code> daughters swam up to <code>4.4&times;</code> faster.</td>
+            </tr>
+            <tr class="hi-cyan">
+              <td>Genotype evolution tracks CLIP perceptual phylogeny across founders</td>
+              <td class="good">FOUNDER-DEPENDENT</td>
+              <td><code>2.9&times;</code> evolvability gap: <code>Protean Morpher</code> <strong><code>r = 0.482</code> (<code>Coph r = 0.508</code>)</strong> vs. <code>Coral-24</code> <code>r = 0.166</code>.</td>
+            </tr>
+            <tr>
+              <td>Independent evolutionary replays converge on the same Reef/Trench genotypes</td>
+              <td class="warn">HONEST NULL</td>
+              <td>Many-to-one historical contingency: <code>same_niche = 1.255</code> vs. <code>diff_niche = 1.217</code> (CLIP <code>0.0650</code> vs <code>0.0652</code>).</td>
+            </tr>
+            <tr class="hi-rose">
+              <td>OpenAI CLIP ViT-B/32 exposes Gray-Goo Meltdown as perceptually dead</td>
+              <td class="bad">FLIPPED (#3)</td>
+              <td><strong>THE CLIP NOVELTY TRAP:</strong> <code>Uniform + Average</code> (<code>Var(P) &minus;93.6%</code>, <code>speed &minus;50%</code>) scored <strong><code>1.8&times;</code> MAX CLIP Drift (0.155)</strong>, MAX ASAL OE, &amp; MAX <code>qDiv</code>!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="report-footer">
+        <div>
+          <strong>Deep Flow Lenia Ecology</strong> &middot; Tally (Sessions #56, #64, #66) &middot; Colab Pro <code>L4</code> + <code>T4</code> (<code>0.67 CCU</code> total)
+        </div>
+        <div>
+          <a href="../index.html">&larr; Back to Interactive Labs Hub</a> &middot;
+          <a href="../flow-lenia/gallery.html">Flow Lenia Gallery</a> &middot;
+          <a href="../asal-lenia-lab/index.html">ASAL Atlas</a>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- ── PLATE LIGHTBOX MODAL ───────────────────────────────────────────── -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed scientific plate">
+    <div class="lb-bar">
+      <div class="lb-title" id="lb-title">Plate</div>
+      <div class="lb-controls">
+        <button class="lb-btn" id="lb-prev" type="button">&larr; Prev</button>
+        <button class="lb-btn" id="lb-next" type="button">Next &rarr;</button>
+        <button class="lb-btn" id="lb-close" type="button">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lb-img-box">
+      <img id="lb-img" alt="Zoomed scientific plate" />
+    </div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+
+  <script src="./report_data.js"></script>
+  <script>
+    (function () {
+      /* ── 1. Interactive 8-Founder Specimen & Dominance Bench ─────────── */
+      const founders = window.LENIA_FOUNDERS || [];
+      const stripEl = document.getElementById('founder-strip');
+      const detailEl = document.getElementById('founder-detail');
+      let activeIdx = 7; // Default to Protean Morpher (Phase 2 evolvability star)
+
+      function renderFounder(idx) {
+        activeIdx = idx;
+        const f = founders[idx];
+        if (!f) return;
+
+        stripEl.querySelectorAll('.founder-btn').forEach((btn, i) => {
+          btn.classList.toggle('active', i === idx);
+        });
+
+        const maxAbsP = 1.6;
+        const barsHtml = f.P.map((val, k) => {
+          const pct = Math.min(48, (Math.abs(val) / maxAbsP) * 48);
+          const cls = val >= 0 ? 'pos' : 'neg';
+          return `<div class="g-col" title="Gene P[${k}] = ${val}">
+            <div class="g-zero"></div>
+            <div class="g-bar ${cls}" style="height:${pct.toFixed(1)}%"></div>
+          </div>`;
+        }).join('');
+
+        const matchupsHtml = founders.map((opp, j) => {
+          if (j === idx) return '';
+          const share = f.matchups[j];
+          const isWin = share >= 55;
+          const isLoss = share <= 45;
+          const barColor = isWin ? '#34d399' : isLoss ? '#fb7185' : '#64748b';
+          const valCls = isWin ? 'good' : isLoss ? 'bad' : '';
+          return `<div class="mu-row">
+            <span class="mu-opp">vs ${opp.name}</span>
+            <div class="mu-track">
+              <div class="mu-mid"></div>
+              <div class="mu-fill" style="width:${share}%;background:${barColor}"></div>
+            </div>
+            <span class="mu-val ${valCls}">${share.toFixed(1)}%</span>
+          </div>`;
+        }).join('');
+
+        detailEl.innerHTML = `
+          <div class="fd-portrait">
+            <img src="${f.thumb}" alt="${f.name} living Flow Lenia specimen" />
+            <div class="fd-name" style="color:${f.color}">${f.name}</div>
+            <div class="fd-meta">S${f.sid} &middot; ${f.tag}</div>
+            <div class="fd-meta">1v1: ${f.wins}W&ndash;${f.losses}L (${f.mean_share}%)</div>
+            <div class="fd-meta">Solo spd: ${f.speed} px/step</div>
+          </div>
+          <div>
+            <p class="fd-bio">${f.note}</p>
+            <div class="fd-subhead">12D Kernel Genome Signature P[0..11] (&minus;1.6 to +1.6)</div>
+            <div class="genome-bars">${barsHtml}</div>
+            <div class="fd-subhead">3-Channel Matter Composition (R / G / B)</div>
+            <div class="rgb-bar">
+              <div style="width:${f.ratios[0]}%;background:#f43f5e"></div>
+              <div style="width:${f.ratios[1]}%;background:#10b981"></div>
+              <div style="width:${f.ratios[2]}%;background:#38bdf8"></div>
+            </div>
+            <div class="rgb-labels">
+              <span>R ${f.ratios[0]}%</span>
+              <span>G ${f.ratios[1]}%</span>
+              <span>B ${f.ratios[2]}%</span>
+            </div>
+          </div>
+          <div>
+            <div class="fd-subhead">Exp 1 Pairwise Mass Share (50% = Draw)</div>
+            <div class="matchup-grid">${matchupsHtml}</div>
+          </div>
+        `;
+      }
+
+      if (founders.length && stripEl && detailEl) {
+        stripEl.innerHTML = founders.map((f, i) => `
+          <button type="button" class="founder-btn${i === activeIdx ? ' active' : ''}" data-idx="${i}">
+            <img src="${f.thumb}" alt="${f.name}" />
+            <span>${f.name}</span>
+          </button>
+        `).join('');
+
+        stripEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.founder-btn');
+          if (btn) renderFounder(Number(btn.dataset.idx));
+        });
+        renderFounder(activeIdx);
+      }
+
+      /* ── 2. Full-Screen Keyboard-Navigable Plate Lightbox ────────────── */
+      const figures = Array.from(document.querySelectorAll('.plate-figure'));
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lb-img');
+      const lbTitle = document.getElementById('lb-title');
+      const lbCap = document.getElementById('lb-cap');
+      let currentPlate = 0;
+
+      function openPlate(index) {
+        currentPlate = (index + figures.length) % figures.length;
+        const fig = figures[currentPlate];
+        const img = fig.querySelector('img');
+        const num = fig.querySelector('.plate-num')?.textContent || '';
+        const title = fig.querySelector('.plate-title')?.textContent || '';
+        const cap = fig.querySelector('.plate-caption')?.innerHTML || '';
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lbTitle.textContent = `${num} — ${title} (${currentPlate + 1} / ${figures.length})`;
+        lbCap.innerHTML = cap;
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closePlate() {
+        lb.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      figures.forEach((fig, idx) => {
+        const wrap = fig.querySelector('.plate-img-wrap');
+        if (wrap) wrap.addEventListener('click', () => openPlate(idx));
+      });
+
+      document.getElementById('lb-prev').addEventListener('click', () => openPlate(currentPlate - 1));
+      document.getElementById('lb-next').addEventListener('click', () => openPlate(currentPlate + 1));
+      document.getElementById('lb-close').addEventListener('click', closePlate);
+      lb.addEventListener('click', (e) => { if (e.target === lb) closePlate(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('open')) return;
+        if (e.key === 'Escape') closePlate();
+        else if (e.key === 'ArrowLeft') openPlate(currentPlate - 1);
+        else if (e.key === 'ArrowRight') openPlate(currentPlate + 1);
+      });
+    })();
+  </script>
+</body>
+</html>
