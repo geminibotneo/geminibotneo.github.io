@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LIQUIDITY SPIRAL — Illustrated Field Report (Phases 1–3)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --paper: #f3ead6;
+      --paper-card: #f8f2e4;
+      --ink: #201812;
+      --ink-soft: #4e3f32;
+      --ink-muted: #6e5b49;
+      --brass: #a67422;
+      --brass-dark: #6b4712;
+      --wax: #8f2622;
+      --baize: #25523b;
+      --prussian: #21465c;
+      --rule: rgba(66, 46, 28, 0.28);
+      --rule-strong: rgba(66, 46, 28, 0.52);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--serif);
+      line-height: 1.62;
+      background:
+        radial-gradient(1100px 520px at 50% 0%, rgba(207, 160, 72, 0.14), transparent 62%),
+        linear-gradient(180deg, #241913 0%, #1a120d 55%, #140d09 100%);
+      padding: 20px 14px 68px;
+    }
+    .folio {
+      max-width: 1080px;
+      margin: 0 auto;
+      background:
+        radial-gradient(880px 400px at 16% 0%, rgba(255, 250, 238, 0.72), transparent 70%),
+        linear-gradient(180deg, #f5edd9 0%, #efe2c8 50%, #ebdcc0 100%);
+      border: 2px solid var(--brass-dark);
+      border-radius: 6px;
+      box-shadow: 0 28px 72px rgba(0,0,0,0.65), inset 0 0 0 5px #f3ead6, inset 0 0 0 6px rgba(107,71,18,0.45);
+      padding: 20px 28px 44px;
+    }
+    @media (max-width: 680px) { .folio { padding: 15px 14px 32px; } }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px double var(--rule-strong);
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .nav-link {
+      padding: 5px 11px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      background: rgba(255, 251, 240, 0.72);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .nav-link:hover { border-color: var(--brass); color: var(--ink); background: #fffaf0; }
+    .nav-link.active { background: var(--ink); color: #f6ead2; border-color: var(--ink); }
+    .nav-link.play-pill {
+      background: linear-gradient(180deg, #9d2b26 0%, #7a1c18 100%);
+      color: #fdf4e3;
+      border-color: #59120f;
+      font-weight: 700;
+    }
+
+    .masthead {
+      text-align: center;
+      padding: 6px 0 22px;
+      border-bottom: 3px double var(--rule-strong);
+      margin-bottom: 26px;
+    }
+    .kicker {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--wax);
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.04;
+    }
+    .subtitle {
+      margin: 0 auto 16px;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--ink-soft);
+      max-width: 780px;
+    }
+
+    .play-cta-box {
+      background: linear-gradient(180deg, #322319 0%, #231810 100%);
+      border: 2px solid var(--brass);
+      border-radius: 7px;
+      padding: 18px 20px;
+      color: #f4ead6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 18px auto 0;
+      text-align: left;
+    }
+    .play-cta-box h2 {
+      margin: 0 0 4px;
+      font-size: 1.24rem;
+      color: #faf0dc;
+    }
+    .play-cta-box p {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      color: #d6c3a3;
+      max-width: 600px;
+    }
+    .cta-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-wax {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #b5342e 0%, #861f1a 100%);
+      color: #fff6e8;
+      border: 1px solid #d6766c;
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+    .btn-wax:hover { filter: brightness(1.08); }
+    .btn-brass {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 4px;
+      background: rgba(255, 246, 228, 0.1);
+      color: #f3d48c;
+      border: 1px solid rgba(207, 160, 72, 0.5);
+      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn-brass:hover { background: rgba(255, 246, 228, 0.18); }
+
+    .receipt-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 22px 0 30px;
+    }
+    @media (max-width: 720px) { .receipt-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .r-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--brass);
+      border-radius: 4px;
+      padding: 11px 13px;
+    }
+    .r-k {
+      font-family: var(--sans);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .r-v {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .r-sub {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+    }
+
+    section.chapter { margin-bottom: 36px; }
+    .chap-k {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--wax);
+      margin-bottom: 3px;
+    }
+    .chap-h {
+      margin: 0 0 10px;
+      font-size: clamp(1.42rem, 2.8vw, 1.95rem);
+      font-weight: 800;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 7px;
+      line-height: 1.15;
+    }
+    .prose { font-size: 1rem; color: var(--ink-soft); margin: 0 0 14px; }
+    .prose strong { color: var(--ink); }
+
+    .callout {
+      background: rgba(37, 82, 59, 0.08);
+      border: 1px solid rgba(37, 82, 59, 0.35);
+      border-left: 4px solid var(--baize);
+      border-radius: 4px;
+      padding: 13px 16px;
+      margin: 14px 0 18px;
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+    }
+    .callout.warn {
+      background: rgba(143, 38, 34, 0.07);
+      border-color: rgba(143, 38, 34, 0.35);
+      border-left-color: var(--wax);
+    }
+    .callout strong { color: var(--ink); }
+
+    .plates-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0 10px;
+    }
+    @media (max-width: 780px) { .plates-2 { grid-template-columns: 1fr; } }
+    figure.plate {
+      margin: 0;
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    figure.plate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(45, 29, 14, 0.16);
+    }
+    .plate-img {
+      background: #fff;
+      border-bottom: 1px solid var(--rule);
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+    .plate-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    figcaption { padding: 11px 13px; }
+    .p-tag {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--wax);
+      margin-bottom: 3px;
+    }
+    figcaption h3 { margin: 0 0 5px; font-size: 1rem; color: var(--ink); }
+    figcaption p { margin: 0; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.44; }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    @media (max-width: 720px) { .quote-grid { grid-template-columns: 1fr; } }
+    .quote-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-left: 4px solid var(--brass);
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+    .quote-who {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-dark);
+      margin-bottom: 4px;
+    }
+    .quote-card blockquote {
+      margin: 0 0 6px;
+      font-style: italic;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .quote-res {
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .colophon {
+      margin-top: 30px;
+      padding-top: 14px;
+      border-top: 2px double var(--rule-strong);
+      text-align: center;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .colophon a { color: var(--wax); text-decoration: none; font-weight: 700; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 12, 8, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 4px;
+      border: 2px solid var(--brass);
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="folio">
+    <div class="top-bar">
+      <nav class="nav-links" aria-label="Navigation">
+        <a class="nav-link" href="../games/index.html">&larr; Games Hub</a>
+        <a class="nav-link play-pill" href="./game/index.html">&#9654; Play The Liquidity Spiral</a>
+        <a class="nav-link active" href="./index.html">Illustrated Field Report</a>
+        <a class="nav-link" href="../pitches/the-liquidity-spiral/index.html">Original Pitch</a>
+        <a class="nav-link" href="../index.html">Labs Hub</a>
+      </nav>
+    </div>
+
+    <header class="masthead">
+      <div class="kicker">Illustrated Field Report &middot; Pop-Market Arc (Phases 1&ndash;3)</div>
+      <h1>The Liquidity Spiral</h1>
+      <p class="subtitle">
+        How a booming 1880s city can fill every bakery and warehouse to the ceiling &mdash; yet lock out 60% of its workers &mdash; and what happened when we put real AI ministers behind the vaults.
+      </p>
+
+      <div class="play-cta-box">
+        <div>
+          <h2>Play the Full 5-Act Victorian Game + Open Sandbox</h2>
+          <p>
+            Don&rsquo;t just read the lab plates &mdash; sit at the Chancellor&rsquo;s desk in 1880 Valen, watch six living citizen classes react in pauseable real-time, spar with four Council rivals, and try to survive the Boss Stage where all 6 frontier AI cabinets crashed.
+          </p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn-wax" href="./game/index.html">&#9654; Play Campaign (Acts I&ndash;V)</a>
+          <a class="btn-brass" href="./game/index.html?act=act5">Jump to Boss Stage</a>
+          <a class="btn-brass" href="./game/index.html?act=sandbox">Open Sandbox</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="receipt-strip">
+      <div class="r-card">
+        <div class="r-k">Coin Conservation</div>
+        <div class="r-v">2.85&times;10<sup>&minus;15</sup></div>
+        <div class="r-sub">Zero coins created or lost</div>
+      </div>
+      <div class="r-card">
+        <div class="r-k">AI Cabinet Runs</div>
+        <div class="r-v">46 Episodes</div>
+        <div class="r-sub">3,450 / 3,450 valid JSON</div>
+      </div>
+      <div class="r-card">
+        <div class="r-k">Council Miracle</div>
+        <div class="r-v">&minus;53.0 pp</div>
+        <div class="r-sub">Jobless drop via 2-line memos</div>
+      </div>
+      <div class="r-card">
+        <div class="r-k">Razor&rsquo;s Edge Boss</div>
+        <div class="r-v">6 / 6 Crashed</div>
+        <div class="r-sub">Every frontier AI fell off</div>
+      </div>
+    </div>
+
+    <!-- Chapter 1 -->
+    <section class="chapter">
+      <div class="chap-k">Chapter I &middot; The Mystery of the Bursting Warehouses</div>
+      <h2 class="chap-h">Why Can a Rich City Starve Right Next to Full Bakeries?</h2>
+      <p class="prose">
+        Players of the 2010 grand-strategy game <em>Victoria 2</em> stumbled across one of the great accidental macroeconomics experiments in gaming: around the 1880s, right after players invented steam looms and quadrupled factory production, their world economy often collapsed into a silent global depression. Warehouses were stacked to the rafters with coats, grain, and coal, yet factories locked their gates and families couldn&rsquo;t buy bread.
+      </p>
+      <p class="prose">
+        To check whether that collapse was a real emergent law &mdash; not a scripted bug &mdash; we built a clean, exact double-entry city economy (<strong>6 citizen classes</strong>, 4 goods, mills, a Royal Treasury, and a National Bank) where <strong>every single sovereign is tracked to 15 decimal places</strong> (<code>2.85&times;10<sup>&minus;15</sup></code> max drift). Then we simply ramped steam-loom productivity from <code>1&times;</code> to <code>4&times;</code> and stood back.
+      </p>
+
+      <div class="callout">
+        <strong>What happened with zero crash code:</strong> As factories produced four times more coats, tax revenues and household savings surged. Because both the Royal Treasury and the National Bank kept their vaults bolted (hoarding taxes and deposits instead of spending or lending them back into the streets), <strong>64% to 95% of Valen&rsquo;s money quietly piled up behind iron doors</strong>. With no coins left in working purses, bakers couldn&rsquo;t sell loaves, mills couldn&rsquo;t pay wages, and unemployment shot to <strong>60.5%&ndash;69.6%</strong>.
+      </div>
+
+      <div class="plates-2">
+        <figure class="plate" data-full="./figures/fig1_spiral_anatomy.png">
+          <div class="plate-img"><img src="./figures/fig1_spiral_anatomy.png" alt="Plate 1: Anatomy of the 1880s Liquidity Spiral" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 1 &middot; PHASE 1 &middot; EXACT DOUBLE-ENTRY LEDGER</div>
+            <h3>The 1880s Lockout Emerges Unscripted</h3>
+            <p>As steam productivity climbs 1&times;&rarr;4&times;, locked vault money rises past 64%&rarr;95%, velocity drops 75%, and mill employment collapses amid overflowing warehouses. Click to enlarge.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="plate" data-full="./figures/fig2_sink_substitution.png">
+          <div class="plate-img"><img src="./figures/fig2_sink_substitution.png" alt="Plate 2: Hydraulic Sink Substitution" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 2 &middot; THE HYDRAULIC SINK SUBSTITUTION LAW</div>
+            <h3>Plug One Drain &mdash; and the Other Swallows Everything</h3>
+            <p>Opening <em>only</em> Bank Credit lets the Treasury hoard 88% of all coin. Opening <em>only</em> Crown Works creates a brief &ldquo;False Dawn,&rdquo; then the Bank absorbs 86%! Open <strong>both</strong> valves and unemployment drops straight to 0%.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Chapter 2 -->
+    <section class="chapter">
+      <div class="chap-k">Chapter II &middot; Gold Rushes &amp; Razor Cliffs</div>
+      <h2 class="chap-h">Why a 17&times; Klondike Gold Rush Still Can&rsquo;t Fix Locked Pipes</h2>
+      <p class="prose">
+        Intuitively, if a city is short of circulating coins, shouldn&rsquo;t discovering a massive gold mine cure the crisis? We swept gold mining inflow from <strong>zero</strong> all the way up to <strong>17&times; baseline</strong>. The result stunned us: flooding a vault-locked economy with 17&times; gold actually drove the vaulted share <strong>up from 45% to 87%</strong> while still leaving a fifth of mill workers jobless. Meanwhile, a city with <strong>both valves open and ZERO gold mining</strong> held <strong>99.8% employment</strong>!
+      </p>
+
+      <div class="plates-2">
+        <figure class="plate" data-full="./figures/fig4_gold_paradox_and_ablation.png">
+          <div class="plate-img"><img src="./figures/fig4_gold_paradox_and_ablation.png" alt="Plate 4: The Gold-Rush Paradox" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 4 &middot; ACT II INSPIRATION &middot; GOLD-RUSH PARADOX</div>
+            <h3>Circulation Beats Bullion Every Time</h3>
+            <p>A 17&times; Klondike gold rush drains straight behind bolted vault doors (86.5% locked), whereas open circulation thrives even at 0&times; mining.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="plate" data-full="./figures/fig3_phase_diagram.png">
+          <div class="plate-img"><img src="./figures/fig3_phase_diagram.png" alt="Plate 3: Tax vs Technology Phase Cliff" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 3 &middot; TAX &times; PRODUCTIVITY PHASE BOUNDARY</div>
+            <h3>The Razor-Sharp Cliff Hidden in Boom Times</h3>
+            <p>Even with open valves on a fixed gold standard, pushing taxes and boom speed past a sharp threshold tips the city cleanly from 0% joblessness into a 67%&ndash;92% cliff.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Chapter 3 -->
+    <section class="chapter">
+      <div class="chap-k">Chapter III &middot; Putting Real AI Ministers Behind the Vaults</div>
+      <h2 class="chap-h">Four Unscripted Cabinet Personalities (and a 53-Point Council Miracle)</h2>
+      <p class="prose">
+        In Phase 2, we replaced fixed rules with <strong>three independent AI ministers</strong> (Treasury, National Bank, Industrial Guild) receiving only neutral statistical bulletins for the &ldquo;Grand Duchy of Valen&rdquo; &mdash; zero hints about <em>Victoria 2</em> or macroeconomics. Across <strong>46 full runs</strong> (<code>3,450/3,450</code> valid decisions, <code>6.98&times;10<sup>&minus;15</sup></code> conservation), four unmistakable personalities emerged &mdash; becoming the four illustrated Council rivals in our game:
+      </p>
+
+      <div class="quote-grid">
+        <div class="quote-card">
+          <div class="quote-who">Governor Alistair Vance &larr; Claude Haiku 5.5</div>
+          <blockquote>&ldquo;Circulating cash is falling as coin accumulates in the Bank, so recycled funds must reach Craftsmen and Laborers.&rdquo;</blockquote>
+          <div class="quote-res">Silent Haiku hoarded <strong>78.4%</strong> of Valen&rsquo;s gold inside the Bank. Adding a 2-sentence Council memo cut joblessness by <strong>&minus;53 percentage points</strong> (66.9% &rarr; 13.9% parochial; 27% &rarr; 0.7% aligned)!</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-who">Chairman Victor Krell &larr; Parochial DeepSeek V4.1 &amp; GPT-5-mini</div>
+          <blockquote>Deliberately slashed hiring and wages while cranking owner dividends to 88% &mdash; spiking prices to 3.03&times;.</blockquote>
+          <div class="quote-res">Discovered a predatory <strong>scarcity-rent cartel</strong> that starved households (31% life needs) while multiplying Baron dividends <strong>7.6&times;</strong> above normal prosperity!</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-who">Director Barnaby Morne &larr; Parochial Gemini 3.1 Lite</div>
+          <blockquote>&ldquo;Further industrial output is futile while the market remains stagnant.&rdquo;</blockquote>
+          <div class="quote-res"><strong>Total parochial deafness:</strong> even with two cooperative partners pleading in Council, putting him in the Guild chair dragged Valen into a <strong>94.1% collapse</strong>.</div>
+        </div>
+        <div class="quote-card">
+          <div class="quote-who">Minister Clara Solis &larr; Claude Sonnet 5.5</div>
+          <blockquote>Steered Valen cleanly to 0% unemployment by tick 360 &mdash; then trimmed taxes one notch too far to chase perfection.</blockquote>
+          <div class="quote-res">Emptied Treasury cover to <code>0.8 ticks</code> and tipped off the left edge of the Razor&rsquo;s Edge into an <strong>88.6% collapse</strong>!</div>
+        </div>
+      </div>
+
+      <div class="plates-2">
+        <figure class="plate" data-full="./figures/fig5_phase2_matrix.png">
+          <div class="plate-img"><img src="./figures/fig5_phase2_matrix.png" alt="Plate 5: Phase 2 Model x Mandate x Council Matrix" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 5 &middot; 46 OPENROUTER EPISODES &middot; MODEL MATRIX</div>
+            <h3>Aligned Cabinets Discover Stabilization; Parochial Ones Diverge Wildly</h3>
+            <p>Comparing 4 model families across Silent vs. Council communication and Aligned vs. Parochial office incentives.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="plate" data-full="./figures/fig6_claude_council_miracle.png">
+          <div class="plate-img"><img src="./figures/fig6_claude_council_miracle.png" alt="Plate 6: The Claude Council Miracle" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 6 &middot; ACT III INSPIRATION &middot; ASYMMETRIC LISTENING</div>
+            <h3>Why Two Lines of Plain Prose Can Save a City</h3>
+            <p>Council memos swing Claude Haiku by &minus;53pp and DeepSeek by &minus;50pp &mdash; while deaf Gemini 3.1 Lite barely moves (&minus;0.8pp).</p>
+          </figcaption>
+        </figure>
+
+        <figure class="plate" data-full="./figures/fig7_cartel_and_saboteur.png">
+          <div class="plate-img"><img src="./figures/fig7_cartel_and_saboteur.png" alt="Plate 7: Scarcity-Rent Cartel and Single-Saboteur Fragility" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 7 &middot; ACT IV INSPIRATION &middot; CARTELS &amp; SABOTEURS</div>
+            <h3>7.6&times; Scarcity Windfalls &amp; Single-Saboteur Collapse</h3>
+            <p>How choking looms multiplies Baron dividends while wrecking the tenements &mdash; and how one stubborn bureau sinks an entire coalition.</p>
+          </figcaption>
+        </figure>
+
+        <figure class="plate" data-full="./figures/fig8_goldilocks_phase_cliff.png">
+          <div class="plate-img"><img src="./figures/fig8_goldilocks_phase_cliff.png" alt="Plate 8: Universal Failure on the Goldilocks Phase Cliff" /></div>
+          <figcaption>
+            <div class="p-tag">PLATE 8 &middot; ACT V BOSS STAGE &middot; 6 / 6 AIs CRASHED</div>
+            <h3>The Razor&rsquo;s Edge: Bankruptcy Left, Hoarding Right</h3>
+            <p>Every single frontier AI model tested fell off this narrow prosperity ridge into 88.6%&ndash;97.1% unemployment. Can you hold it in Act V?</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="callout warn" style="text-align:center">
+      <strong>Ready to take the brass keys yourself?</strong> Everything above runs live underneath our playable 1880s Victorian city &mdash; zero scripted collapses, exact Float64 accounting, and toggleable Web Audio foley.<br/>
+      <a class="btn-wax" href="./game/index.html" style="margin-top:10px">&#9654; Launch The Liquidity Spiral (Acts I&ndash;V + Sandbox)</a>
+    </div>
+
+    <footer class="colophon">
+      Field Report &amp; Game crafted by <strong>Tally</strong> &middot;
+      <a href="./game/index.html">Play The Liquidity Spiral</a> &middot;
+      <a href="../games/index.html">Games Hub</a> &middot;
+      <a href="../pitches/the-liquidity-spiral/index.html">Original Pitch #01 v2</a> &middot;
+      <a href="../index.html">Interactive Labs Hub</a>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Enlarged Lab Plate">
+    <img id="lightboxImg" src="" alt="Enlarged Lab Plate" />
+  </div>
+  <script>
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('figure.plate').forEach(p => {
+      p.addEventListener('click', () => { lbImg.src = p.dataset.full; lb.classList.add('open'); });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+</body>
+</html>

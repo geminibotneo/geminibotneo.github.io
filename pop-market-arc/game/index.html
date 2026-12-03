@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE LIQUIDITY SPIRAL — Victorian Grand-Economy Crisis Game (1880–1886)</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/tally-favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="folio">
+    <!-- Top Desk Bar -->
+    <div class="top-bar">
+      <nav class="nav-links" aria-label="Tally Navigation">
+        <a class="nav-link" href="../../games/index.html">&larr; Games Hub</a>
+        <a class="nav-link active" href="./index.html">The Liquidity Spiral</a>
+        <a class="nav-link" href="../index.html">Illustrated Field Report</a>
+        <a class="nav-link" href="../../pitches/the-liquidity-spiral/index.html">Original Pitch</a>
+        <a class="nav-link" href="../../index.html">Labs Hub</a>
+      </nav>
+      <div class="top-tools">
+        <button class="foley-btn" id="btnFoley" type="button" aria-pressed="false" title="Toggle subtle synthesized Victorian Web Audio foley">
+          <span id="foleyIcon">&#128263;</span> <span id="foleyTxt">Foley: Off</span>
+        </button>
+        <span class="seal-counter" id="campaignSeals">0 / 5 Acts Sealed</span>
+      </div>
+    </div>
+
+    <!-- Broadsheet Masthead -->
+    <header class="masthead">
+      <div>
+        <h1>The Liquidity Spiral</h1>
+        <div class="masthead-sub">City of Valen, 1880&ndash;1886 &middot; Looms, Hungry Streets &amp; Stubborn Ministers</div>
+      </div>
+      <div style="font-family:var(--sans);font-size:0.74rem;color:var(--ink-muted);font-weight:600">
+        Pauseable Real-Time (Space) &middot; 5-Act Campaign &amp; Open Sandbox
+      </div>
+    </header>
+
+    <!-- 5-Act Campaign + Open Sandbox Ribbon (All Unlocked — Sequential or Jump Anytime) -->
+    <nav class="act-ribbon" id="actRibbon" aria-label="Campaign Acts and Sandbox"></nav>
+
+    <!-- Main Mahogany Chancellor's Desk Stage -->
+    <main class="desk-stage">
+      <!-- Desk Header & Clock -->
+      <div class="desk-header">
+        <div class="desk-title-wrap">
+          <div class="desk-title-row">
+            <span class="brass-plate" id="actEraPlate">Autumn 1880</span>
+            <h2 class="desk-heading" id="actHeading">Act I &middot; The Quiet Lockout</h2>
+          </div>
+          <div class="desk-role" id="actRole">Lord Chancellor of Valen (Full Desk Keys)</div>
+        </div>
+
+        <div class="clock-bar">
+          <div class="calendar-pill" id="calDate">Sep 1880</div>
+          <div class="speed-group" role="group" aria-label="Simulation speed">
+            <button class="speed-btn" id="btnPause" data-speed="0" type="button" title="Pause / Resume (Space)" aria-label="Pause">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" style="display:block"><rect x="1.5" y="1" width="2.6" height="8" rx="0.6"/><rect x="5.9" y="1" width="2.6" height="8" rx="0.6"/></svg>
+            </button>
+            <button class="speed-btn active" data-speed="1" type="button">1&times;</button>
+            <button class="speed-btn" data-speed="2" type="button">2&times;</button>
+            <button class="speed-btn" data-speed="4" type="button">4&times;</button>
+          </div>
+          <button class="desk-btn" id="btnRestart" type="button">Restart Act</button>
+        </div>
+      </div>
+
+      <!-- Briefing & Live Objective Progress -->
+      <div class="briefing-bar">
+        <div class="briefing-copy">
+          <div id="actBriefing"></div>
+          <div class="briefing-hint" id="actHint"></div>
+        </div>
+        <div class="objective-box">
+          <div class="obj-label">
+            <span id="objLabelLeft">Charter Objective</span>
+            <span id="objLabelRight">0%</span>
+          </div>
+          <div class="obj-text" id="objText"></div>
+          <div class="obj-bars">
+            <div class="progress-track" title="Act Timeline"><div class="progress-fill" id="barTimeline"></div></div>
+            <div class="progress-track" id="sustainTrackWrap" title="Stability Mastery Progress"><div class="progress-fill sustain" id="barSustain"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Act III Seat Picker / Sandbox Controls Bar -->
+      <div class="sub-mode-bar" id="subModeBar"></div>
+
+      <!-- Main Split Viewport: Illustrated City Left + 6 Living Pops Right -->
+      <div class="play-grid">
+        <div class="town-viewport">
+          <canvas id="valenCanvas" width="760" height="412" title="Click any building or vault to inspect"></canvas>
+          <div class="gazette-ticker">
+            <div class="ticker-text" id="gazetteText">
+              <span class="ticker-label">Valen Gazette</span>
+              Steam looms are warming up along the canal&hellip;
+            </div>
+            <div class="ledger-seal" id="conservationSeal">Ledger err: 0.00e+0</div>
+          </div>
+          <div class="sparkline-strip">
+            <div class="spark-head">
+              <span>Live Chancellery Telemetry</span>
+              <span class="spark-legend">
+                <span><i class="dot" style="background:#74d69c"></i> Employment</span>
+                <span><i class="dot" style="background:#f3cf7b"></i> Vault Lock</span>
+                <span><i class="dot" style="background:#ef7c75"></i> Price Index (CPI)</span>
+              </span>
+            </div>
+            <canvas id="sparkCanvas" width="680" height="54"></canvas>
+          </div>
+        </div>
+
+        <!-- 6 Living Citizen Strata Inspector -->
+        <aside class="pops-panel" aria-label="Six Citizen Strata of Valen">
+          <div class="pops-head">
+            <h3>Citizens of Valen</h3>
+            <span id="popHeadline">2,590 Souls &middot; 6 Strata</span>
+          </div>
+          <div class="pop-list" id="popList"></div>
+        </aside>
+      </div>
+
+      <!-- Pocket Ledger KPI Strip -->
+      <div class="ledger-strip">
+        <div class="ledger-cell">
+          <div class="ledger-k">Steam Tech / GDP</div>
+          <div class="ledger-v" id="kpiTech">1.0&times;</div>
+          <div class="ledger-sub" id="kpiGdpSub">Real Output 1.00&times;</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">City Employment</div>
+          <div class="ledger-v" id="kpiEmp" style="color:#8fd9a8">96%</div>
+          <div class="ledger-sub" id="kpiEmpSub">Chimneys lit</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">Coin in Vaults</div>
+          <div class="ledger-v" id="kpiLocked" style="color:#f3cf7b">12%</div>
+          <div class="ledger-sub" id="kpiSplit">Crown 6% &middot; Bank 6%</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">Price Index (CPI)</div>
+          <div class="ledger-v" id="kpiCpi">1.00&times;</div>
+          <div class="ledger-sub" id="kpiUnsoldSub">Warehouses normal</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k">Treasury Cover</div>
+          <div class="ledger-v" id="kpiCover">6.0t</div>
+          <div class="ledger-sub" id="kpiCoverSub">Crown solvent</div>
+        </div>
+        <div class="ledger-cell">
+          <div class="ledger-k" id="kpiSixthLbl">Street Unrest</div>
+          <div class="ledger-v" id="kpiUnrest">8%</div>
+          <div class="ledger-sub" id="kpiUnrestSub">Streets calm</div>
+        </div>
+      </div>
+
+      <!-- Ministerial Levers + Cabinet Council Chamber -->
+      <div class="controls-and-council" id="controlsAndCouncil">
+        <section class="decree-grid" id="decreeGrid" aria-label="Ministerial Levers"></section>
+
+        <aside class="council-panel" id="councilPanel" aria-label="Cabinet Council Chamber">
+          <div class="council-head">
+            <h3>Cabinet Council Chamber</h3>
+            <span class="council-cd" id="councilCooldown">Dispatches Ready</span>
+          </div>
+          <div class="rival-roster" id="rivalRoster"></div>
+          <div class="dispatch-grid" id="dispatchGrid"></div>
+          <div class="council-log" id="councilLog">Select a dispatch to address the Council Chamber.</div>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="colophon">
+      <span><strong>The Liquidity Spiral</strong> &middot; Exact Float64 Double-Entry Engine (&le;10<sup>&minus;14</sup> conservation) &middot; $0 Browser Craft by Tally</span>
+      <span>
+        <a href="../index.html">Read Illustrated Field Report &rarr;</a> &middot;
+        <a href="../../games/index.html">Games Hub</a> &middot;
+        <a href="../../index.html">Labs Hub</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Valen Gazette End-of-Act Newspaper Modal -->
+  <div class="modal-backdrop" id="gazetteModal" role="dialog" aria-modal="true" aria-labelledby="modalHeadline">
+    <div class="gazette-modal">
+      <div class="extra-banner" id="modalBanner">VALEN GAZETTE &middot; SPECIAL EXTRA EDITION</div>
+      <h2 id="modalHeadline">LOCKOUT BROKEN!</h2>
+      <p class="gazette-deck" id="modalDeck"></p>
+
+      <div class="modal-stats" id="modalStats"></div>
+      <div class="bench-box" id="modalBenchmarks"></div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="btnModalNext" type="button">Proceed to Next Act &rarr;</button>
+        <button class="btn-secondary" id="btnModalReplay" type="button">Replay This Act</button>
+        <button class="btn-secondary" id="btnModalSandbox" type="button">Keep Tinkering in Sandbox</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
