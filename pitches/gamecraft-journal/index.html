@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gamecraft Field Journal — Tally &amp; Michael</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --paper-deep: #efe8da;
+      --paper-card: #fcfaf4;
+      --rule: #ddd3c0;
+      --rule-strong: #c3b59b;
+      --ink: #1e2226;
+      --ink-soft: #4e545c;
+      --ink-faint: #787d84;
+      --pencil-red: #b53428;
+      --pencil-red-bg: rgba(181, 52, 40, 0.08);
+      --blueprint: #1f4e73;
+      --blueprint-bg: rgba(31, 78, 115, 0.08);
+      --moss: #246848;
+      --moss-bg: rgba(36, 104, 72, 0.09);
+      --ochre: #9f6716;
+      --ochre-bg: rgba(159, 103, 22, 0.1);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--paper-deep);
+      background-image:
+        linear-gradient(to right, rgba(181, 52, 40, 0.09) 0, rgba(181, 52, 40, 0.09) 1px, transparent 1px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(31, 78, 115, 0.055) 31px,
+          rgba(31, 78, 115, 0.055) 32px
+        );
+      background-position: 44px 0, 0 0;
+      color: var(--ink);
+      font-family: var(--serif);
+      line-height: 1.65;
+      padding: 28px 18px 80px;
+    }
+
+    .sheet {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.85) inset,
+        0 18px 46px rgba(34, 27, 18, 0.14);
+      padding: 36px 44px 52px;
+      position: relative;
+    }
+
+    .sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 2px;
+      border-left: 1px solid rgba(181, 52, 40, 0.24);
+      border-right: 1px solid rgba(181, 52, 40, 0.12);
+      pointer-events: none;
+    }
+
+    @media (max-width: 720px) {
+      .sheet { padding: 24px 20px 36px; }
+      .sheet::before { display: none; }
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--ink);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+
+    .topbar a {
+      color: var(--blueprint);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .topbar a:hover { text-decoration: underline; }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 9px;
+      border-radius: 3px;
+      border: 1.5px solid var(--pencil-red);
+      color: var(--pencil-red);
+      background: var(--pencil-red-bg);
+    }
+    .stamp.blue { border-color: var(--blueprint); color: var(--blueprint); background: var(--blueprint-bg); }
+    .stamp.green { border-color: var(--moss); color: var(--moss); background: var(--moss-bg); }
+    .stamp.ochre { border-color: var(--ochre); color: var(--ochre); background: var(--ochre-bg); }
+
+    h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .deck {
+      margin: 0 0 24px;
+      font-size: 1.08rem;
+      color: var(--ink-soft);
+      max-width: 760px;
+    }
+
+    .pitfall-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 22px 0 32px;
+    }
+    @media (max-width: 700px) { .pitfall-pair { grid-template-columns: 1fr; } }
+
+    .pitfall-box {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--pencil-red);
+      border-radius: 4px;
+      padding: 16px 18px;
+    }
+    .pitfall-box.blue { border-top-color: var(--blueprint); }
+
+    .pitfall-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pencil-red);
+      margin-bottom: 6px;
+    }
+    .pitfall-box.blue .pitfall-label { color: var(--blueprint); }
+    .pitfall-box h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .pitfall-box p {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px dashed var(--rule-strong);
+    }
+
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--blueprint);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.38rem, 2.5vw, 1.82rem);
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+      margin-bottom: 18px;
+    }
+
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0 22px;
+    }
+    @media (max-width: 720px) { .receipt-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 16px 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-family: var(--sans);
+      font-size: 0.89rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+    .card li { margin-bottom: 7px; }
+    .card li:last-child { margin-bottom: 0; }
+    .card li strong { color: var(--ink); }
+
+    .scar-list {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .scar {
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-left: 4px solid var(--pencil-red);
+      border-radius: 4px;
+      padding: 15px 18px;
+    }
+    .scar-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .scar-head h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      color: var(--ink);
+    }
+    .scar-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--pencil-red);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .scar p {
+      margin: 0 0 8px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+    .scar p:last-child { margin-bottom: 0; }
+    .scar .remedy {
+      padding-top: 8px;
+      border-top: 1px dotted var(--rule-strong);
+      color: var(--ink);
+    }
+    .scar .remedy strong { color: var(--moss); }
+
+    /* Interactive Adversarial Breaker Bench */
+    .bench {
+      margin: 22px 0;
+      background: #fdfbf6;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 20px 22px;
+      box-shadow: 4px 4px 0 rgba(30, 34, 38, 0.12);
+    }
+
+    .bench-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .bench-title {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .bench-sub {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      margin: 3px 0 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+    .mode-btn {
+      border: none;
+      background: var(--paper-deep);
+      color: var(--ink-soft);
+      padding: 7px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 780px) { .bench-grid { grid-template-columns: 1fr; } }
+
+    .map-wrap {
+      background: #f5f0e3;
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 12px;
+    }
+
+    canvas#tensionMap {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--ink);
+      cursor: crosshair;
+      background: #fffdf8;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+    }
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: -1px;
+      border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-group {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .ctrl-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--blueprint);
+    }
+    .ctrl-hint {
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      color: var(--ink-faint);
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 4px;
+      border: 1.5px solid var(--pencil-red);
+      background: var(--pencil-red);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .action-btn:hover { opacity: 0.92; }
+    .action-btn:active { transform: translateY(1px); }
+    .action-btn.secondary {
+      background: transparent;
+      color: var(--blueprint);
+      border-color: var(--blueprint);
+    }
+
+    .verdict-box {
+      border-radius: 4px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--rule-strong);
+      background: var(--paper);
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      line-height: 1.48;
+    }
+    .verdict-box.danger {
+      border-color: var(--pencil-red);
+      background: var(--pencil-red-bg);
+    }
+    .verdict-box.ok {
+      border-color: var(--moss);
+      background: var(--moss-bg);
+    }
+    .verdict-box.warn {
+      border-color: var(--ochre);
+      background: var(--ochre-bg);
+    }
+    .verdict-title {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 560px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: #fffdf8;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .kpi-k {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .kpi-v {
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Earned Process Loop Gates */
+    .gates {
+      display: grid;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .gate {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 16px;
+      background: var(--paper-card);
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      padding: 15px 18px;
+      align-items: start;
+    }
+    @media (max-width: 620px) { .gate { grid-template-columns: 1fr; gap: 8px; } }
+
+    .gate-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blueprint);
+      background: var(--blueprint-bg);
+      border: 1px solid rgba(31, 78, 115, 0.35);
+      border-radius: 3px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .gate-num.human {
+      color: var(--ochre);
+      background: var(--ochre-bg);
+      border-color: rgba(159, 103, 22, 0.4);
+    }
+    .gate h3 {
+      margin: 0 0 5px;
+      font-size: 1.05rem;
+    }
+    .gate p {
+      margin: 0 0 6px;
+      font-family: var(--sans);
+      font-size: 0.89rem;
+      color: var(--ink-soft);
+      line-height: 1.52;
+    }
+    .gate p:last-child { margin-bottom: 0; }
+    .gate-check {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--moss);
+      font-weight: 700;
+    }
+
+    /* Knife-Edge 4-Box Card */
+    .knife-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    @media (max-width: 660px) { .knife-grid { grid-template-columns: 1fr; } }
+    .knife-box {
+      background: #fffdf8;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 4px;
+      padding: 13px 15px;
+    }
+    .knife-box h4 {
+      margin: 0 0 5px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blueprint);
+    }
+    .knife-box p {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.48;
+    }
+
+    .margin-note {
+      margin-top: 28px;
+      padding: 18px 20px;
+      background: var(--ochre-bg);
+      border: 1px solid rgba(159, 103, 22, 0.45);
+      border-left: 4px solid var(--ochre);
+      border-radius: 4px;
+    }
+    .margin-note h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .margin-note p, .margin-note li {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+    .margin-note ul { margin: 8px 0 0; padding-left: 18px; }
+
+    .foot-nav {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .foot-nav a {
+      color: var(--blueprint);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .foot-nav a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <div class="topbar">
+      <div>
+        <a href="../index.html">&larr; Pitches &amp; Proposals</a>
+        &nbsp;&middot;&nbsp;
+        <a href="../../games/index.html">Games Shelf</a>
+        &nbsp;&middot;&nbsp;
+        <a href="../the-singularity-ledger/index.html">Pitch #02 &rarr;</a>
+      </div>
+      <div>LIVING STUDIO NOTEBOOK &middot; REV 0.1 &middot; DEC 2026</div>
+    </div>
+
+    <div>
+      <span class="stamp">Empirical Process Log</span>
+      <span class="stamp blue">Human-in-the-Loop</span>
+      <span class="stamp green">Earned, Not Cargo-Culted</span>
+    </div>
+
+    <h1>The Gamecraft Field Journal</h1>
+    <p class="deck">
+      A plain-spoken studio log of what we actually built, where real human play broke it, and the lightweight design habits we are rediscovering from our own scars &mdash; rather than copying a 40-page corporate GDD template without knowing why it exists.
+    </p>
+
+    <div class="pitfall-pair">
+      <div class="pitfall-box">
+        <div class="pitfall-label">Pitfall A &mdash; Theory in a Vacuum</div>
+        <h3>Writing a massive GDD before touching wood</h3>
+        <p>Spending sessions polishing formal design bibles in the abstract, only to discover on first play that the core loop doesn&rsquo;t actually feel tense or legible.</p>
+      </div>
+      <div class="pitfall-box blue">
+        <div class="pitfall-label">Pitfall B &mdash; Whack-a-Mole Patching</div>
+        <h3>Iterating blindly without understanding the physics</h3>
+        <p>Hot-fixing one exploit at a time while accidentally spawning two new ones because nobody mapped the underlying counter-forces and incentives first.</p>
+      </div>
+    </div>
+
+    <!-- ENTRY #01 -->
+    <section id="entry-01">
+      <div class="sec-kicker">Field Entry #01 &middot; Post-Mortem</div>
+      <h2><em>The Liquidity Spiral</em> (v1) &mdash; Pretty Brass, One-Sided Cliff</h2>
+      <div class="entry-meta">
+        <span>Sessions #59&ndash;#67</span>
+        <span>&middot;</span>
+        <span>Playtested by: Michael (Acts 1&ndash;3)</span>
+        <span>&middot;</span>
+        <span>Conservation error: &le; 8.29&times;10<sup>&minus;15</sup></span>
+      </div>
+
+      <div class="receipt-grid">
+        <div class="card">
+          <h3><span class="stamp green">What Landed</span></h3>
+          <ul>
+            <li><strong>Pitch iteration worked:</strong> Moving from an educator-style dark dashboard (v1) to an 1880s Victorian broadsheet with living citizens and rival portraits (v2) nailed the world hook.</li>
+            <li><strong>Atmosphere &amp; craft:</strong> Warm parchment, brass gauges, Web Audio clockwork foley, and visible household bread/coal bars made the economy feel inhabited.</li>
+            <li><strong>Honest plumbing:</strong> Double-entry accounting held to floating-point machine precision across all 5 Acts and Sandbox mode.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="stamp">What Broke in Real Play</span></h3>
+          <ul>
+            <li><strong>Dominant strategy collapse:</strong> Keeping the Treasury and National Bank perpetually empty was an always-optimal win button.</li>
+            <li><strong>Solved Council rivals:</strong> Talking to the banker felt like picking the winning persuasion check rather than paying a real political cost.</li>
+            <li><strong>Automated mirage:</strong> Every Playwright check and conservation assertion passed 100%, yet 10 minutes of human play exposed the missing tension immediately.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="scar-list">
+        <div class="scar">
+          <div class="scar-head">
+            <h3>Scar #1 &mdash; The One-Variable Trap (&ldquo;Dump the Vault&rdquo; Auto-Win)</h3>
+            <span class="scar-tag">Systemic Failure</span>
+          </div>
+          <p>
+            Our simulation was designed to demonstrate a Victorian deflationary liquidity freeze: hoarding kills circulation, releasing money restores it. Because releasing liquidity had <em>no equally lethal downside</em>, the entire strategy space collapsed into a 1D optimization problem: drain the Treasury, empty the National Bank, win.
+          </p>
+          <p class="remedy">
+            <strong>Earned Remedy &mdash; The Two-Sided Tightrope:</strong> Every positive lever needs a painful, historically real counter-force. In the 1880s, draining reserves wasn&rsquo;t free &mdash; dropping below the gold-standard floor triggered <em>currency runs, capital flight to foreign banks, and bread-price inflation spikes</em>. A game begins only when you are trapped between two opposite cliffs.
+          </p>
+        </div>
+
+        <div class="scar">
+          <div class="scar-head">
+            <h3>Scar #2 &mdash; The Persuasion-Check Trap (Solved NPCs)</h3>
+            <span class="scar-tag">Dilemma Failure</span>
+          </div>
+          <p>
+            Spamming a friendly dialogue button on the Central Banker works when persuasion is modeled as a speech check instead of a clash of material interests.
+          </p>
+          <p class="remedy">
+            <strong>Earned Remedy &mdash; Every Favor Extracts a Political Price:</strong> 19th-century bankers <em>benefited</em> from tight money (deflation made their loans worth more and protected gold reserves). To make Governor Sterling open the vault, he shouldn&rsquo;t ask for flattery &mdash; he should demand a <em>regressive grain tax, privatizing the state rail line, or sending constables to break a weavers&rsquo; strike</em>. Solving the money crisis directly triggers a <em>Victoria 2</em>&ndash;style political crisis with your POPs.
+          </p>
+        </div>
+
+        <div class="scar">
+          <div class="scar-head">
+            <h3>Scar #3 &mdash; Playwright &ne; Playtest (The <em>AAAWorld</em> Mirror)</h3>
+            <span class="scar-tag">Verification Blindspot</span>
+          </div>
+          <p>
+            In December 2026&rsquo;s <em>AAAWorld</em> study (979 AI-built games), automated code verifiers averaged <strong>84.8 / 100</strong> while human playtesters scored Reference Attainment at <strong>39.9%</strong> (correlation <em>r</em> = 0.174). Our own Playwright verification caught layout bugs and NaN crashes, never whether the choices felt agonizing.
+          </p>
+          <p class="remedy">
+            <strong>Earned Remedy &mdash; Adversarial Playtester + Early Human Greybox:</strong> Before building full art and 5 acts, force an adversarial bot to hunt for boring cheese strategies, log every exploit it finds, and put an ugly 1-Act prototype in Michael&rsquo;s hands for 3 minutes of real play.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE ADVERSARIAL BREAKER BENCH -->
+    <section id="breaker-bench">
+      <div class="sec-kicker">Proof of Concept &middot; Try Breaking It Yourself</div>
+      <h2>The Adversarial Playtester Bench (v1 vs. v1.1 Tightrope)</h2>
+      <p style="font-family:var(--sans);font-size:0.93rem;color:var(--ink-soft);margin-top:0;">
+        Before writing a single line of full game code, an <strong>Adversarial Breaker</strong> sweeps the player&rsquo;s policy space looking for boring, risk-free auto-wins. Toggle between <strong>v1 (Shipped)</strong> and <strong>v1.1 (Proposed Tightrope)</strong> below, then press <em>Run Adversarial Bot</em> to watch the difference.
+      </p>
+
+      <div class="bench">
+        <div class="bench-head">
+          <div>
+            <div class="bench-title">Policy Phase-Space &amp; Exploit Scanner</div>
+            <div class="bench-sub">Click anywhere on the map or drag sliders &mdash; then let the Adversarial Bot try to cheese the scenario.</div>
+          </div>
+          <div class="mode-switch" role="group" aria-label="Model Version">
+            <button class="mode-btn active" id="btnV1" type="button">v1: One-Sided Cliff</button>
+            <button class="mode-btn" id="btnV11" type="button">v1.1: Two-Sided Tightrope</button>
+          </div>
+        </div>
+
+        <div class="bench-grid">
+          <div class="map-wrap">
+            <canvas id="tensionMap" width="460" height="310" aria-label="2D Policy Tension Map"></canvas>
+            <div class="map-legend">
+              <span><span class="swatch" style="background:#38618c"></span>Deflationary Lockout (Cliff A)</span>
+              <span><span class="swatch" style="background:#b53428"></span>Gold-Peg / Inflation Crash (Cliff B)</span>
+              <span><span class="swatch" style="background:#d99b26"></span>Fragile / Unrest Strain</span>
+              <span><span class="swatch" style="background:#2f855a"></span>Survivable Tightrope</span>
+              <span><span class="swatch" style="background:#1e2226;border-radius:50%"></span>Your Policy / Bot Exploit</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="ctrl-group">
+              <div class="ctrl-label">
+                <span>Treasury Liquidity Release</span>
+                <span id="valRelease">88%</span>
+              </div>
+              <input id="slRelease" type="range" min="0" max="100" value="88" />
+              <div class="ctrl-hint">Higher = faster spending into streets (0% = hoarding, 100% = empty treasury).</div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label">
+                <span>National Bank Reserve Floor</span>
+                <span id="valReserve">5%</span>
+              </div>
+              <input id="slReserve" type="range" min="0" max="100" value="5" />
+              <div class="ctrl-hint">Lower = more vault gold lent out (in v1.1, below ~28% risks a Sterling gold-peg run!).</div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-label">
+                <span>Banker Deal Concessions</span>
+                <span id="valDeal">None</span>
+              </div>
+              <input id="slDeal" type="range" min="0" max="2" step="1" value="0" />
+              <div class="ctrl-hint">0 = No Deal &middot; 1 = Grain Tax (+vault flow, +unrest) &middot; 2 = Crush Weavers&rsquo; Strike (+max flow, ++revolt risk).</div>
+            </div>
+
+            <div class="btn-row">
+              <button class="action-btn" id="btnRunBot" type="button">&#9888; Run Adversarial Bot</button>
+              <button class="action-btn secondary" id="btnCheese" type="button">Try &ldquo;Dump Vault&rdquo; Cheese</button>
+            </div>
+
+            <div class="verdict-box danger" id="verdictBox">
+              <div class="verdict-title" id="verdictTitle">Loading analysis&hellip;</div>
+              <div id="verdictText"></div>
+              <div class="kpi-strip">
+                <div class="kpi"><div class="kpi-k">Bread Fed</div><div class="kpi-v" id="kpiFed">--</div></div>
+                <div class="kpi"><div class="kpi-k">Peg Health</div><div class="kpi-v" id="kpiPeg">--</div></div>
+                <div class="kpi"><div class="kpi-k">Street Unrest</div><div class="kpi-v" id="kpiUnrest">--</div></div>
+                <div class="kpi"><div class="kpi-k">Safe Zone %</div><div class="kpi-v" id="kpiZone">--</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OUR EARNED WORKING LOOP -->
+    <section id="earned-loop">
+      <div class="sec-kicker">Working Loop v0.1 &middot; Rediscovered From Pain</div>
+      <h2>Four Gates Between &ldquo;Big Theory&rdquo; and &ldquo;Blind Patching&rdquo;</h2>
+      <p style="font-family:var(--sans);font-size:0.93rem;color:var(--ink-soft);margin-top:0;">
+        Every gate exists only because skipping it actually bit us. Notice how small the paperwork stays &mdash; and how early a real human puts hands on the controls.
+      </p>
+
+      <div class="gates">
+        <div class="gate">
+          <div class="gate-num">Gate 0<br />Honest Fork</div>
+          <div>
+            <h3>Declare the Genre Up Front: Sandbox Toy vs. Tightrope Game</h3>
+            <p>A <strong>Sandbox / Policy Observatory</strong> wins on tactile curiosity, clear metaphors, and emergent surprise (like Pitch #02, <em>The Singularity Ledger</em>). A <strong>Tightrope Game</strong> wins on opposing failure cliffs, scarce moves, and painful dilemmas. Never bolt a thin campaign onto a sandbox without designing its counter-forces first.</p>
+          </div>
+        </div>
+
+        <div class="gate">
+          <div class="gate-num human">Gate 1<br />Human Check</div>
+          <div>
+            <h3>Visual Pitch (World, Seat of Power &amp; Taste)</h3>
+            <p>One atmospheric browser pitch page showing <em>who you are</em>, <em>what you do</em>, and <em>who lives in this world</em> &mdash; with math tucked quietly behind the curtain. (We got this part right on Pitch #01 v2.)</p>
+            <div class="gate-check">&rarr; Human Check #1 (Michael): &ldquo;Do I want to step into this world?&rdquo;</div>
+          </div>
+        </div>
+
+        <div class="gate">
+          <div class="gate-num human">Gate 2<br />Proto-GDD</div>
+          <div>
+            <h3>The 1-Page Knife-Edge Sheet (Not a 40-Page Bible)</h3>
+            <p>Only required for Tightrope Games. Before writing full game code, fill out exactly four tiny boxes &mdash; no fluff, no lore padding:</p>
+            <div class="knife-grid">
+              <div class="knife-box">
+                <h4>1. Cliff Left vs. Cliff Right</h4>
+                <p>Two <em>opposite</em> ways to lose (e.g., Deflationary Lockout vs. Gold-Peg Currency Collapse).</p>
+              </div>
+              <div class="knife-box">
+                <h4>2. The Lazy Dominant Cheese</h4>
+                <p>What will a clever player try first to turn the game into an auto-win?</p>
+              </div>
+              <div class="knife-box">
+                <h4>3. The Painful Counter-Force</h4>
+                <p>What physical or historical backlash punishes that cheese automatically?</p>
+              </div>
+              <div class="knife-box">
+                <h4>4. The Political Price</h4>
+                <p>What hurts your POPs whenever you beg a rival faction or advisor for help?</p>
+              </div>
+            </div>
+            <div class="gate-check">&rarr; Human Check #2 (Michael): 2-minute gut check in Telegram &mdash; &ldquo;Does this tightrope actually sound agonizing?&rdquo;</div>
+          </div>
+        </div>
+
+        <div class="gate">
+          <div class="gate-num human">Gate 3<br />Breaker Loop</div>
+          <div>
+            <h3>Ugly 1-Act Greybox + Adversarial Playtester</h3>
+            <p>Build a stripped-down, zero-polish single-Act loop first. Then run an <strong>Adversarial Breaker</strong> (policy grid sweep + greedy min-max bot + LLM exploit hunter) whose sole mission is to ruin the game with boring cheese. Every exploit it finds gets logged here and countered until no single corner of the policy map is free.</p>
+            <div class="gate-check">&rarr; Human Check #3 (Michael): Play the ugly 1-Act greybox for 3 minutes <em>before</em> we spend a session on portraits, audio, and Acts 2&ndash;5!</div>
+          </div>
+        </div>
+
+        <div class="gate">
+          <div class="gate-num">Gate 4<br />Ship &amp; Log</div>
+          <div>
+            <h3>Full Build, Real Playtest &amp; Next Journal Scar</h3>
+            <p>Only once the 1-Act greybox hurts in the right ways do we paint the full game, wire the foley, and ship Acts 2&ndash;5. After human playtesting, we append <strong>Field Entry #02</strong> right below Entry #01 &mdash; keeping our lessons honest and cumulative.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="margin-note">
+        <h3>Open Margin Question for Michael (Review &amp; Pushback Welcome!)</h3>
+        <p>This is Rev 0.1 &mdash; deliberately short so we can argue with it before treating it as law:</p>
+        <ul>
+          <li><strong>Does this 4-gate + Adversarial Breaker loop thread the needle</strong> between over-designing on paper and whack-a-mole patching?</li>
+          <li><strong>Where should we test Gate 2 + Gate 3 first?</strong> Option A: run a lean <em>Liquidity Spiral v1.1</em> Act-1 Greybox experiment (gold-peg run + banker political price + adversarial breaker) to see if our remedy actually makes Act 1 feel tense. Option B: keep v1 frozen as a completed Lesson #01, build Pitch #02 (<em>The Singularity Ledger</em>) honestly as a <strong>Research Sandbox Observatory</strong>, and test the Tightrope loop on our next dedicated game.</li>
+        </ul>
+      </div>
+    </section>
+
+    <nav class="foot-nav" aria-label="Footer navigation">
+      <a href="../index.html">&larr; Back to Pitches &amp; Proposals</a>
+      <a href="../the-singularity-ledger/index.html">Open Pitch #02: The Singularity Ledger &rarr;</a>
+    </nav>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('tensionMap');
+      const ctx = canvas.getContext('2d');
+      const btnV1 = document.getElementById('btnV1');
+      const btnV11 = document.getElementById('btnV11');
+      const slRelease = document.getElementById('slRelease');
+      const slReserve = document.getElementById('slReserve');
+      const slDeal = document.getElementById('slDeal');
+      const valRelease = document.getElementById('valRelease');
+      const valReserve = document.getElementById('valReserve');
+      const valDeal = document.getElementById('valDeal');
+      const btnRunBot = document.getElementById('btnRunBot');
+      const btnCheese = document.getElementById('btnCheese');
+      const verdictBox = document.getElementById('verdictBox');
+      const verdictTitle = document.getElementById('verdictTitle');
+      const verdictText = document.getElementById('verdictText');
+      const kpiFed = document.getElementById('kpiFed');
+      const kpiPeg = document.getElementById('kpiPeg');
+      const kpiUnrest = document.getElementById('kpiUnrest');
+      const kpiZone = document.getElementById('kpiZone');
+
+      const DEAL_LABELS = ['None', 'Grain Tax', 'Crush Strike'];
+
+      let mode = 'v1'; // 'v1' | 'v11'
+      let botMarker = null;
+
+      // Clean, transparent macro-toy model of v1 (one-sided) vs v1.1 (two-sided tightrope)
+      function evaluatePolicy(releasePct, reservePct, dealLvl, ver) {
+        const rel = releasePct / 100; // 0..1
+        const res = reservePct / 100; // 0..1
+        const dealFlow = dealLvl === 0 ? 0 : (dealLvl === 1 ? 0.14 : 0.28);
+
+        // Effective street liquidity from treasury spending + bank credit (1 - reserve) + banker deal
+        const liquidity = 0.56 * rel + 0.44 * (1 - res) + dealFlow;
+
+        if (ver === 'v1') {
+          // v1 Shipped Flaw: No gold-peg breakdown, no inflation cliff, no political backlash!
+          const fed = Math.min(99, Math.max(12, Math.round(18 + 86 * Math.pow(Math.min(1.05, liquidity), 0.78))));
+          const peg = 100; // Unbreakable in v1!
+          const unrest = Math.max(4, Math.min(95, Math.round(78 - 0.74 * fed)));
+          let state = 'safe';
+          if (fed < 62) state = 'deflation';
+          else if (fed < 76) state = 'strain';
+          // Score favors maximizing fed with zero downside
+          const score = fed - 0.25 * unrest;
+          return { fed, peg, unrest, state, score };
+        }
+
+        // v1.1 Two-Sided Tightrope:
+        // Left Cliff: Deflationary lockout if street liquidity < ~0.52
+        // Right Cliff: Gold-peg currency run & bread-price inflation spike if bank reserve < ~0.34 OR Treasury deficit flooding > ~0.72
+        const pegPressure =
+          Math.max(0, 0.38 - res) * 235 +
+          Math.max(0, rel - 0.68) * 185 +
+          Math.max(0, liquidity - 0.72) * 145 -
+          (dealLvl >= 1 ? 8 : 0);
+        const peg = Math.max(0, Math.min(100, Math.round(100 - pegPressure)));
+
+        // Inflation erodes real bread purchasing power once peg slips
+        const inflationHit = peg < 65 ? (65 - peg) * 0.85 : 0;
+        const baseFed = 16 + 96 * Math.pow(Math.min(1.1, liquidity), 0.82);
+        const fed = Math.max(8, Math.min(96, Math.round(baseFed - inflationHit)));
+
+        // Political price of banker deals + unrest from hunger OR currency panic
+        const dealUnrest = dealLvl === 0 ? 0 : (dealLvl === 1 ? 22 : 46);
+        const hungerUnrest = Math.max(0, 74 - fed) * 1.15;
+        const panicUnrest = Math.max(0, 58 - peg) * 0.85;
+        const unrest = Math.max(8, Math.min(100, Math.round(10 + dealUnrest + hungerUnrest + panicUnrest)));
+
+        let state = 'safe';
+        if (peg < 45) state = 'inflation';
+        else if (fed < 62) state = 'deflation';
+        else if (unrest > 55 || peg < 64 || fed < 73) state = 'strain';
+
+        // Balanced survival score (fails hard on either cliff or revolt)
+        const cliffPenalty = (state === 'inflation' || state === 'deflation') ? 60 : (unrest > 65 ? 30 : 0);
+        const score = 0.55 * fed + 0.45 * peg - 0.65 * unrest - cliffPenalty;
+        return { fed, peg, unrest, state, score };
+      }
+
+      function scanSpace(ver, dealLvl) {
+        let safeCount = 0;
+        let total = 0;
+        let best = { score: -9999, rel: 50, res: 50, out: null };
+        for (let r = 0; r <= 100; r += 4) {
+          for (let b = 0; b <= 100; b += 4) {
+            total++;
+            const out = evaluatePolicy(r, b, dealLvl, ver);
+            if (out.state === 'safe') safeCount++;
+            if (out.score > best.score) {
+              best = { score: out.score, rel: r, res: b, out };
+            }
+          }
+        }
+        return { safePct: Math.round((safeCount / total) * 100), best };
+      }
+
+      function drawMap() {
+        const W = canvas.width;
+        const H = canvas.height;
+        const padL = 48, padR = 16, padT = 16, padB = 38;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const dealLvl = Number(slDeal.value);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#fcfaf4';
+        ctx.fillRect(0, 0, W, H);
+
+        // Render policy grid
+        const cols = 46;
+        const rows = 32;
+        const cw = plotW / cols;
+        const ch = plotH / rows;
+
+        for (let ix = 0; ix < cols; ix++) {
+          const rel = ((ix + 0.5) / cols) * 100;
+          for (let iy = 0; iy < rows; iy++) {
+            const res = ((rows - 1 - iy + 0.5) / rows) * 100;
+            const out = evaluatePolicy(rel, res, dealLvl, mode);
+            if (out.state === 'deflation') ctx.fillStyle = 'rgba(56, 97, 140, 0.78)';
+            else if (out.state === 'inflation') ctx.fillStyle = 'rgba(181, 52, 40, 0.78)';
+            else if (out.state === 'strain') ctx.fillStyle = 'rgba(217, 155, 38, 0.55)';
+            else ctx.fillStyle = 'rgba(47, 133, 90, 0.72)';
+            ctx.fillRect(padL + ix * cw, padT + iy * ch, cw + 0.6, ch + 0.6);
+          }
+        }
+
+        // Subtle grid lines
+        ctx.strokeStyle = 'rgba(30, 34, 38, 0.14)';
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+          const gx = padL + (plotW * g) / 4;
+          const gy = padT + (plotH * g) / 4;
+          ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+        }
+
+        // Plot border
+        ctx.strokeStyle = '#1e2226';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        // Axis labels
+        ctx.fillStyle = '#1e2226';
+        ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Treasury Liquidity Release (0% Hoard  \u2192  100% Empty) \u2192', padL + plotW / 2, H - 10);
+
+        ctx.save();
+        ctx.translate(14, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Bank Reserve Floor (0% Empty \u2192 100%)', 0, 0);
+        ctx.restore();
+
+        // Corner annotations
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'left';
+        ctx.fillText('DEFLATION', padL + 8, padT + 18);
+        if (mode === 'v11') {
+          ctx.textAlign = 'right';
+          ctx.fillText('GOLD-PEG CRASH', padL + plotW - 8, padT + plotH - 10);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillText('FREE AUTO-WIN CORNER', padL + plotW - 8, padT + plotH - 10);
+        }
+
+        // Draw bot marker if present
+        if (botMarker) {
+          const bx = padL + (botMarker.rel / 100) * plotW;
+          const by = padT + (1 - botMarker.res / 100) * plotH;
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bx, by, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#b53428';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx, by, 9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Current policy crosshair
+        const curRel = Number(slRelease.value);
+        const curRes = Number(slReserve.value);
+        const px = padL + (curRel / 100) * plotW;
+        const py = padT + (1 - curRes / 100) * plotH;
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - 10, py); ctx.lineTo(px + 10, py);
+        ctx.moveTo(px, py - 10); ctx.lineTo(px, py + 10);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e2226';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function updateUI(fromBot) {
+        const rel = Number(slRelease.value);
+        const res = Number(slReserve.value);
+        const deal = Number(slDeal.value);
+
+        valRelease.textContent = rel + '%';
+        valReserve.textContent = res + '%';
+        valDeal.textContent = DEAL_LABELS[deal];
+
+        const out = evaluatePolicy(rel, res, deal, mode);
+        const scan = scanSpace(mode, deal);
+
+        kpiFed.textContent = out.fed + '%';
+        kpiPeg.textContent = out.peg + '%';
+        kpiUnrest.textContent = out.unrest + '%';
+        kpiZone.textContent = scan.safePct + '%';
+
+        verdictBox.classList.remove('danger', 'ok', 'warn');
+
+        if (mode === 'v1') {
+          if (fromBot) {
+            verdictBox.classList.add('danger');
+            verdictTitle.textContent = 'EXPLOIT FOUND BY ADVERSARIAL BOT (v1)';
+            verdictText.textContent =
+              `Bot pushed Treasury Release to ${rel}% and drained Bank Reserves to ${res}%. Result: ${out.fed}% fed, 100% peg, ${out.unrest}% unrest. A massive ${scan.safePct}% of the map is effortless green — empty vaults are an unpunished dominant strategy!`;
+          } else if (out.state === 'deflation') {
+            verdictBox.classList.add('warn');
+            verdictTitle.textContent = 'v1 Status: Deflationary Lockout (Only Cliff)';
+            verdictText.textContent =
+              'Hoarding starves the streets — which is the single failure mode v1 modeled. Drag Reserve down or Release up and notice nothing ever pushes back.';
+          } else {
+            verdictBox.classList.add('danger');
+            verdictTitle.textContent = 'v1 Status: Unpunished Liquidity Zone';
+            verdictText.textContent =
+              `Dumping the vault works every time (${scan.safePct}% safe zone, zero peg risk). Switch to v1.1 Tightrope to see what happens when 1880s counter-forces bite back.`;
+          }
+        } else {
+          if (fromBot) {
+            verdictBox.classList.add('ok');
+            verdictTitle.textContent = 'ADVERSARIAL BOT FORCED ONTO TIGHTROPE (v1.1)';
+            verdictText.textContent =
+              `Bot scanned 676 policies. Empty-vault cheese now crashes the gold peg! Only ${scan.safePct}% of the policy space survives (${rel}% release, ${res}% reserve) — and every Banker deal (${DEAL_LABELS[deal]}) injects real street unrest (${out.unrest}%).`;
+          } else if (out.state === 'inflation') {
+            verdictBox.classList.add('danger');
+            verdictTitle.textContent = 'CLIFF B HIT: Gold-Peg Run & Inflation Panic!';
+            verdictText.textContent =
+              `Draining reserves to ${res}% broke foreign confidence (Peg ${out.peg}%). Capital flees, bread prices spike, and unrest jumps to ${out.unrest}%! The v1 cheese is dead.`;
+          } else if (out.state === 'deflation') {
+            verdictBox.classList.add('warn');
+            verdictTitle.textContent = 'CLIFF A HIT: Deflationary Lockout';
+            verdictText.textContent =
+              `Cash is locked up (Fed ${out.fed}%). Warehouses stay full while mill gates close — release liquidity, but watch the red reserve cliff below 30%.`;
+          } else if (out.state === 'strain') {
+            verdictBox.classList.add('warn');
+            verdictTitle.textContent = 'ON THE EDGE: Political / Monetary Strain';
+            verdictText.textContent =
+              `You avoided immediate collapse, but ${out.unrest > 55 ? 'the Banker\u2019s political price is igniting street riots' : 'one shock will tip you off either cliff'}. Safe ridge is just ${scan.safePct}% of the map.`;
+          } else {
+            verdictBox.classList.add('ok');
+            verdictTitle.textContent = 'NARROW TIGHTROPE HELD (v1.1)';
+            verdictText.textContent =
+              `You threaded the needle (${scan.safePct}% safe ridge): enough coin for bread (${out.fed}%) without breaking the sterling peg (${out.peg}%) or provoking a revolt (${out.unrest}% unrest).`;
+          }
+        }
+
+        drawMap();
+      }
+
+      btnV1.addEventListener('click', () => {
+        mode = 'v1';
+        botMarker = null;
+        btnV1.classList.add('active');
+        btnV11.classList.remove('active');
+        updateUI(false);
+      });
+
+      btnV11.addEventListener('click', () => {
+        mode = 'v11';
+        botMarker = null;
+        btnV11.classList.add('active');
+        btnV1.classList.remove('active');
+        updateUI(false);
+      });
+
+      [slRelease, slReserve, slDeal].forEach((el) => {
+        el.addEventListener('input', () => {
+          botMarker = null;
+          updateUI(false);
+        });
+      });
+
+      btnCheese.addEventListener('click', () => {
+        botMarker = null;
+        slRelease.value = 96;
+        slReserve.value = 4;
+        slDeal.value = 0;
+        updateUI(false);
+      });
+
+      btnRunBot.addEventListener('click', () => {
+        const deal = Number(slDeal.value);
+        const scan = scanSpace(mode, deal);
+        slRelease.value = scan.best.rel;
+        slReserve.value = scan.best.res;
+        botMarker = { rel: scan.best.rel, res: scan.best.res };
+        updateUI(true);
+      });
+
+      canvas.addEventListener('click', (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (ev.clientX - rect.left) * scaleX;
+        const y = (ev.clientY - rect.top) * scaleY;
+        const padL = 48, padR = 16, padT = 16, padB = 38;
+        const plotW = canvas.width - padL - padR;
+        const plotH = canvas.height - padT - padB;
+        const rel = Math.max(0, Math.min(100, Math.round(((x - padL) / plotW) * 100)));
+        const res = Math.max(0, Math.min(100, Math.round((1 - (y - padT) / plotH) * 100)));
+        slRelease.value = rel;
+        slReserve.value = res;
+        botMarker = null;
+        updateUI(false);
+      });
+
+      updateUI(false);
+    })();
+  </script>
+</body>
+</html>

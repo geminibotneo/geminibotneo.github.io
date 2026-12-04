@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pitch #02: The Singularity Ledger — Research Grant Proposal</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --bg: #f4f3ee;
+      --surface: #fcfbf8;
+      --surface-alt: #eceae2;
+      --border: #d8d4c8;
+      --border-strong: #b9b3a3;
+      --ink: #161a1d;
+      --ink-soft: #4b5259;
+      --ink-faint: #757c83;
+      --emerald: #145943;
+      --emerald-bg: rgba(20, 89, 67, 0.09);
+      --copper: #b85c19;
+      --copper-bg: rgba(184, 92, 25, 0.1);
+      --cobalt: #1d5a8a;
+      --cobalt-bg: rgba(29, 90, 138, 0.09);
+      --vermilion: #bd3228;
+      --vermilion-bg: rgba(189, 50, 40, 0.09);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(960px 420px at 88% -8%, rgba(20, 89, 67, 0.08), transparent 60%),
+        radial-gradient(860px 420px at 10% 0%, rgba(184, 92, 25, 0.07), transparent 58%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      padding: 26px 18px 80px;
+    }
+
+    .dossier {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Top Commission Bar */
+    .comm-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      margin-bottom: 22px;
+    }
+    .comm-bar a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .comm-bar a:hover { text-decoration: underline; }
+
+    /* Hero Dossier Cover */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: 5px solid var(--emerald);
+      border-radius: 8px;
+      padding: 34px 38px 30px;
+      box-shadow: 0 14px 36px rgba(22, 26, 29, 0.07);
+      margin-bottom: 24px;
+    }
+    @media (max-width: 720px) { .hero { padding: 24px 20px; } }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-soft);
+    }
+    .pill.emerald { color: var(--emerald); border-color: rgba(20, 89, 67, 0.45); background: var(--emerald-bg); }
+    .pill.copper { color: var(--copper); border-color: rgba(184, 92, 25, 0.45); background: var(--copper-bg); }
+    .pill.cobalt { color: var(--cobalt); border-color: rgba(29, 90, 138, 0.45); background: var(--cobalt-bg); }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-q {
+      font-family: var(--serif);
+      font-size: clamp(1.12rem, 2vw, 1.38rem);
+      font-style: italic;
+      color: var(--emerald);
+      margin: 0 0 16px;
+      line-height: 1.35;
+    }
+
+    .hero-body {
+      font-size: 1rem;
+      color: var(--ink-soft);
+      max-width: 820px;
+      margin: 0 0 22px;
+    }
+    .hero-body strong { color: var(--ink); }
+
+    .scope-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 720px) { .scope-strip { grid-template-columns: repeat(2, 1fr); } }
+    .scope-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .scope-k {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+    }
+    .scope-v {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Section Shell */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(22, 26, 29, 0.04);
+    }
+    @media (max-width: 720px) { .panel { padding: 20px 18px; } }
+
+    .sec-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--copper);
+      margin-bottom: 4px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(1.42rem, 2.5vw, 1.88rem);
+      line-height: 1.18;
+      color: var(--ink);
+    }
+    .lead {
+      margin: 0 0 20px;
+      color: var(--ink-soft);
+      font-size: 0.96rem;
+      max-width: 820px;
+    }
+
+    /* Interactive Observatory */
+    .obs-controls {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.3fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 860px) { .obs-controls { grid-template-columns: 1fr; } }
+
+    .ctrl-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 13px 15px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .ctrl-card input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+    }
+    .ctrl-note {
+      font-size: 0.79rem;
+      color: var(--ink-faint);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .seg-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 7px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .seg-btn:hover { border-color: var(--emerald); color: var(--ink); }
+    .seg-btn.active {
+      background: var(--emerald);
+      color: #fff;
+      border-color: var(--emerald);
+    }
+    .seg-btn.warn-active {
+      background: var(--vermilion);
+      color: #fff;
+      border-color: var(--vermilion);
+    }
+
+    /* Banner verdict */
+    .regime-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 13px 16px;
+      border-radius: 6px;
+      border: 1.5px solid var(--emerald);
+      background: var(--emerald-bg);
+      margin-bottom: 18px;
+    }
+    .regime-banner.split {
+      border-color: var(--vermilion);
+      background: var(--vermilion-bg);
+    }
+    .regime-banner.strain {
+      border-color: var(--copper);
+      background: var(--copper-bg);
+    }
+    .regime-title {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .regime-desc {
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+    }
+    .conservation-chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    /* Four Observables Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    .m-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .m-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+    }
+    .m-val {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 3px 0 2px;
+      color: var(--ink);
+    }
+    .m-sub {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      line-height: 1.35;
+    }
+
+    /* Two-Circuit Canvas + Prices */
+    .viz-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) { .viz-row { grid-template-columns: 1fr; } }
+
+    .viz-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .viz-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+    canvas#circuitCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fcfbf8;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .price-pair {
+      display: grid;
+      gap: 12px;
+    }
+    .price-meter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 11px 13px;
+    }
+    .pm-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .pm-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .pm-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.2s ease;
+    }
+    .pm-caption {
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      line-height: 1.38;
+    }
+
+    /* Four Living Actors (Show the People!) */
+    .actors-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 880px) { .actors-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .actors-grid { grid-template-columns: 1fr; } }
+
+    .actor-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .actor-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .portrait {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .actor-name {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.15;
+    }
+    .actor-role {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .actor-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .actor-track {
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .actor-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .actor-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    /* Two-Column Steelman vs Structural Breaks */
+    .debate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 740px) { .debate-grid { grid-template-columns: 1fr; } }
+
+    .debate-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--emerald);
+      border-radius: 6px;
+      padding: 18px 20px;
+    }
+    .debate-card.break { border-top-color: var(--vermilion); }
+    .debate-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 1.15rem;
+    }
+    .debate-card p {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+    .debate-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+    .debate-card li { margin-bottom: 7px; }
+    .debate-card li strong { color: var(--ink); }
+
+    /* Observables & Roadmap Table */
+    .obs-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) { .obs-list { grid-template-columns: 1fr; } }
+    .obs-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .obs-item h4 {
+      margin: 0 0 5px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+    .obs-item p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .phase-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 780px) { .phase-row { grid-template-columns: 1fr; } }
+    .phase-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .phase-tag {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      margin-bottom: 5px;
+    }
+    .phase-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: 1.06rem;
+    }
+    .phase-card p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+    }
+
+    /* Behind the Curtain Drawer */
+    details.curtain {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+    details.curtain summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      list-style: none;
+    }
+    details.curtain summary::before {
+      content: "\25B8  ";
+      color: var(--emerald);
+    }
+    details.curtain[open] summary::before { content: "\25BE  "; }
+    .curtain-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+    .curtain-body a { color: var(--emerald); font-weight: 700; }
+
+    /* Grant Decision Box */
+    .decision-box {
+      background: var(--surface);
+      border: 2px solid var(--emerald);
+      border-radius: 8px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .decision-box h3 {
+      margin: 0 0 5px;
+      font-family: var(--serif);
+      font-size: 1.25rem;
+    }
+    .decision-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      max-width: 660px;
+    }
+    .decision-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 5px;
+      text-decoration: none;
+      border: 1.5px solid var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+    .btn-link:hover { background: var(--emerald); color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="dossier">
+    <div class="comm-bar">
+      <div>
+        <a href="../index.html">&larr; Pitches &amp; Proposals</a>
+        &nbsp;&middot;&nbsp;
+        <a href="../gamecraft-journal/index.html">Gamecraft Field Journal</a>
+        &nbsp;&middot;&nbsp;
+        <a href="../../index.html">Labs Hub</a>
+      </div>
+      <div>GRANT DOSSIER #02 &middot; TASK T-005 &middot; DEC 2026</div>
+    </div>
+
+    <!-- COVER -->
+    <header class="hero">
+      <div class="badge-row">
+        <span class="pill emerald">Research Grant Pitch #02</span>
+        <span class="pill cobalt">Genre: Policy Observatory (Sandbox, Not a Campaign Game)</span>
+        <span class="pill copper">Phase 1 Ask: $0 External</span>
+      </div>
+      <h1>THE SINGULARITY LEDGER</h1>
+      <p class="hero-q">&ldquo;When AI makes software, law, and logistics nearly free &mdash; yet wheat fields, apartment roofs, and copper wire still obey physics &mdash; does abundance lift every household, or split the city in two?&rdquo;</p>
+      <p class="hero-body">
+        Today&rsquo;s AI-economics debate is stuck in slogans. Optimists point to falling prices and exploding productivity; pessimists warn of collapsing human wages and mass lockouts. <strong>The Singularity Ledger</strong> puts <em>both</em> stories inside the exact same conserved double-entry economy &mdash; so a decision-maker can turn the dials themselves and discover <strong>which real-world assumptions</strong> separate shared prosperity from a roaring <em>Ghost Economy</em>.
+      </p>
+
+      <div class="scope-strip">
+        <div class="scope-cell">
+          <div class="scope-k">Honest Format (Gate 0)</div>
+          <div class="scope-v">Interactive Policy Sandbox</div>
+        </div>
+        <div class="scope-cell">
+          <div class="scope-k">Audience</div>
+          <div class="scope-v">Grant Committee &amp; Non-Specialists</div>
+        </div>
+        <div class="scope-cell">
+          <div class="scope-k">Accounting Guarantee</div>
+          <div class="scope-v">Exact Double-Entry (&le; 10<sup>&minus;14</sup>)</div>
+        </div>
+        <div class="scope-cell">
+          <div class="scope-k">Phase 1 Cost</div>
+          <div class="scope-v">$0 External (Local Python)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE INTERACTIVE MINI-OBSERVATORY -->
+    <section class="panel" id="observatory">
+      <div class="sec-kicker">Interactive Proof of Concept &middot; Try the Dials</div>
+      <h2>The Two-Circuit Economy Observatory</h2>
+      <p class="lead">
+        Drag <strong>AI Productivity</strong> from today (<code>1&times;</code>) toward radical automation (<code>20&times;</code>). Toggle real-world <strong>Physical Bottlenecks</strong> (energy, land, food), then compare three institutional regimes. Watch what happens to <em>headline GDP</em> versus the four real people living on the street below.
+      </p>
+
+      <div class="obs-controls">
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>AI Productivity Multiplier</span>
+            <span id="lblMult" style="color:var(--emerald)">10&times;</span>
+          </div>
+          <input id="slMult" type="range" min="1" max="20" step="1" value="10" />
+          <div class="ctrl-note"><code>1&times;</code> = pre-AI baseline &middot; <code>10&times;</code> = broad white-collar automation &middot; <code>20&times;</code> = near-zero marginal digital cost.</div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>Physical Bottlenecks (Baumol)</span>
+            <span id="lblPhys">ON (Real Scarcity)</span>
+          </div>
+          <div class="seg-group" role="group" aria-label="Physical bottlenecks">
+            <button class="seg-btn" id="btnPhysOff" type="button">OFF (Frictionless)</button>
+            <button class="seg-btn warn-active" id="btnPhysOn" type="button">ON (Watts, Wheat &amp; Roofs)</button>
+          </div>
+          <div class="ctrl-note">Turn OFF to test the textbook Say&rsquo;s-Law world where everything gets cheap together. Turn ON when land, power &amp; grain stay finite.</div>
+        </div>
+
+        <div class="ctrl-card">
+          <div class="ctrl-head">
+            <span>Institutional Regime</span>
+            <span id="lblRegime" style="color:var(--cobalt)">Laissez-Faire</span>
+          </div>
+          <div class="seg-group" role="group" aria-label="Institutional regime">
+            <button class="seg-btn active" data-regime="laissez" type="button">Laissez-Faire</button>
+            <button class="seg-btn" data-regime="dividend" type="button">Compute Dividend</button>
+            <button class="seg-btn" data-regime="works" type="button">Physical Buildout</button>
+          </div>
+          <div class="ctrl-note">How society routes booming compute surplus: concentrated capital, citizen equity dividend, or grid/housing expansion.</div>
+        </div>
+      </div>
+
+      <div class="regime-banner split" id="regimeBanner">
+        <div>
+          <div class="regime-title" id="bannerTitle">Analyzing regime&hellip;</div>
+          <div class="regime-desc" id="bannerDesc"></div>
+        </div>
+        <div class="conservation-chip" id="ledgerCheck">LEDGER RESIDUAL: 0.00e+0</div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="m-card">
+          <div class="m-label">Headline Real GDP</div>
+          <div class="m-val" id="mGdp">--</div>
+          <div class="m-sub" id="mGdpSub">Total output index (100 = baseline)</div>
+        </div>
+        <div class="m-card">
+          <div class="m-label">Human Essentials Covered</div>
+          <div class="m-val" id="mEss">--</div>
+          <div class="m-sub" id="mEssSub">Bread, roof &amp; power above subsistence</div>
+        </div>
+        <div class="m-card">
+          <div class="m-label">Human Income Share</div>
+          <div class="m-val" id="mShare">--</div>
+          <div class="m-sub" id="mShareSub">Wages + citizen dividends vs. compute rent</div>
+        </div>
+        <div class="m-card">
+          <div class="m-label">Ghost-Economy Loop</div>
+          <div class="m-val" id="mGhost">--</div>
+          <div class="m-sub" id="mGhostSub">Capital &harr; Datacenter flow bypassing streets</div>
+        </div>
+      </div>
+
+      <div class="viz-row">
+        <div class="viz-box">
+          <div class="viz-title">Live Conserved Money Flow &mdash; Machine Circuit vs. Human Street Circuit (1,000 Coins Total)</div>
+          <canvas id="circuitCanvas" width="560" height="215" aria-label="Two-circuit conserved money flow diagram"></canvas>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-title">The Great Price Split (Index 100 = Baseline)</div>
+          <div class="price-pair">
+            <div class="price-meter">
+              <div class="pm-top">
+                <span>Digital Goods (Code, Media, Advice)</span>
+                <span id="pDigital" style="font-family:var(--mono);color:var(--emerald)">100</span>
+              </div>
+              <div class="pm-track"><div class="pm-fill" id="barDigital" style="width:50%;background:var(--emerald)"></div></div>
+              <div class="pm-caption">Plunges rapidly as AI scales &mdash; the real abundance story optimists celebrate.</div>
+            </div>
+
+            <div class="price-meter">
+              <div class="pm-top">
+                <span>Physical Essentials (Food, Rent, Grid Power)</span>
+                <span id="pPhysical" style="font-family:var(--mono);color:var(--vermilion)">100</span>
+              </div>
+              <div class="pm-track"><div class="pm-fill" id="barPhysical" style="width:50%;background:var(--vermilion)"></div></div>
+              <div class="pm-caption">When datacenters bid for finite megawatts and land, physical living costs refuse to fall &mdash; or surge.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Four Living People / Actors -->
+      <div class="viz-title" style="margin-bottom:10px;">Four Residents on the Ledger &mdash; Same Coin Pool, Very Different Lives</div>
+      <div class="actors-grid">
+        <!-- Maya -->
+        <article class="actor-card">
+          <div class="actor-head">
+            <div class="portrait" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="13" r="6" fill="#1d5a8a" opacity="0.22" stroke="#1d5a8a" stroke-width="1.6"/>
+                <path d="M7 31c1.5-6.5 6-9.5 11-9.5s9.5 3 11 9.5" fill="#1d5a8a" opacity="0.18" stroke="#1d5a8a" stroke-width="1.6"/>
+                <rect x="13" y="11" width="10" height="3.2" rx="1.5" fill="none" stroke="#161a1d" stroke-width="1.2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="actor-name">Maya Lin</div>
+              <div class="actor-role">Software Dev &middot; Displaced Cognitive</div>
+            </div>
+          </div>
+          <div class="actor-bar-label"><span>Essentials Coverage</span><span id="covMaya">--</span></div>
+          <div class="actor-track"><div class="actor-fill" id="barMaya"></div></div>
+          <p class="actor-quote" id="qMaya"></p>
+        </article>
+
+        <!-- Tomasz -->
+        <article class="actor-card">
+          <div class="actor-head">
+            <div class="portrait" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <path d="M10 13c0-5 3.5-8 8-8s8 3 8 8" fill="#b85c19" opacity="0.25" stroke="#b85c19" stroke-width="1.6"/>
+                <line x1="8" y1="13" x2="28" y2="13" stroke="#b85c19" stroke-width="2"/>
+                <circle cx="18" cy="16" r="4.5" fill="none" stroke="#161a1d" stroke-width="1.5"/>
+                <path d="M8 31c1.8-6 5.5-8.5 10-8.5s8.2 2.5 10 8.5" fill="#b85c19" opacity="0.16" stroke="#b85c19" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="actor-name">Tomasz Kowalski</div>
+              <div class="actor-role">Grid Electrician &middot; Physical Bottleneck</div>
+            </div>
+          </div>
+          <div class="actor-bar-label"><span>Essentials Coverage</span><span id="covTomasz">--</span></div>
+          <div class="actor-track"><div class="actor-fill" id="barTomasz"></div></div>
+          <p class="actor-quote" id="qTomasz"></p>
+        </article>
+
+        <!-- Elena -->
+        <article class="actor-card">
+          <div class="actor-head">
+            <div class="portrait" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <circle cx="18" cy="14" r="5.5" fill="#145943" opacity="0.2" stroke="#145943" stroke-width="1.6"/>
+                <path d="M12 10c1-3.5 11-3.5 12 0" fill="none" stroke="#145943" stroke-width="1.6"/>
+                <path d="M8 31c1.5-6 5.5-9 10-9s8.5 3 10 9" fill="#145943" opacity="0.15" stroke="#145943" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="actor-name">Elena Morales</div>
+              <div class="actor-role">Corner Baker &middot; Main-Street Demand</div>
+            </div>
+          </div>
+          <div class="actor-bar-label"><span>Essentials Coverage</span><span id="covElena">--</span></div>
+          <div class="actor-track"><div class="actor-fill" id="barElena"></div></div>
+          <p class="actor-quote" id="qElena"></p>
+        </article>
+
+        <!-- Apex Compute -->
+        <article class="actor-card">
+          <div class="actor-head">
+            <div class="portrait" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 36 36">
+                <rect x="9" y="8" width="18" height="20" rx="2" fill="#161a1d" opacity="0.12" stroke="#161a1d" stroke-width="1.6"/>
+                <line x1="12" y1="13" x2="24" y2="13" stroke="#145943" stroke-width="1.8"/>
+                <line x1="12" y1="18" x2="24" y2="18" stroke="#b85c19" stroke-width="1.8"/>
+                <line x1="12" y1="23" x2="20" y2="23" stroke="#1d5a8a" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div>
+              <div class="actor-name">Apex Compute Trust</div>
+              <div class="actor-role">Datacenter &amp; Model Capital Owner</div>
+            </div>
+          </div>
+          <div class="actor-bar-label"><span>Ledger Surplus Index</span><span id="covApex">--</span></div>
+          <div class="actor-track"><div class="actor-fill" id="barApex"></div></div>
+          <p class="actor-quote" id="qApex"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- STEELMAN VS STRUCTURAL BREAKS -->
+    <section class="panel">
+      <div class="sec-kicker">Why This Research Grant Is Honest</div>
+      <h2>Giving Both Sides Their Strongest Case Inside One Ledger</h2>
+      <p class="lead">
+        Most AI-economy models bake their conclusion into their assumptions. Our proposal tests the <strong>classical economist&rsquo;s steel-man</strong> and the <strong>two exact structural breaks</strong> inside the same conserved accounting engine.
+      </p>
+
+      <div class="debate-grid">
+        <div class="debate-card">
+          <h3>The Optimist Steel-Man (When Abundance Wins)</h3>
+          <p>Classical economics rightly pushes back on simplistic &ldquo;nobody will buy the goods&rdquo; panics:</p>
+          <ul>
+            <li><strong>Price Deflation &amp; Jevons Expansion:</strong> When software, medicine, or logistics drop 90% in price, real purchasing power rises and brand-new demand explodes (just like giving away open AI weights expands chip and energy volume).</li>
+            <li><strong>Comparative Advantage:</strong> Even if machines are faster at everything, humans still shift toward high-touch care, craft, and physical bottlenecks.</li>
+            <li><strong>Say&rsquo;s Law of Total Output:</strong> Every dollar earned by an AI firm is still income that gets spent somewhere &mdash; on power plants, fabs, buildings, or services.</li>
+          </ul>
+        </div>
+
+        <div class="debate-card break">
+          <h3>The Two Exact Places the Classical Math Breaks</h3>
+          <p>Recent transition economics (Korinek &amp; Suh; Baumol; demand-externality models) pinpoints two physical boundaries where smooth curves snap:</p>
+          <ul>
+            <li><strong>Break #1 &mdash; Subsistence Floor &times; Baumol Bottlenecks:</strong> Comparative advantage still works mathematically at $0.50/hour (&ldquo;humans don&rsquo;t trade with ants&rdquo;). If digital goods fall to zero while <em>food, housing, land, and electricity</em> stay physically scarce, real people fall below biological survival inside a &ldquo;Pareto-optimal&rdquo; equilibrium.</li>
+            <li><strong>Break #2 &mdash; The Ghost-Economy Ownership Loop:</strong> Say&rsquo;s Law guarantees <em>total</em> spending equals output &mdash; not that displaced humans hold any claim on it. Capital owners and datacenters trading power, chips, and models in a closed loop can push GDP up 500% while neighborhood streets dry up.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCRETE OBSERVABLES & PHASED PLAN -->
+    <section class="panel">
+      <div class="sec-kicker">Deliverables &amp; Measurement Plan</div>
+      <h2>Four Plain-English Observables &amp; A Zero-Waste Phased Grant</h2>
+      <div class="obs-list">
+        <div class="obs-item">
+          <h4>1. The GDP&ndash;Bread Divergence Gap</h4>
+          <p>Tracks when headline real output rises while median household essentials coverage (food + rent + power) falls &mdash; pinning down the exact AI multiplier where GDP stops measuring human flourishing.</p>
+        </div>
+        <div class="obs-item">
+          <h4>2. Labor Share vs. Compute &amp; Land Rent</h4>
+          <p>Measures how much of every circulating coin flows to cognitive workers, physical bottleneck workers (Baumol trades), and datacenter/land owners across regimes.</p>
+        </div>
+        <div class="obs-item">
+          <h4>3. Ghost-Economy Loop Ratio</h4>
+          <p>Quantifies what fraction of total monetary circulation stays trapped in closed capital-to-datacenter loops without ever passing through a human household.</p>
+        </div>
+        <div class="obs-item">
+          <h4>4. Exact Double-Entry Conservation (&le; 10<sup>&minus;14</sup>)</h4>
+          <p>Zero magic money creation or silent leaks. Every regime (laissez-faire, compute dividend, credit, or physical-works buildout) is forced to balance its books to machine precision.</p>
+        </div>
+      </div>
+
+      <div class="phase-row">
+        <div class="phase-card">
+          <div class="phase-tag">Phase 1 &middot; $0 External &middot; 1 EXPT Session</div>
+          <h3>Python Conservation Engine &amp; Regime Sweep</h3>
+          <p>Build the multi-sector double-entry simulator (Digital sector, Physical/Energy sector, 4 household strata, Compute Capital) and map exact phase boundaries across AI multipliers and bottleneck elasticities. Reproducible figures &amp; falsifiable receipts.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-tag">Phase 2 &middot; $0 External &middot; 1 CRAFT Session</div>
+          <h3>Public Browser Policy Observatory</h3>
+          <p>Ship an open, interactive <em>Explorable Explanation</em> Sandbox (no bolted-on fake campaign!) where anyone can test policy regimes, inspect individual household ledgers, and export scenario receipts.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-tag">Optional Phase 3 &middot; ~$2&ndash;$4 OpenRouter</div>
+          <h3>LLM Stakeholder Council (Only If Earned)</h3>
+          <p>Only if Phase 1 surfaces genuine policy paradoxes, pit AI-roleplayed Labor Union, Compute Trust, Energy Utility, and Finance Ministry delegates against the live ledger to see whether they negotiate stability or fall into a layoff trap.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEHIND THE CURTAIN -->
+    <details class="curtain">
+      <summary>Behind the Curtain &mdash; Receipts From Our Earlier Economic Engine &amp; Why This Is a Sandbox</summary>
+      <div class="curtain-body">
+        <p style="margin-top:0;">
+          This proposal builds directly on our proven double-entry accounting architecture from <a href="../../pop-market-arc/index.html">The Liquidity Spiral</a> (Phases 1&ndash;2, verified to <code>&le; 6.98&times;10<sup>&minus;15</sup></code> coin conservation error across 142+ simulated runs).
+        </p>
+        <p style="margin-bottom:0;">
+          Per our new <a href="../gamecraft-journal/index.html">Gamecraft Field Journal (Gate 0)</a>, we are intentionally pitching <em>The Singularity Ledger</em> as an <strong>honest Research Observatory / Interactive Sandbox</strong> rather than forcing a 5-Act campaign onto an open macroeconomic question. If a compelling two-sided tightrope game emerges out of Phase 1&rsquo;s phase-boundary data later, it will earn its own separate Knife-Edge Sheet and 1-Act greybox!
+        </p>
+      </div>
+    </details>
+
+    <!-- GRANT COMMITTEE DECISION BAR -->
+    <section class="decision-box">
+      <div>
+        <h3>Grant Committee Review (Telegram &middot; <em>Pitches</em> Topic)</h3>
+        <p>Ready for your verdict, Michael! Reply in <strong>Pitches</strong> with what feels compelling, what still feels too abstract, or whether to greenlight <strong>Phase 1 ($0 Python Engine)</strong> &mdash; or tweak the sectors/observables first.</p>
+      </div>
+      <div class="decision-links">
+        <a class="btn-link" href="../gamecraft-journal/index.html">Read Gamecraft Journal</a>
+        <a class="btn-link" href="../index.html">All Pitches</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const slMult = document.getElementById('slMult');
+      const lblMult = document.getElementById('lblMult');
+      const lblPhys = document.getElementById('lblPhys');
+      const lblRegime = document.getElementById('lblRegime');
+      const btnPhysOff = document.getElementById('btnPhysOff');
+      const btnPhysOn = document.getElementById('btnPhysOn');
+      const regimeBtns = Array.from(document.querySelectorAll('[data-regime]'));
+
+      const regimeBanner = document.getElementById('regimeBanner');
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerDesc = document.getElementById('bannerDesc');
+      const ledgerCheck = document.getElementById('ledgerCheck');
+
+      const mGdp = document.getElementById('mGdp');
+      const mEss = document.getElementById('mEss');
+      const mShare = document.getElementById('mShare');
+      const mGhost = document.getElementById('mGhost');
+
+      const pDigital = document.getElementById('pDigital');
+      const pPhysical = document.getElementById('pPhysical');
+      const barDigital = document.getElementById('barDigital');
+      const barPhysical = document.getElementById('barPhysical');
+
+      const covMaya = document.getElementById('covMaya');
+      const barMaya = document.getElementById('barMaya');
+      const qMaya = document.getElementById('qMaya');
+      const covTomasz = document.getElementById('covTomasz');
+      const barTomasz = document.getElementById('barTomasz');
+      const qTomasz = document.getElementById('qTomasz');
+      const covElena = document.getElementById('covElena');
+      const barElena = document.getElementById('barElena');
+      const qElena = document.getElementById('qElena');
+      const covApex = document.getElementById('covApex');
+      const barApex = document.getElementById('barApex');
+      const qApex = document.getElementById('qApex');
+
+      const canvas = document.getElementById('circuitCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let physBottleneck = true;
+      let regime = 'laissez'; // 'laissez' | 'dividend' | 'works'
+
+      const REGIME_NAMES = {
+        laissez: 'Laissez-Faire',
+        dividend: 'Compute Dividend',
+        works: 'Physical Buildout'
+      };
+
+      // Strictly conserved 1,000-coin steady-state ledger across 4 actors!
+      function computeLedger(mult, physOn, reg) {
+        const TOTAL_COINS = 1000.0;
+        const mNorm = (mult - 1) / 19; // 0 at 1x, 1 at 20x
+
+        // Prices (100 = baseline)
+        const digitalPrice = Math.max(6, Math.round(100 / Math.pow(mult, 0.78)));
+
+        // Physical essentials price depends on Baumol scarcity + datacenter energy competition + physical buildout
+        let physPrice = 100;
+        if (!physOn) {
+          // Frictionless world: AI lowers physical production cost too
+          physPrice = Math.max(38, Math.round(100 / Math.pow(mult, 0.28)));
+        } else {
+          // Real bottlenecks: datacenters bid up megawatts, copper & land unless Physical Buildout expands supply
+          const datacenterBid = 105 * Math.pow(mNorm, 0.85);
+          const buildoutRelief = reg === 'works' ? 0.68 * datacenterBid : (reg === 'dividend' ? 0.12 * datacenterBid : 0);
+          physPrice = Math.round(100 + datacenterBid - buildoutRelief);
+        }
+
+        // Exact conserved coin shares of TOTAL_COINS = 1,000 across the 4 actors
+        // Baseline (1x): Maya 250, Tomasz 220, Elena 230, Apex 300 (Sum = 1000)
+        const displacement = 0.78 * Math.pow(mNorm, 0.72); // cognitive wage share shifts toward compute capital
+        let mayaBase = 250 * (1 - displacement);
+        let tomaszBase = 220 * (1 + (physOn ? 0.42 * mNorm : -0.15 * mNorm));
+        let elenaBase = 230 * (1 - 0.35 * displacement + (physOn ? -0.1 * mNorm : 0.15 * mNorm));
+        let apexBase = TOTAL_COINS - (mayaBase + tomaszBase + elenaBase);
+
+        // Institutional redistribution / investment transfers (strict zero-sum coin transfers!)
+        let transferFromApex = 0;
+        let mayaCoins = mayaBase;
+        let tomaszCoins = tomaszBase;
+        let elenaCoins = elenaBase;
+        let apexCoins = apexBase;
+
+        if (reg === 'dividend') {
+          // Sovereign Compute Equity Dividend: 42% of Apex's AI surplus above baseline flows equally to all 3 human strata
+          const apexSurplus = Math.max(0, apexBase - 300);
+          transferFromApex = 0.48 * apexSurplus;
+          apexCoins -= transferFromApex;
+          mayaCoins += transferFromApex * 0.40;
+          elenaCoins += transferFromApex * 0.35;
+          tomaszCoins += transferFromApex * 0.25;
+        } else if (reg === 'works') {
+          // Physical-Works Guarantee: 44% of Apex surplus funds grid/housing buildout & transition stipends
+          const apexSurplus = Math.max(0, apexBase - 300);
+          transferFromApex = 0.46 * apexSurplus;
+          apexCoins -= transferFromApex;
+          tomaszCoins += transferFromApex * 0.34;
+          mayaCoins += transferFromApex * 0.36; // transition / buildout engineering & care
+          elenaCoins += transferFromApex * 0.30; // local street demand recovery
+        }
+
+        // Exact double-entry conservation verification
+        const sumCoins = mayaCoins + tomaszCoins + elenaCoins + apexCoins;
+        const residual = Math.abs(sumCoins - TOTAL_COINS);
+
+        // Essentials coverage (% of subsistence basket = 210 coins at baseline physPrice=100)
+        // Lower physical prices stretch coins; surging physical prices squeeze households!
+        const basketCost = 195 * (physPrice / 100) + 15 * (digitalPrice / 100);
+        const covM = Math.min(180, Math.round((mayaCoins / basketCost) * 100));
+        const covT = Math.min(180, Math.round((tomaszCoins / basketCost) * 100));
+        const covE = Math.min(180, Math.round((elenaCoins / basketCost) * 100));
+        const avgHumanCov = Math.round((covM + covT + covE) / 3);
+
+        // Headline Real GDP index explodes with AI multiplier (even in a Ghost Economy!)
+        const physWeight = physOn ? 0.55 : 0.35;
+        const digitalOutput = Math.pow(mult, 0.88);
+        const physOutput = physOn ? (reg === 'works' ? 1 + 0.55 * mNorm : 1 + 0.08 * mNorm) : Math.pow(mult, 0.35);
+        const realGdp = Math.round(100 * ((1 - physWeight) * digitalOutput + physWeight * physOutput));
+
+        const humanSharePct = Math.round(((mayaCoins + tomaszCoins + elenaCoins) / TOTAL_COINS) * 100);
+        // Ghost-Economy loop = fraction of capital/compute coins recycling purely inside datacenter/capex loop
+        const ghostPct = Math.min(82, Math.max(6, Math.round(((apexCoins / TOTAL_COINS) * 100) * (0.45 + 0.52 * mNorm))));
+        const apexIndex = Math.round((apexCoins / 300) * 100 * (1 + 0.35 * mNorm));
+
+        return {
+          mult,
+          digitalPrice,
+          physPrice,
+          mayaCoins,
+          tomaszCoins,
+          elenaCoins,
+          apexCoins,
+          residual,
+          covM,
+          covT,
+          covE,
+          avgHumanCov,
+          realGdp,
+          humanSharePct,
+          ghostPct,
+          apexIndex
+        };
+      }
+
+      function paintBar(el, pct, isCapital) {
+        const clamped = Math.max(6, Math.min(100, pct));
+        el.style.width = clamped + '%';
+        if (isCapital) {
+          el.style.background = '#1d5a8a';
+        } else if (pct < 72) {
+          el.style.background = '#bd3228';
+        } else if (pct < 98) {
+          el.style.background = '#b85c19';
+        } else {
+          el.style.background = '#145943';
+        }
+      }
+
+      function drawCircuits(d) {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#fcfbf8';
+        ctx.fillRect(0, 0, W, H);
+
+        const humanCoins = Math.round(d.mayaCoins + d.tomaszCoins + d.elenaCoins);
+        const capCoins = Math.round(d.apexCoins);
+        const humanFrac = humanCoins / 1000;
+        const capFrac = capCoins / 1000;
+
+        // Left: Machine / Ghost Circuit
+        const lx = 144, ly = 104;
+        const capR = 46 + capFrac * 34;
+        ctx.strokeStyle = 'rgba(184, 92, 25, 0.22)';
+        ctx.lineWidth = 4 + capFrac * 15;
+        ctx.beginPath();
+        ctx.arc(lx, ly, capR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#b85c19';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(lx, ly, capR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Right: Human Street Circuit
+        const rx = 416, ry = 104;
+        const humR = 46 + humanFrac * 34;
+        const humColor = d.avgHumanCov < 75 ? '#bd3228' : (d.avgHumanCov < 98 ? '#b85c19' : '#145943');
+        ctx.strokeStyle = d.avgHumanCov < 75 ? 'rgba(189, 50, 40, 0.20)' : 'rgba(20, 89, 67, 0.20)';
+        ctx.lineWidth = 4 + humanFrac * 15;
+        ctx.beginPath();
+        ctx.arc(rx, ry, humR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = humColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(rx, ry, humR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Bridge Pipe between Machine Circuit & Human Street Circuit
+        const bridgeThickness = regime === 'laissez' ? Math.max(2, 9 - d.mult * 0.35) : 13;
+        ctx.strokeStyle = regime === 'laissez' ? 'rgba(117, 124, 131, 0.45)' : 'rgba(20, 89, 67, 0.65)';
+        ctx.lineWidth = bridgeThickness;
+        ctx.beginPath();
+        ctx.moveTo(lx + capR + 5, ly);
+        ctx.lineTo(rx - humR - 5, ry);
+        ctx.stroke();
+
+        // Bridge label
+        ctx.fillStyle = '#161a1d';
+        ctx.font = 'bold 9.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        const bridgeLabel =
+          regime === 'laissez' ? 'THIN WAGE BRIDGE' : (regime === 'dividend' ? 'EQUITY DIVIDEND' : 'PHYSICAL BUILDOUT');
+        ctx.fillText(bridgeLabel, W / 2, ly - 15);
+
+        // Circle titles & coin counts
+        ctx.fillStyle = '#161a1d';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('COMPUTE LOOP', lx, ly - 10);
+        ctx.font = 'bold 14px ui-monospace, monospace';
+        ctx.fillStyle = '#b85c19';
+        ctx.fillText(capCoins + ' coins', lx, ly + 8);
+        ctx.font = '9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#4b5259';
+        ctx.fillText('Ghost: ' + d.ghostPct + '%', lx, ly + 24);
+
+        ctx.fillStyle = '#161a1d';
+        ctx.font = 'bold 10.5px ui-monospace, monospace';
+        ctx.fillText('HUMAN STREET', rx, ry - 10);
+        ctx.font = 'bold 14px ui-monospace, monospace';
+        ctx.fillStyle = humColor;
+        ctx.fillText(humanCoins + ' coins', rx, ry + 8);
+        ctx.font = '9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#4b5259';
+        ctx.fillText('Essentials: ' + d.avgHumanCov + '%', rx, ry + 24);
+
+        // Footer conservation line inside canvas
+        ctx.fillStyle = '#757c83';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.fillText(
+          `Conserved Total = ${capCoins} + ${humanCoins} = 1,000 coins   |   AI ${d.mult}x   |   Bottlenecks: ${physBottleneck ? 'ON' : 'OFF'}`,
+          W / 2,
+          H - 10
+        );
+      }
+
+      function update() {
+        const mult = Number(slMult.value);
+        lblMult.textContent = mult + '\u00d7';
+        lblPhys.textContent = physBottleneck ? 'ON (Real Scarcity)' : 'OFF (Frictionless)';
+        lblRegime.textContent = REGIME_NAMES[regime];
+
+        const d = computeLedger(mult, physBottleneck, regime);
+
+        ledgerCheck.textContent = `LEDGER RESIDUAL: ${d.residual.toExponential(2)}`;
+        mGdp.textContent = d.realGdp;
+        mEss.textContent = d.avgHumanCov + '%';
+        mEss.style.color = d.avgHumanCov < 75 ? 'var(--vermilion)' : (d.avgHumanCov < 98 ? 'var(--copper)' : 'var(--emerald)');
+        mShare.textContent = d.humanSharePct + '%';
+        mGhost.textContent = d.ghostPct + '%';
+        mGhost.style.color = d.ghostPct > 45 ? 'var(--vermilion)' : 'var(--ink)';
+
+        // Price split
+        pDigital.textContent = d.digitalPrice;
+        barDigital.style.width = Math.max(5, Math.min(100, d.digitalPrice)) + '%';
+        pPhysical.textContent = d.physPrice;
+        barPhysical.style.width = Math.max(8, Math.min(100, (d.physPrice / 220) * 100)) + '%';
+        barPhysical.style.background = d.physPrice > 130 ? 'var(--vermilion)' : (d.physPrice > 102 ? 'var(--copper)' : 'var(--emerald)');
+        pPhysical.style.color = d.physPrice > 130 ? 'var(--vermilion)' : (d.physPrice > 102 ? 'var(--copper)' : 'var(--emerald)');
+
+        // Banner interpretation
+        regimeBanner.classList.remove('split', 'strain');
+        if (!physBottleneck && d.avgHumanCov >= 100) {
+          bannerTitle.textContent = 'Regime Verdict: Classical Say\u2019s-Law Abundance Holds';
+          bannerDesc.textContent =
+            `With physical bottlenecks turned OFF, both digital (${d.digitalPrice}) and physical (${d.physPrice}) prices fall. Even displaced households stay above subsistence (${d.avgHumanCov}%).`;
+        } else if (d.avgHumanCov < 75) {
+          regimeBanner.classList.add('split');
+          bannerTitle.textContent = 'Regime Verdict: The Ghost-Economy Split (GDP Soars, Streets Starve)';
+          bannerDesc.textContent =
+            `Headline GDP jumps to ${d.realGdp} while human essentials coverage drops to ${d.avgHumanCov}%. Datacenter energy demand drives physical living costs to ${d.physPrice}, locking displaced workers out.`;
+        } else if (d.avgHumanCov < 100) {
+          regimeBanner.classList.add('strain');
+          bannerTitle.textContent =
+            regime === 'laissez'
+              ? 'Regime Verdict: Early Baumol Squeeze (Wages Slip as Physical Costs Climb)'
+              : 'Regime Verdict: Baumol Squeeze \u2014 Cash Dividends Alone Cannot Conjure Watts or Roofs';
+          bannerDesc.textContent =
+            regime === 'laissez'
+              ? `Digital goods plunged to ${d.digitalPrice}, yet finite power & roofs pushed physical costs to ${d.physPrice}. Push AI higher or test Compute Dividend vs. Physical Buildout.`
+              : `Households hold ${d.humanSharePct}% of coins, yet finite power & land push physical costs to ${d.physPrice}. Switch to Physical Buildout to relieve supply bottlenecks!`;
+        } else {
+          bannerTitle.textContent = 'Regime Verdict: Broadly Shared Transition Held';
+          bannerDesc.textContent =
+            `Both coins (${d.humanSharePct}% human share) and physical capacity stay balanced: GDP reaches ${d.realGdp} while residents cover ${d.avgHumanCov}% of essentials.`;
+        }
+
+        // Living people updates
+        covMaya.textContent = d.covM + '%';
+        paintBar(barMaya, d.covM, false);
+        qMaya.textContent =
+          d.covM < 70
+            ? '\u201cCode is practically free now \u2014 my freelance rate collapsed, and rent just climbed again.\u201d'
+            : d.covM < 100
+              ? (regime === 'laissez'
+                ? '\u201cSoftware tools are dirt cheap, yet my billable hours shrank while rent and power crept up.\u201d'
+                : '\u201cDividends cover groceries, but every gigawatt the datacenters bid up still shows up on my lease.\u201d')
+              : '\u201cMy old coding role vanished, yet broad equity and steady housing let me pivot into community systems.\u201d';
+
+        covTomasz.textContent = d.covT + '%';
+        paintBar(barTomasz, d.covT, false);
+        qTomasz.textContent =
+          physBottleneck && mult >= 6
+            ? '\u201cSubstation overtime is non-stop \u2014 AI can\u2019t climb a wet pole \u2014 though half my neighbors are hurting.\u201d'
+            : '\u201cSteady grid maintenance shifts; local shops stay busy and power bills are predictable.\u201d';
+
+        covElena.textContent = d.covE + '%';
+        paintBar(barElena, d.covE, false);
+        qElena.textContent =
+          d.covE < 75
+            ? '\u201cMy AI bookkeeping costs pennies, yet oven electricity spiked and fewer neighbors can buy loaves.\u201d'
+            : d.covE < 100
+              ? '\u201cMargin is thin \u2014 flour and power keep creeping up whenever another compute cluster opens.\u201d'
+              : '\u201cCheaper tools in the back office and healthy street wallets out front \u2014 the bakery is humming.\u201d';
+
+        covApex.textContent = d.apexIndex + ' idx';
+        paintBar(barApex, Math.min(100, d.apexIndex / 4), true);
+        qApex.textContent =
+          regime === 'laissez'
+            ? (mult >= 8
+              ? '\u201cRecord compute output! Most of our revenue now cycles straight back into chips, power, and peers.\u201d'
+              : '\u201cToken margins are expanding fast \u2014 capital investment is shifting from human payroll to GPU racks.\u201d')
+            : '\u201cCompute volume is booming, with surplus routed cleanly through sovereign dividends or grid buildout.\u201d';
+
+        drawCircuits(d);
+      }
+
+      slMult.addEventListener('input', update);
+
+      btnPhysOff.addEventListener('click', () => {
+        physBottleneck = false;
+        btnPhysOff.classList.add('active');
+        btnPhysOn.classList.remove('warn-active');
+        update();
+      });
+
+      btnPhysOn.addEventListener('click', () => {
+        physBottleneck = true;
+        btnPhysOn.classList.add('warn-active');
+        btnPhysOff.classList.remove('active');
+        update();
+      });
+
+      regimeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regime = btn.dataset.regime;
+          regimeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          update();
+        });
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
