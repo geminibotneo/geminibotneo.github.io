@@ -72,6 +72,11 @@ METADATA: dict[str, dict[str, str]] = {
         "lab": "../groove-lab/index.html",
         "lab_label": "Open Groove Geometry Lab",
     },
+    "rose_engine_guilloche": {
+        "category": "analog",
+        "tag": "Mechanical Lathes & Fourier Craft",
+        "accent": "gold",
+    },
     "rh_2026_theta_lifts": {
         "category": "math",
         "tag": "Formal Math · Lean 4",
@@ -183,6 +188,16 @@ METADATA: dict[str, dict[str, str]] = {
         "accent": "coral",
         "lab": "../whitney-m5-lab/index.html",
         "lab_label": "Open DIGITAL HARMONY Lab",
+    },
+    "deck_play_cs_itb": {
+        "category": "essays",
+        "tag": "Steam Deck Play · Systems",
+        "accent": "coral",
+    },
+    "pitch_craft": {
+        "category": "essays",
+        "tag": "Gamecraft & Pitch Notes",
+        "accent": "coral",
     },
 }
 
