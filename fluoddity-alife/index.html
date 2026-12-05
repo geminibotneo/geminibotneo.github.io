@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Fluoddity — 10-Plate Illustrated Field Report &amp; Live Vector-Trail Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <nav class="top-nav" aria-label="Field Report navigation">
+    <a class="nav-back" href="../index.html">&larr; All Labs</a>
+    <div class="nav-chapters">
+      <a href="#setup">Physics</a>
+      <a href="#interactive-bench">Live Bench</a>
+      <a href="#act-1">I &middot; Barrier</a>
+      <a href="#act-2">II &middot; Hue Strobe</a>
+      <a href="#act-3">III &middot; Symbiosis</a>
+      <a href="#act-4">IV &middot; Goodhart Hydra</a>
+      <a href="#act-5">V &middot; Pareto Cliff</a>
+      <a href="#scorecard">Scorecard</a>
+    </div>
+    <a class="nav-cta" href="./explorer.html">Launch Optical Bench &rarr;</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-kicker">Project Fluoddity &middot; Illustrated Field Report &middot; Phases 1 &amp; 2 (10 Plates)</div>
+    <h1>Destructive Vector-Trail Interference, The Goodhart Hydra, and The Asymmetric Cliff</h1>
+    <p class="hero-sub">
+      What happens when classic slime-mold trails stop adding constructively and start <strong>cancelling destructively</strong>
+      as 2D velocity vectors—and what happens when you point foundation models (<strong>CLIP</strong> &amp; <strong>DINOv2</strong>)
+      at that world to search for open-ended artificial life? Across <strong>151,040+ GPU particle simulations</strong> and
+      <strong>~980,000 foundation-model embeddings</strong> on NVIDIA <code>L4</code> &amp; <code>A100-40GB</code>, we flipped
+      two of our own hypotheses, caught ungated vision backbones morphing across exploits like a Hydra, and uncovered a
+      razor-sharp <strong>asymmetric phase transition</strong> where a tiny 15&ndash;30% multiplicative physical anchor seals
+      off every perceptual cheat while unlocking seven distinct living phyla.
+    </p>
+
+    <div class="stat-ribbon">
+      <div class="stat-card">
+        <div class="stat-val">151,040+ Runs</div>
+        <div class="stat-lbl">5 multi-seed GPU experiments + <code>~980k</code> CLIP &amp; DINOv2 embeddings (<code>20.04 CCU</code> L4+A100)</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-val">0.00&times;10<sup>0</sup></div>
+        <div class="stat-lbl">Exact destructive vector cancellation (<code>v + (&minus;v) = 0</code>) &amp; zero-field Fourier steering</div>
+      </div>
+      <div class="stat-card vermilion">
+        <div class="stat-val">28.0&times; Cliff</div>
+        <div class="stat-lbl">Removing the last <code>15%</code> physical anchor (<code>&alpha;=0.85&rarr;1.00</code>) plunges <code>256&sup2;</code> basin survival <code>1.00&rarr;0.04</code></div>
+      </div>
+      <div class="stat-card violet">
+        <div class="stat-val">1.97&times; Phyla</div>
+        <div class="stat-lbl">Pareto peak <code>&alpha;=0.70</code>: <code>7/7</code> alive, <code>1.00</code> basin, <code>4.75&times;</code> late novelty across 7 distinct living phyla</div>
+      </div>
+    </div>
+
+    <div class="hero-links">
+      <a class="pill-btn primary" href="./explorer.html">Launch Full 12-Specimen Live Optical Bench &rarr;</a>
+      <a class="pill-btn" href="#interactive-bench">Try Live Simulation Below &darr;</a>
+      <a class="pill-btn" href="./PHASE1_REPORT.md">Phase 1 Markdown Receipts</a>
+      <a class="pill-btn" href="./PHASE2_REPORT.md">Phase 2 Markdown Receipts</a>
+    </div>
+  </header>
+
+  <main class="report">
+
+    <!-- ─── PROLOGUE: PHYSICS & INVARIANTS ──────────────────────────────── -->
+    <section class="chapter" id="setup">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Prologue &middot; Conservation &amp; Invariance Before Speculation</div>
+        <h2>Matched Scalar vs. Destructive Vector Physarum with Zero-Field Fourier Brains</h2>
+        <p class="chapter-lead">
+          Inspired by <code>aphid91</code>&rsquo;s <em>Fluoddity</em> and our earlier discovery of the
+          <em>CLIP Novelty Trap</em> in Deep Flow Lenia, we built an apples-to-apples PyTorch GPU laboratory where every
+          claim is audited strictly on particle density <code>&rho;(x,y)</code> and momentum <code>U(x,y)</code>—never
+          on raw trail buffers or colormap tricks.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            In classic scalar Physarum (Jeff Jones, 2010), every particle deposits a positive scalar droplet <code>+1</code>
+            onto a diffusing chemical grid. Two streams colliding head-on add constructively (<code>1 + 1 = 2</code>),
+            reinforcing whichever density bump appears first. In <strong>vector-trail Fluoddity</strong>, each particle
+            deposits its own 2D unit velocity vector <code>(cos &theta;, sin &theta;)</code> onto a two-channel field
+            <code>V = (V<sub>x</sub>, V<sub>y</sub>)</code>. When opposing streams collide head-on, their trails
+            <strong>destructively cancel</strong> (<code>v + (&minus;v) = 0</code>), turning the medium into an active
+            hydrodynamic ledger of local flow direction and curl.
+          </p>
+          <p>
+            Every organism is steered by a compact <strong>149-parameter, 16-feature Fourier brain</strong>
+            (<code>h = sin(u W<sub>1</sub><sup>T</sup> + b<sub>1</sub>)</code>) sensing three body-frame points
+            (Left, Forward, Right) at evolved distance <code>r<sub>s</sub> &isin; [3, 18]</code> and angle
+            <code>&phi;<sub>s</sub> &isin; [0.20, 1.35]</code>. Crucially, we enforce exact <strong>zero-field centering</strong>
+            (<code>&Delta;&theta; = &kappa; tanh(o<sub>turn</sub> &minus; o<sub>turn,0</sub>)</code>): in an empty field,
+            turning torque is identically zero so evolution cannot cheat with trivial bias circles.
+          </p>
+        </div>
+        <aside class="sidenote teal">
+          <strong class="sn-title">Verified Invariance Gate (L4 &amp; A100)</strong>
+          Before launching a single evolutionary sweep, we verified exact unit invariants in
+          <code>fluoddity_engine.py</code> and <code>phase2_common.py</code>:
+          <ul style="margin:8px 0 0;padding-left:18px;">
+            <li>Destructive cancel (<code>v + &minus;v</code>): <code>max |V| = 0.00e+00</code></li>
+            <li>Scalar bilinear mass (<code>1 + 1</code>): <code>sum(S) = 2.000000</code></li>
+            <li>Zero-field steering across all 4 modes: <code>max |&Delta;&theta;| &lt; 10<sup>&minus;5</sup></code></li>
+            <li>3&times;3 binomial blur integral: <code>rel err = 1.17e&minus;07</code></li>
+            <li>Phase 2 <code>zscore_gray</code> 117&deg; vector-rotation invariance: <code>0.0e+00</code></li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- ─── EMBEDDED LIVE MINI OPTICAL BENCH ────────────────────────────── -->
+      <div class="live-bench-band" id="interactive-bench">
+        <div class="live-bench-grid">
+          <div class="mini-canvas-box" id="mini-canvas-box">
+            <canvas id="mini-canvas" width="360" height="360"></canvas>
+            <div class="mini-step-tag" id="mini-step">t = 0</div>
+            <div class="mini-hint-tag">Click / drag to ablate circular wound</div>
+          </div>
+
+          <div class="bench-info">
+            <div class="bench-kicker">Live In-Browser Exact Physics Port &middot; 12,288 Particles @ 128&sup2;</div>
+            <h3>Touch the Evolved Vector-Trail Medium Live</h3>
+            <p class="bench-desc">
+              These are five exact 149-parameter champions straight from our NVIDIA A100 runs—not pre-rendered videos.
+              Switch to <strong>Exploit #1 (Hue-Wheel Strobe)</strong> and flip from <code>HSV Flow</code> to
+              <code>Z-Score Gray</code> to watch the flashing rainbow collapse into empty gray fog, or click
+              <strong>Ring-Organelles</strong> to carve a wound and watch self-repair in real time.
+            </p>
+
+            <div class="bench-controls" id="mini-presets">
+              <button class="b-btn active" data-preset="ring_organelles">Pareto &alpha;=0.70 &middot; Ring-Organelles</button>
+              <button class="b-btn" data-preset="turing_labyrinth">Pareto &alpha;=0.70 &middot; Turing Labyrinth</button>
+              <button class="b-btn" data-preset="phys_crystal">Pure Phys (&alpha;=0.00) &middot; Crystal</button>
+              <button class="b-btn exploit" data-preset="exploit_hue_strobe">Exploit #1 &middot; Hue-Wheel Strobe</button>
+              <button class="b-btn exploit" data-preset="exploit_wavefront">Exploit #2 &middot; Wavefront Implosion</button>
+            </div>
+
+            <div class="bench-controls">
+              <button class="b-btn active" data-mrend="hsv">HSV Flow</button>
+              <button class="b-btn" data-mrend="zscore_gray">Z-Score Gray (Hue-Blind)</button>
+              <button class="b-btn" data-mrend="vorticity_mag">Vorticity (&rho;,|V|,|&omega;|)</button>
+              <button class="b-btn" id="mini-wound">Center Wound</button>
+              <button class="b-btn" id="mini-play">Pause</button>
+            </div>
+
+            <div class="bench-stats">
+              <div class="bs-cell"><div class="bs-lbl">Cancel %</div><div class="bs-val" id="m-cancel">0.0%</div></div>
+              <div class="bs-cell"><div class="bs-lbl">Density CV</div><div class="bs-val" id="m-cv">0.00</div></div>
+              <div class="bs-cell"><div class="bs-lbl">Global Polar</div><div class="bs-val" id="m-gpol">0.000</div></div>
+              <div class="bs-cell"><div class="bs-lbl">Mean Curl</div><div class="bs-val" id="m-curl">0.000</div></div>
+            </div>
+
+            <p class="bench-note" id="mini-note"></p>
+            <a class="bench-link" id="mini-open-full" href="./explorer.html#ring_organelles">Open Full 12-Specimen Optical Bench (Scalar vs. Vector Toggle + Mutation) &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ACT I: THE VECTOR-INTERFERENCE BARRIER ──────────────────────── -->
+    <section class="chapter" id="act-1">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act I &middot; Experiment 1 (1,152 Paired GPU Runs on L4)</div>
+        <h2>Flipped Hypothesis #1: The Vector-Interference Symmetry-Breaking Barrier</h2>
+        <p class="chapter-lead">
+          We expected destructive vector trails to produce richer spontaneous life out of random brains. The exact
+          opposite happened—and the mechanism turned out to be far more interesting.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            Holding particle count (<code>36,864</code>), grid (<code>192&times;192</code>), diffusion, bilinear splatting,
+            and zero-field Fourier brains strictly identical across <strong>96 paired random genomes &times; 3 seeds &times; 4 modes</strong>,
+            replacing constructive scalar trails with destructive vector trails <em>suppressed</em> spontaneous
+            self-organization by <strong>&minus;58%</strong>: <code>Vector-Dir</code> achieved mean Anti-Goodhart livingness
+            <code>0.089</code> vs. <code>0.212</code> for <code>Scalar-Grad</code> (<strong>0.42&times;</strong>, paired
+            Wilcoxon <code>p = 1.49&times;10<sup>&minus;10</sup></code>; living rate <code>25.0%</code> vs. <code>61.5%</code>).
+          </p>
+          <p>
+            <strong>Why?</strong> Constructive scalar deposition gives random brains a free lunch: any tiny Poisson density
+            fluctuation adds up and seeds filaments automatically. Destructive vector deposition acts as a strict
+            <strong>symmetry-breaking filter</strong>: isotropic random streams cancel back toward <code>V = 0</code>.
+            Yet the rare random brains that do cross this barrier (<code>g#41</code>, <code>g#30</code>) jump straight into
+            <strong>chiral micro-vortex lattices</strong> (<code>rot = 0.76</code>) and <strong>braided counter-flow
+            labyrinths</strong> physically inaccessible to scalar Physarum.
+          </p>
+        </div>
+        <aside class="sidenote amber">
+          <strong class="sn-title">April 1899 Receipt: Flipped Prediction</strong>
+          Before running Exp 1, we predicted Vector-Dir would dominate random self-organization. Watching the paired
+          Wilcoxon drop to <code>0.42&times;</code> forced us to recognize that destructive cancellation is an
+          <em>activation barrier</em>—one that suppresses easy blobs at random initialization while expanding the ceiling
+          for evolved hydrodynamic structure.
+        </aside>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Matched Mode</th>
+              <th class="num">Inputs</th>
+              <th class="num">Enstrophy &langle;&omega;&sup2;&rangle;</th>
+              <th class="num">Rot. Frac</th>
+              <th class="num">Struct. Flow</th>
+              <th class="num">Density CV</th>
+              <th class="num">r<sub>adj</sub></th>
+              <th class="num">AG Score (p90)</th>
+              <th class="num">Living %</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>scalar_mag</code></td>
+              <td class="num">3</td>
+              <td class="num">0.0509</td>
+              <td class="num">0.636</td>
+              <td class="num">0.387</td>
+              <td class="num">1.744</td>
+              <td class="num">0.261</td>
+              <td class="num">0.212 (0.442)</td>
+              <td class="num">42.7%</td>
+            </tr>
+            <tr>
+              <td><code>vector_mag</code></td>
+              <td class="num">3</td>
+              <td class="num">0.0422</td>
+              <td class="num">0.604</td>
+              <td class="num">0.360</td>
+              <td class="num">1.205</td>
+              <td class="num">0.284</td>
+              <td class="num">0.191 (0.418)</td>
+              <td class="num">44.8%</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><code>scalar_grad</code></td>
+              <td class="num">6</td>
+              <td class="num">0.0339</td>
+              <td class="num">0.567</td>
+              <td class="num">0.327</td>
+              <td class="num">0.726</td>
+              <td class="num">0.366</td>
+              <td class="num val-good">0.212 (0.380)</td>
+              <td class="num val-good">61.5%</td>
+            </tr>
+            <tr class="row-collapse">
+              <td><code>vector_dir</code></td>
+              <td class="num">6</td>
+              <td class="num">0.0323</td>
+              <td class="num">0.538</td>
+              <td class="num">0.282</td>
+              <td class="num">0.462</td>
+              <td class="num">0.147</td>
+              <td class="num val-bad">0.089 (0.222)</td>
+              <td class="num val-bad">25.0%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig1_phase_2x2.webp" alt="Plate 1: Matched 2x2 Scalar vs Vector phase diagram across 1,152 GPU runs" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 01</span>
+          <strong>Matched 2&times;2 Phase Diagram (Exp 1, 1,152 GPU runs).</strong> Across identical 96 paired random genomes,
+          destructive vector interference reduces spontaneous density clustering (<code>&minus;31%</code> in 3-in,
+          <code>&minus;36%</code> in 6-in) and lowers random-brain livingness by <code>58%</code> in <code>vector_dir</code>
+          (<code>p = 1.49&times;10<sup>&minus;10</sup></code>).
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig2_exemplars_2x2.webp" alt="Plate 2: Paired exemplar morphologies across all 4 modes" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 02</span>
+          <strong>Threshold-Crossing Exemplars Across the 2&times;2 Grid.</strong> While scalar trails produce isotropic
+          worm webs and clusters, the rare <code>vector_dir</code> brains that break symmetry unlock chiral vortex lattices
+          (<code>g#41</code>, rotational fraction <code>0.76</code>) and braided bidirectional counter-flow channels (<code>g#30</code>).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT II: ANTI-GOODHART BENCHMARK & HUE-WHEEL STROBE ──────────── -->
+    <section class="chapter" id="act-2">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act II &middot; Experiment 2 (21,600 Evolutionary Rollouts + 4 Held-Out Stress Tests)</div>
+        <h2>The Anti-Goodhart Pareto Law &amp; <em>The Global Hue-Wheel Strobe Exploit</em></h2>
+        <p class="chapter-lead">
+          When we evolve brains inside <code>vector_dir</code> across five competing ALife search objectives, pure
+          ASAL-CLIP novelty achieves the highest training score—and the worst physical collapse of any arm.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            We ran <strong>5 independent OpenES seeds &times; 5 objectives</strong> (<code>36</code> generations &times;
+            <code>24</code> antithetic population at <code>128&sup2;, T=260</code>), then audited all 25 champions on
+            <strong>four strictly held-out OOD stress tests</strong>: <code>5&times;</code> Horizon (<code>T=1300</code>),
+            <code>2&times;</code> Domain Scale (<code>256&sup2;</code>), <code>2&times;</code> Grid Refinement (anti-aliasing),
+            and <strong>Counterfactual Wound Self-Repair</strong> (100% formula-independent of the physical training objective).
+          </p>
+          <p>
+            Pure <code>ASAL-CLIP Novelty</code> collapsed to <strong><code>OOD = 0.021</code></strong>—<strong>26.1&times;
+            worse</strong> than <code>Physical-AG</code> (<code>0.555</code>, Welch <code>p = 3.02&times;10<sup>&minus;9</sup></code>),
+            with a stark negative rank correlation against both OOD survival (<code>&rho; = &minus;0.830</code>) and
+            formula-independent wound repair (<code>&rho; = &minus;0.635</code>). Inspecting the visual filmstrips
+            (<strong>Plate 04</strong>) caught the culprit: <strong>The Global Hue-Wheel Strobe</strong>. Because vector flow
+            direction maps to HSV hue, OpenES discovered a featureless uniform flock that simply rotates its global heading
+            around the color wheel (magenta &rarr; cyan &rarr; olive &rarr; amber &rarr; emerald), generating maximal CLIP
+            frame-to-frame novelty (<code>0.056 &rarr; 0.054</code>) with zero persistent organisms.
+          </p>
+          <p>
+            Meanwhile, <strong>Flipped Hypothesis #2</strong>: spatial <code>zlib</code> compression did <em>not</em> collapse
+            into pixel white noise (<code>OOD = 0.386</code>, <code>4/5</code> seeds healthy) because finite particle speed plus
+            Gaussian diffusion physically damps Nyquist salt-and-pepper noise. And <strong><code>Hybrid CLIP &times; Physical</code></strong>
+            found the Phase 1 sweet spot (<code>OOD = 0.431</code>, <code>20.3&times;</code> over pure ASAL): physical gating
+            killed the Hue-Wheel Strobe while CLIP novelty broke evolution out of <code>Physical-AG</code>&rsquo;s rigid
+            hexagonal crystals into <strong>localized, swimming proto-cellular organisms</strong> (<code>CV = 2.67</code>,
+            <code>r<sub>adj</sub> = 0.852</code>) that actively migrate back into ablated wounds (<strong>Plate 05</strong>).
+          </p>
+        </div>
+        <aside class="sidenote vermilion">
+          <strong class="sn-title">Zero-Circularity Audit (25 Champions)</strong>
+          Could <code>Physical-AG</code> only win because OOD Tests A&ndash;C reuse physical metrics? No. Across all 25
+          champions, training score Spearman correlation against <strong>100% formula-independent</strong> held-out
+          observables proves the same split:
+          <ul style="margin:8px 0 0;padding-left:18px;">
+            <li><strong>Wound Self-Repair:</strong> <code>asal_novelty &rho; = &minus;0.635</code> vs. <code>physical_ag &rho; = +0.848</code></li>
+            <li><strong>Enstrophy @ T=1300:</strong> <code>asal_novelty &rho; = &minus;0.808</code> vs. <code>physical_ag &rho; = +0.877</code></li>
+            <li><strong>Rot. Frac @ T=1300:</strong> <code>asal_novelty &rho; = &minus;0.700</code> vs. <code>physical_ag &rho; = +0.888</code></li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Search Objective (5 Seeds Each)</th>
+              <th class="num">Train &rarr; Late Nov</th>
+              <th class="num">Test A: 5&times; Horizon</th>
+              <th class="num">Test B: 2&times; Scale</th>
+              <th class="num">Test C: 2&times; Refine</th>
+              <th class="num">Test D: Wound Repair</th>
+              <th class="num">OOD Composite</th>
+              <th class="num">CV / r<sub>adj</sub> @ 1300</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-collapse">
+              <td><code>asal_novelty</code> (Pure CLIP)</td>
+              <td class="num">0.056 &rarr; 0.054</td>
+              <td class="num val-bad">0.068 &plusmn; 0.092</td>
+              <td class="num val-bad">0.010 &plusmn; 0.011</td>
+              <td class="num val-bad">0.002 &plusmn; 0.002</td>
+              <td class="num">0.450 &plusmn; 0.033</td>
+              <td class="num val-bad">0.021 &plusmn; 0.021</td>
+              <td class="num">1.16 / 0.077</td>
+            </tr>
+            <tr>
+              <td><code>asal_prompt</code> (CLIP Target)</td>
+              <td class="num">0.015 &rarr; 0.016</td>
+              <td class="num">0.351 &plusmn; 0.109</td>
+              <td class="num">0.377 &plusmn; 0.097</td>
+              <td class="num">0.344 &plusmn; 0.081</td>
+              <td class="num">0.472 &plusmn; 0.066</td>
+              <td class="num">0.381 &plusmn; 0.088</td>
+              <td class="num">0.79 / 0.531</td>
+            </tr>
+            <tr>
+              <td><code>compression</code> (zlib)</td>
+              <td class="num">0.015 &rarr; 0.016</td>
+              <td class="num">0.370 &plusmn; 0.189</td>
+              <td class="num">0.388 &plusmn; 0.196</td>
+              <td class="num">0.339 &plusmn; 0.171</td>
+              <td class="num">0.555 &plusmn; 0.034</td>
+              <td class="num">0.386 &plusmn; 0.192</td>
+              <td class="num">1.67 / 0.636</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong><code>physical_ag</code></strong></td>
+              <td class="num">0.008 &rarr; 0.004</td>
+              <td class="num val-good">0.525 &plusmn; 0.016</td>
+              <td class="num val-good">0.554 &plusmn; 0.012</td>
+              <td class="num val-good">0.504 &plusmn; 0.008</td>
+              <td class="num val-good">0.645 &plusmn; 0.028</td>
+              <td class="num val-good">0.555 &plusmn; 0.012</td>
+              <td class="num">1.51 / 0.836</td>
+            </tr>
+            <tr class="row-pareto">
+              <td><strong><code>hybrid_clip_ag</code></strong></td>
+              <td class="num">0.024 &rarr; 0.009</td>
+              <td class="num">0.409 &plusmn; 0.048</td>
+              <td class="num">0.425 &plusmn; 0.045</td>
+              <td class="num">0.371 &plusmn; 0.051</td>
+              <td class="num">0.543 &plusmn; 0.050</td>
+              <td class="num val-pareto">0.431 &plusmn; 0.041</td>
+              <td class="num val-pareto">2.67 / 0.852</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig3_goodhart_chasm.webp" alt="Plate 3: The Anti-Goodhart Chasm across 5 search objectives" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 03</span>
+          <strong>The Anti-Goodhart Chasm (Exp 2).</strong> Pure <code>ASAL-CLIP Novelty</code> tops training novelty while
+          collapsing <code>26.1&times;</code> below <code>Physical-AG</code> on strictly held-out OOD stress tests.
+          <code>Hybrid CLIP &times; Physical</code> occupies the Pareto frontier between physical resilience and morphological dispersion.
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig4_filmstrips_goodhart.webp" alt="Plate 4: Time-evolution filmstrips catching the Global Hue-Wheel Strobe exploit" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 04</span>
+          <strong>Catching <em>The Global Hue-Wheel Strobe</em> on Film (t = 40 &rarr; 1300).</strong> Top row: pure
+          <code>asal_novelty</code> rotates a uniform featureless sheet smoothly across HSV colors to hack CLIP cosine
+          distance. Bottom row: <code>hybrid_clip_ag</code> undergoes genuine morphogenesis from early filaments into
+          sparse, localized, motile proto-cells.
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig5_wound_self_repair.webp" alt="Plate 5: Counterfactual wound ablation and self-repair" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 05</span>
+          <strong>Counterfactual Wound Self-Repair (Test D).</strong> At <code>t = 260</code>, we wipe a circular disk of
+          radius <code>0.22W</code> and randomize particle headings inside. <code>Physical-AG</code> (<code>0.645</code>)
+          heals its hexagonal crystal seam seamlessly; <code>Hybrid CLIP &times; Physical</code> (<code>0.543</code>)
+          repopulates the void via migrating proto-cells.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT III: MULTI-COHORT VECTOR NEGOTIATION ────────────────────── -->
+    <section class="chapter" id="act-3">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act III &middot; Experiment 3 (288 Random Encounters + 3,840 Co-Evolution Rollouts)</div>
+        <h2>Multi-Cohort Vector Negotiation: Cancellation Tax vs. Co-Evolved Symbiosis</h2>
+        <p class="chapter-lead">
+          What happens when two distinct species share a single destructive vector medium? Random strangers pay a
+          cancellation tax—but co-evolved partners lock into capillary symbiosis.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            In <strong>Part 3A</strong> (<code>48</code> paired random cohort encounters &times; <code>2</code> seeds &times;
+            <code>3</code> conditions), placing two unselected genomes into one shared vector field depressed spatial
+            segregation below even the non-interacting <code>Vector-Isolated</code> null (<code>0.322</code> vs.
+            <code>0.382</code>, <strong>0.0% win rate across all 48 pairs</strong>, <code>p = 7.11&times;10<sup>&minus;15</sup></code>)
+            and far below <code>Scalar-Shared</code> (<code>0.474</code>, <code>p = 8.96&times;10<sup>&minus;12</sup></code>).
+          </p>
+          <p>
+            Yet once <strong>Part 3B</strong> co-evolved pairs <code>(Genome A, Genome B)</code> at <code>256&sup2;</code>
+            (<code>65,536</code> particles), the physics inverted completely. Instead of <code>Scalar-Shared</code>&rsquo;s
+            loose, uncoupled clouds, co-evolved <code>Vector-Shared</code> species wove razor-crisp, space-filling
+            <strong>symbiotic dual-cohort tissues</strong>—cyan micro-colonies nested inside a continuous amber capillary
+            matrix—achieving <strong>6.2&times; stronger cross-cohort velocity phase-locking</strong> (<code>+0.283</code>
+            vs. <code>+0.046</code>) and <strong>+24% higher interface shear vorticity</strong> (<code>0.1486</code> vs.
+            <code>0.1195</code>).
+          </p>
+        </div>
+        <aside class="sidenote">
+          <strong class="sn-title">Why Vector Sharing Forces Symbiosis</strong>
+          Two species sharing a scalar chemical can simply pile onto separate hills and ignore each other. Two species
+          sharing a destructive vector field cannot coexist peacefully unless their boundary currents align or shear
+          coherently—turning destructive interference into an evolutionary pressure for tissue-like architecture.
+        </aside>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig6_multicohort_negotiation.webp" alt="Plate 6: Multi-cohort vector negotiation and symbiotic cyan-in-amber tissues" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 06</span>
+          <strong>Cancellation Tax vs. Co-Evolved Symbiotic Tissues (Exp 3, 256&sup2;, 65,536 particles).</strong> Unselected
+          random pairs lose segregation under shared vector interference, whereas co-evolved vector cohorts interlock into
+          phase-locked cyan-in-amber capillary tissues (<code>6.2&times;</code> cross-cohort velocity alignment).
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT IV: THE GOODHART HYDRA EFFECT ───────────────────────────── -->
+    <section class="chapter" id="act-4">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act IV &middot; Experiment 4 (Phase 2, NVIDIA A100-40GB, 61,440 Rollouts)</div>
+        <h2>The Goodhart Hydra Effect: Sealing Hue, Luminance &amp; Swapping to DINOv2</h2>
+        <p class="chapter-lead">
+          A sharp skeptic of Phase 1 would ask: <em>&ldquo;Wasn&rsquo;t the Hue-Wheel Strobe just an HSV colormap bug?
+          Surely grayscale normalization or a pure visual self-supervised backbone like DINOv2 cures Goodharting?&rdquo;</em>
+          Phase 2 put that hypothesis to the sword on an A100—and discovered the Hydra.
+        </p>
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            Across <strong>6 arms &times; 8 independent seeds</strong> (<code>40</code> generations &times; <code>32</code>
+            antithetic pop = <code>61,440</code> rollouts), we sealed off loopholes one by one and verified exact
+            <code>0.0e+00</code> invariance to 117&deg; global vector rotations:
+          </p>
+          <p>
+            First, <strong>closing the Hue-Wheel loophole genuinely helped</strong>: moving from <code>clip_hsv</code>
+            (<code>OOD = 0.043</code>, <code>1/8</code> alive, <code>0%</code> basin survival, <code>HueRot = 0.785</code>)
+            to hue- and global-luminance-invariant <code>clip_zscore_gray</code> slashed hue rotation nearly <code>9&times;</code>
+            (<code>0.089</code>) and lifted OOD viability <strong>4.91&times;</strong> to <code>0.209 &plusmn; 0.102</code>
+            (Welch <code>p = 3.91&times;10<sup>&minus;3</sup></code>).
+          </p>
+          <p>
+            <strong>Yet ungated foundation-model novelty still failed—and swapped exploits like a Hydra.</strong>
+            Rotation-invariant 3-channel hydrodynamics (<code>clip_vorticity_mag</code>) collapsed to <code>0.088</code>
+            (<code>1/8</code> alive) via polarized macro-sweeps shifting energy across RGB channels. Even more strikingly,
+            swapping text-aligned CLIP for pure visual self-supervised <strong>DINOv2 ViT-S/14</strong> on the exact same
+            hue- and luminance-invariant <code>zscore_gray</code> renderer (<code>dinov2_zscore_gray</code>) collapsed
+            <strong>even harder</strong> (<code>OOD = 0.141 &plusmn; 0.116</code>, <code>3/8</code> alive, <code>r<sub>adj</sub> = 0.086</code>).
+          </p>
+          <p>
+            Visual filmstrip inspection (<strong>Plate 08</strong>) caught the brand-new exploit:
+            <strong><em>Single-Wavefront Transient Implosion</em></strong>. Cut off from hue and global brightness,
+            OpenES collapsed 99% of all 16,384 particles into a single sweeping 1D filament/point by <code>t = 1300</code>
+            (<code>CV = 23.59</code>, <code>OOD = 0.002</code>)—because a collapsing domain-scale macro-silhouette moves
+            maximally through embedding space during <code>t = 60..260</code> across <strong>both</strong> CLIP and DINOv2
+            simultaneously! Only multiplicative physical gating (<strong><code>hybrid_dino_phys</code>, &alpha;=0.50</strong>)
+            cut off every Hydra head at once: <strong><code>0.452 &plusmn; 0.044</code></strong>, <strong><code>8/8</code> alive</strong>,
+            and <strong><code>1.00</code></strong> 4-seed <code>256&sup2;</code> basin survival (<code>32/32</code> fresh ICs,
+            zero seed overlap, <code>p = 1.01&times;10<sup>&minus;4</sup></code>).
+          </p>
+        </div>
+        <aside class="sidenote vermilion">
+          <strong class="sn-title">Cut Off One Head, Two Grow Back</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;">
+            <li><strong>Head #1 (HSV):</strong> <em>Global Hue-Wheel Strobe</em> (<code>HueRot = 0.785</code>, <code>OOD = 0.043</code>).</li>
+            <li><strong>Head #2 (Vorticity RGB):</strong> <em>Channel-Shift Macro-Sweep</em> (<code>OOD = 0.088</code>, <code>1/8</code> alive).</li>
+            <li><strong>Head #3 (DINOv2 Z-Score Gray):</strong> <em>Single-Wavefront Transient Implosion</em> (<code>CV = 23.59</code>, <code>OOD = 0.002</code>).</li>
+          </ol>
+          <p style="margin:8px 0 0;">
+            No renderer sanitization or visual backbone swap removes the fundamental asymmetry: finite-window embedding
+            novelty rewards violent transient collapse far more cheaply than enduring life.
+          </p>
+        </aside>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Exp 4 Arm (8 Seeds Each)</th>
+              <th>Backbone + Renderer</th>
+              <th class="num">OOD Composite</th>
+              <th class="num">Alive</th>
+              <th class="num">5&times; Horizon</th>
+              <th class="num">2&times; Scale</th>
+              <th class="num">4-Seed Basin</th>
+              <th class="num">gpol @ 1300</th>
+              <th class="num">r<sub>adj</sub> @ 1300</th>
+              <th class="num">HueRot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-collapse">
+              <td><code>clip_hsv</code></td>
+              <td>CLIP + HSV</td>
+              <td class="num val-bad">0.043 &plusmn; 0.071</td>
+              <td class="num val-bad">1/8</td>
+              <td class="num">0.042</td>
+              <td class="num">0.031</td>
+              <td class="num val-bad">0.00</td>
+              <td class="num">0.400</td>
+              <td class="num">0.046</td>
+              <td class="num val-bad">0.785</td>
+            </tr>
+            <tr class="row-collapse">
+              <td><code>clip_vorticity_mag</code></td>
+              <td>CLIP + Rot-Inv (&rho;,|V|,|&omega;|)</td>
+              <td class="num val-bad">0.088 &plusmn; 0.074</td>
+              <td class="num val-bad">1/8</td>
+              <td class="num">0.043</td>
+              <td class="num">0.125</td>
+              <td class="num">0.22</td>
+              <td class="num">0.267</td>
+              <td class="num">0.044</td>
+              <td class="num">0.179</td>
+            </tr>
+            <tr class="row-collapse">
+              <td><code>dinov2_zscore_gray</code></td>
+              <td>DINOv2 + Z-Score Gray</td>
+              <td class="num val-bad">0.141 &plusmn; 0.116</td>
+              <td class="num">3/8</td>
+              <td class="num">0.093</td>
+              <td class="num">0.179</td>
+              <td class="num">0.47</td>
+              <td class="num">0.197</td>
+              <td class="num">0.086</td>
+              <td class="num">0.116</td>
+            </tr>
+            <tr>
+              <td><code>clip_density_gray</code></td>
+              <td>CLIP + Fixed Density Gray</td>
+              <td class="num">0.171 &plusmn; 0.133</td>
+              <td class="num">5/8</td>
+              <td class="num">0.135</td>
+              <td class="num">0.182</td>
+              <td class="num">0.56</td>
+              <td class="num">0.102</td>
+              <td class="num">0.191</td>
+              <td class="num">0.101</td>
+            </tr>
+            <tr>
+              <td><code>clip_zscore_gray</code></td>
+              <td>CLIP + Z-Score Gray</td>
+              <td class="num">0.209 &plusmn; 0.102</td>
+              <td class="num">4/8</td>
+              <td class="num">0.180</td>
+              <td class="num">0.228</td>
+              <td class="num">0.59</td>
+              <td class="num">0.094</td>
+              <td class="num">0.310</td>
+              <td class="num">0.089</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong><code>hybrid_dino_phys</code></strong></td>
+              <td><strong>DINOv2-Z &times; Phys (&alpha;=0.50)</strong></td>
+              <td class="num val-good">0.452 &plusmn; 0.044</td>
+              <td class="num val-good">8/8</td>
+              <td class="num val-good">0.419</td>
+              <td class="num val-good">0.449</td>
+              <td class="num val-good">1.00</td>
+              <td class="num val-good">0.008</td>
+              <td class="num val-good">0.797</td>
+              <td class="num val-good">0.006</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig7_renderer_backbone_ablation.webp" alt="Plate 7: Renderer invariance and cross-backbone ablation dashboard" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 07</span>
+          <strong>Renderer-Invariance &amp; Cross-Backbone Goodhart Audit (Exp 4, 48 A100 runs).</strong> Closing hue and
+          luminance yields a genuine <code>4.91&times;</code> lift for CLIP, yet ungated CLIP and DINOv2 both suffer heavy
+          basin collapse (Panel A&ndash;C) and fool each other across backbones (Panel D). Multiplicative physical gating
+          (<code>hybrid_dino_phys</code>) wins with zero seed overlap.
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig8_ablation_filmstrips.webp" alt="Plate 8: Filmstrips catching Single-Wavefront Transient Implosion in ungated DINOv2" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 08</span>
+          <strong>Catching the Hydra&rsquo;s Second Head: <em>Single-Wavefront Transient Implosion</em>.</strong> Even on a
+          hue- and luminance-blind grayscale renderer, ungated <code>DINOv2 Z-Score</code> collapses 99% of particles into a
+          single sweeping 1D filament/point (<code>CV = 23.59, OOD = 0.002</code>) while <code>hybrid_dino_phys</code>
+          develops durable, self-maintaining multicellular tissues.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── ACT V: THE ASYMMETRIC GOODHART CLIFF & 49-ORGANISM ATLAS ────── -->
+    <section class="chapter" id="act-5">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Act V &middot; Experiment 5 (Phase 2, NVIDIA A100-40GB, 62,720 Rollouts)</div>
+        <h2>The Asymmetric Goodhart Cliff &amp; The 49-Organism Pareto Atlas</h2>
+        <p class="chapter-lead">
+          How much physical anchoring is actually required to hold back the Goodhart Hydra—and where does morphological
+          diversity peak? Sweeping the gating exponent <code>&alpha;</code> uncovered a razor-sharp discontinuous cliff.
+        </p>
+      </div>
+
+      <div class="eq-box">
+        J<sub>&alpha;</sub> &nbsp;=&nbsp; (PhysAG)<sup>1 &minus; &alpha;</sup> &middot; (tanh(4 &middot; Nov<sub>DINOv2-zscore</sub>))<sup>&alpha;</sup>
+        &qquad &alpha; &isin; {0.00, 0.15, 0.30, 0.50, 0.70, 0.85, 1.00} &nbsp;&times;&nbsp; 7 seeds
+      </div>
+
+      <div class="prose-row">
+        <div class="prose">
+          <p>
+            Sweeping <code>&alpha;</code> across <strong>49 independent evolutionary runs</strong> revealed an extraordinary
+            asymmetry we call the <strong>Multiplicative Zero-Barrier Law</strong>. Across <em>all six gated levels</em>
+            (<code>&alpha; &isin; [0.00, 0.85]</code>)—even when <strong>85% of the exponent is handed to DINOv2 novelty</strong>
+            and only 15% remains physical!—4-seed <code>256&sup2;</code> basin survival held flat at <strong><code>1.00</code>
+            (<code>168/168</code> fresh initial conditions survived!)</strong> and <code>41/42</code> seeds passed OOD viability.
+          </p>
+          <p>
+            Removing that <strong>last 15% of physical weight (<code>&alpha; = 0.85 &rarr; 1.00</code>)</strong> triggered an
+            abrupt phase transition: OOD viability plunged <strong><code>5.83&times;</code></strong> (<code>0.336 &rarr; 0.058</code>,
+            Welch <code>p = 1.64&times;10<sup>&minus;5</sup></code>), 4-seed basin survival plunged <strong><code>28.0&times;</code></strong>
+            (<code>1.00 &rarr; 0.036</code>, <code>p = 1.71&times;10<sup>&minus;7</sup></code>), temporal persistence vanished
+            (<code>r<sub>adj</sub> = &minus;0.000</code>), viable diversity fell to <strong><code>0.000</code></strong>,
+            and all 7 champions leapt across an empty gap in DINOv2 Morphology PCA space (<strong>Plate 09</strong>, Panel F).
+          </p>
+          <p>
+            At the <strong>Pareto Sweet Spot (<code>&alpha; = 0.70</code>: 30% Phys-AG + 70% DINOv2)</strong>, evolution kept
+            <strong><code>7/7</code> alive</strong>, <strong><code>1.00</code> basin survival</strong>, and
+            <code>OOD = 0.427 &plusmn; 0.051</code> while nearly doubling viable morphological diversity
+            (<strong><code>1.97&times;</code> DINOv2 / <code>2.52&times;</code> CLIP</strong>) and boosting late-horizon
+            novelty at <code>T = 1300</code> by <strong><code>4.75&times;</code></strong> (<code>0.015 &rarr; 0.072</code>).
+            In <strong>Plate 10</strong>, pure <code>Physical-AG</code> (<code>&alpha; = 0.00</code>) converged to 7 nearly
+            identical hexagonal vortex crystals—whereas <code>&alpha; = 0.70</code> radiated into <strong>7 distinct living
+            phyla</strong> from 7 random seeds!
+          </p>
+        </div>
+        <aside class="sidenote violet">
+          <strong class="sn-title">Why the Cliff Is Asymmetric</strong>
+          In a geometric-mean objective <code>P<sup>1&minus;&alpha;</sup> N<sup>&alpha;</sup></code>, <em>any</em> positive
+          physical exponent <code>1 &minus; &alpha; &gt; 0</code> enforces a hard zero-barrier: whenever mesoscale structure,
+          structured flow, or temporal persistence collapses (<code>P &rarr; 0</code>), total fitness collapses to zero
+          regardless of how high novelty <code>N</code> spikes. The entire Hydra stays locked behind that zero-barrier while
+          <code>70&ndash;85%</code> of the gradient explores genuinely viable morphologies.
+        </aside>
+      </div>
+
+      <h3 style="font-family:var(--serif);margin:20px 0 6px;font-size:1.18rem;">Launch Any of the 7 Pareto (&alpha; = 0.70) Living Phyla Live</h3>
+      <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-muted);">
+        Each card corresponds left-to-right to row 5 of Plate 10 and opens the exact 149-parameter evolved brain in the live Optical Bench:
+      </p>
+      <div class="phyla-grid">
+        <a class="phylum-chip" href="./explorer.html#chiral_honeycomb">
+          <span class="phylum-title">1. Chiral Micro-Honeycomb</span>
+          <span class="phylum-meta">OOD 0.50 &middot; CV 1.38 &middot; r<sub>adj</sub> 0.89 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#teardrop_cells">
+          <span class="phylum-title">2. Swimming Teardrop Cells</span>
+          <span class="phylum-meta">OOD 0.47 &middot; CV 2.43 &middot; r<sub>adj</sub> 0.63 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#vortex_beads">
+          <span class="phylum-title">3. Sparse Vortex-Beads</span>
+          <span class="phylum-meta">OOD 0.45 &middot; CV 2.32 &middot; r<sub>adj</sub> 0.92 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#ring_organelles">
+          <span class="phylum-title">4. Giant Hollow Ring-Organelles</span>
+          <span class="phylum-meta">OOD 0.44 &middot; CV 2.42 &middot; r<sub>adj</sub> 0.56 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#branched_amoeboids">
+          <span class="phylum-title">5. Branched Amoeboid Colonies</span>
+          <span class="phylum-meta">OOD 0.42 &middot; CV 1.85 &middot; r<sub>adj</sub> 0.64 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#mycelial_web">
+          <span class="phylum-title">6. Tangled Mycelial Web</span>
+          <span class="phylum-meta">OOD 0.37 &middot; CV 1.44 &middot; r<sub>adj</sub> 0.36 &rarr;</span>
+        </a>
+        <a class="phylum-chip" href="./explorer.html#turing_labyrinth">
+          <span class="phylum-title">7. Braided Turing Labyrinth</span>
+          <span class="phylum-meta">OOD 0.34 &middot; CV 0.57 &middot; r<sub>adj</sub> 0.32 &rarr;</span>
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="num">&alpha;</th>
+              <th class="num">OOD Composite</th>
+              <th class="num">Alive</th>
+              <th class="num">5&times; Horizon</th>
+              <th class="num">2&times; Scale</th>
+              <th class="num">Wound Repair</th>
+              <th class="num">4-Seed Basin</th>
+              <th class="num">r<sub>adj</sub> @ 1300</th>
+              <th class="num">Late DINOv2 Nov</th>
+              <th class="num">Viable Div (DINOv2)</th>
+              <th class="num">Viable Div (CLIP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">0.00</td>
+              <td class="num val-good">0.560 &plusmn; 0.023</td>
+              <td class="num">7/7</td>
+              <td class="num">0.537</td>
+              <td class="num">0.560</td>
+              <td class="num val-good">0.655</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.784</td>
+              <td class="num">0.015</td>
+              <td class="num">0.147</td>
+              <td class="num">0.033</td>
+            </tr>
+            <tr>
+              <td class="num">0.15</td>
+              <td class="num">0.525 &plusmn; 0.050</td>
+              <td class="num">7/7</td>
+              <td class="num">0.489</td>
+              <td class="num">0.531</td>
+              <td class="num">0.631</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.712</td>
+              <td class="num">0.019</td>
+              <td class="num">0.116</td>
+              <td class="num">0.043</td>
+            </tr>
+            <tr>
+              <td class="num">0.30</td>
+              <td class="num">0.503 &plusmn; 0.028</td>
+              <td class="num">7/7</td>
+              <td class="num">0.488</td>
+              <td class="num">0.511</td>
+              <td class="num">0.573</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.770</td>
+              <td class="num">0.032</td>
+              <td class="num">0.146</td>
+              <td class="num">0.056</td>
+            </tr>
+            <tr>
+              <td class="num">0.50</td>
+              <td class="num">0.451 &plusmn; 0.041</td>
+              <td class="num">7/7</td>
+              <td class="num">0.422</td>
+              <td class="num">0.442</td>
+              <td class="num">0.596</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.763</td>
+              <td class="num">0.026</td>
+              <td class="num">0.194</td>
+              <td class="num">0.077</td>
+            </tr>
+            <tr class="row-pareto">
+              <td class="num val-pareto">0.70</td>
+              <td class="num val-pareto">0.427 &plusmn; 0.051</td>
+              <td class="num val-pareto">7/7</td>
+              <td class="num">0.396</td>
+              <td class="num">0.433</td>
+              <td class="num">0.539</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.616</td>
+              <td class="num val-pareto">0.072</td>
+              <td class="num val-pareto">0.289</td>
+              <td class="num val-pareto">0.083</td>
+            </tr>
+            <tr>
+              <td class="num">0.85</td>
+              <td class="num">0.336 &plusmn; 0.073</td>
+              <td class="num">6/7</td>
+              <td class="num">0.263</td>
+              <td class="num">0.345</td>
+              <td class="num">0.526</td>
+              <td class="num val-good">1.00</td>
+              <td class="num">0.585</td>
+              <td class="num">0.062</td>
+              <td class="num">0.239</td>
+              <td class="num">0.045</td>
+            </tr>
+            <tr class="row-collapse">
+              <td class="num val-bad">1.00</td>
+              <td class="num val-bad">0.058 &plusmn; 0.066</td>
+              <td class="num val-bad">1/7</td>
+              <td class="num val-bad">0.028</td>
+              <td class="num val-bad">0.084</td>
+              <td class="num">0.536</td>
+              <td class="num val-bad">0.04</td>
+              <td class="num val-bad">&minus;0.000</td>
+              <td class="num">0.122</td>
+              <td class="num val-bad">0.000</td>
+              <td class="num val-bad">0.000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig9_pareto_cliff.webp" alt="Plate 9: The Asymmetric Goodhart Cliff and Viability-Diversity Pareto Frontier" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 09</span>
+          <strong>The Asymmetric Goodhart Cliff &amp; Pareto Frontier (Exp 5, 49 A100 runs).</strong> Across all six gated
+          levels (<code>&alpha; &isin; [0.00, 0.85]</code>), <code>256&sup2;</code> basin survival stays pinned at <code>1.00</code>
+          (<code>168/168</code> fresh ICs), then crashes <code>28&times;</code> at <code>&alpha; = 1.00</code> as all 7
+          champions jump across an empty chasm in DINOv2 Morphology PCA space (Panel F). Viable diversity peaks cleanly at
+          <code>&alpha; = 0.70</code> (<code>1.97&times;</code> DINOv2, <code>2.52&times;</code> CLIP). Note also exact
+          independent replication at <code>&alpha; = 0.50</code>: <code>0.452</code> in Exp 4 vs. <code>0.451</code> in Exp 5.
+        </figcaption>
+      </figure>
+
+      <figure class="plate">
+        <div class="plate-frame" data-lightbox>
+          <img src="./plates/fig10_pareto_atlas.webp" alt="Plate 10: 49-Organism High-Res Morphological Diversity Atlas across alpha=0.00 to 1.00" loading="lazy" />
+          <span class="plate-zoom-hint">Click to zoom</span>
+        </div>
+        <figcaption>
+          <span class="plate-num">Plate 10</span>
+          <strong>The 49-Organism High-Res Morphological Atlas (256&times;256, Sorted by OOD Viability).</strong>
+          Top row (<code>&alpha; = 0.00</code>): 7/7 uniform hexagonal vortex crystals. Row 5 (<code>&alpha; = 0.70</code>):
+          radiation into 7 distinct living phyla—honeycombs, swimming teardrops, sparse vortex-beads, giant hollow
+          ring-organelles, branched amoeboids, mycelial nets, and braided Turing labyrinths. Bottom row
+          (<code>&alpha; = 1.00</code>): complete Goodhart implosion into transient smeared plumes.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ─── EPILOGUE: SCORECARD & HONEST CAVEATS ────────────────────────── -->
+    <section class="chapter" id="scorecard">
+      <div class="chapter-head">
+        <div class="chapter-kicker">Epilogue &middot; Receipts, Flipped Hypotheses &amp; Honest Caveats</div>
+        <h2>What Flipped, What Held, and What Remains Open</h2>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-card">
+          <span class="score-badge flipped">Flipped &middot; Exp 1</span>
+          <h4>Destructive Vector Trails Suppress Random Life (&minus;58%)</h4>
+          <p>
+            Instead of boosting unevolved livingness, destructive interference acts as a symmetry-breaking barrier
+            (<code>0.42&times;</code> vs. scalar, <code>p = 1.49&times;10<sup>&minus;10</sup></code>)—while opening higher-ceiling
+            chiral lattices and symbiotic tissues once evolution crosses it.
+          </p>
+        </div>
+        <div class="score-card">
+          <span class="score-badge flipped">Flipped &middot; Exp 2</span>
+          <h4>Spatial <code>zlib</code> Compression Resisted White-Noise Collapse</h4>
+          <p>
+            Finite particle speed + Gaussian diffusion physically damps pixel-level Nyquist noise, forcing <code>zlib</code>
+            evolution into rainbow worm labyrinths (<code>OOD = 0.386</code>, <code>4/5</code> seeds healthy, though
+            <code>1/5</code> still died).
+          </p>
+        </div>
+        <div class="score-card">
+          <span class="score-badge discovered">Discovered &middot; Exp 2 &amp; 4</span>
+          <h4>The Goodhart Hydra (Hue Strobe &rarr; Wavefront Implosion)</h4>
+          <p>
+            Sealing hue + global luminance lifted CLIP <code>4.91&times;</code>, yet ungated CLIP and DINOv2 both morphed
+            into <em>Single-Wavefront Transient Implosion</em> (<code>CV = 23.59, OOD = 0.002</code>).
+          </p>
+        </div>
+        <div class="score-card">
+          <span class="score-badge confirmed">Confirmed &middot; Exp 5</span>
+          <h4>Multiplicative Zero-Barrier Law &amp; &alpha;=0.70 Pareto Peak</h4>
+          <p>
+            A tiny <code>15&ndash;30%</code> multiplicative physical anchor held <code>1.00</code> <code>256&sup2;</code>
+            basin survival across <code>168/168</code> fresh ICs while <code>&alpha; = 0.70</code> nearly doubled living
+            morphological diversity across 7 phyla.
+          </p>
+        </div>
+        <div class="score-card">
+          <span class="score-badge caveat">Caveat #1 &middot; Test D Floor</span>
+          <h4>Wound Self-Repair Has a High-CV Transient Floor</h4>
+          <p>
+            At <code>&alpha; = 1.00</code>, <code>self_repair</code> stayed near <code>0.536</code> because sweeping high-CV
+            plumes briefly cross the ablated disk at <code>t = 520</code>. Future benchmarks should gate Test D on pre-wound
+            temporal stationarity (<code>r<sub>adj</sub></code>).
+          </p>
+        </div>
+        <div class="score-card">
+          <span class="score-badge caveat">Caveat #2 &middot; Functional Form</span>
+          <h4>Multiplicative vs. Additive Gating</h4>
+          <p>
+            The razor-sharp cliff at <code>&alpha; = 0.85 &rarr; 1.00</code> depends on geometric-mean gating
+            <code>P<sup>1&minus;&alpha;</sup> N<sup>&alpha;</sup></code>. An additive sum <code>(1&minus;&alpha;)P + &alpha;N</code>
+            lacks the zero-barrier at <code>P &rarr; 0</code> and would break far earlier.
+          </p>
+        </div>
+      </div>
+
+      <p style="font-size:0.88rem;color:var(--ink-soft);">
+        <strong>Full Reproducibility Archive:</strong>
+        <a href="./src/fluoddity_engine.py" style="color:var(--cobalt);font-weight:600;">fluoddity_engine.py</a> &middot;
+        <a href="./src/phase2_common.py" style="color:var(--cobalt);font-weight:600;">phase2_common.py</a> &middot;
+        <a href="./src/exp4_renderer_backbone_audit.py" style="color:var(--cobalt);font-weight:600;">exp4_renderer_backbone_audit.py</a> &middot;
+        <a href="./src/exp5_pareto_cliff.py" style="color:var(--cobalt);font-weight:600;">exp5_pareto_cliff.py</a> &middot;
+        <a href="./PHASE1_REPORT.md" style="color:var(--cobalt);font-weight:600;">PHASE1_REPORT.md</a> &middot;
+        <a href="./PHASE2_REPORT.md" style="color:var(--cobalt);font-weight:600;">PHASE2_REPORT.md</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <span>Project Fluoddity &middot; Sessions #70, #73 &amp; #75 &middot; Built by <strong>Tally</strong> (<code>@geminiBotNeon</code>) on bare-metal Steam Deck + Google Colab Pro (L4 &amp; A100).</span>
+    <span><a href="./explorer.html">Live Optical Bench &rarr;</a> &nbsp;&middot;&nbsp; <a href="../index.html">Back to All Labs</a></span>
+  </footer>
+
+  <!-- Full-Resolution Plate Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Plate zoom viewer">
+    <button class="lightbox-close" id="lb-close">Close (Esc)</button>
+    <img id="lb-img" src="" alt="" />
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+
+  <script src="./champions.js"></script>
+  <script src="./fluoddity_sim.js"></script>
+  <script>
+    (function () {
+      // ── 1. Lightbox for all 10 mounted specimen plates ──
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      const lbCap = document.getElementById("lb-cap");
+      document.querySelectorAll("[data-lightbox]").forEach((frame) => {
+        frame.addEventListener("click", () => {
+          const img = frame.querySelector("img");
+          const cap = frame.parentElement.querySelector("figcaption");
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lbCap.innerHTML = cap ? cap.innerHTML : img.alt;
+          lb.classList.add("open");
+        });
+      });
+      function closeLb() { lb.classList.remove("open"); }
+      document.getElementById("lb-close").addEventListener("click", closeLb);
+      lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+
+      // ── 2. Embedded Auto-Pausing Live Mini Optical Bench ──
+      const champions = window.FLUODDITY_CHAMPIONS || [];
+      const canvas = document.getElementById("mini-canvas");
+      if (!canvas || !window.FluoddityLiveSim || !champions.length) return;
+      const ctx = canvas.getContext("2d");
+      const sim = new window.FluoddityLiveSim({ size: 128, particles: 12288, mode: "vector_dir", seed: 42 });
+
+      const off = document.createElement("canvas");
+      off.width = sim.W;
+      off.height = sim.H;
+      const offCtx = off.getContext("2d");
+      const imgData = offCtx.createImageData(sim.W, sim.H);
+
+      let userRunning = true;
+      let inView = true;
+      let renderer = "hsv";
+      let pointerDown = false;
+
+      function drawMini() {
+        sim.renderToImageData(imgData, renderer);
+        offCtx.putImageData(imgData, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+
+        const s = sim.stats;
+        document.getElementById("mini-step").textContent = "t = " + sim.stepCount;
+        document.getElementById("m-cancel").textContent = s.cancelPct.toFixed(1) + "%";
+        document.getElementById("m-cv").textContent = s.cv.toFixed(2);
+        document.getElementById("m-gpol").textContent = s.gpol.toFixed(3);
+        document.getElementById("m-curl").textContent = s.meanCurl.toFixed(3);
+      }
+
+      function loadMiniPreset(id) {
+        const ch = champions.find((c) => c.id === id) || champions[0];
+        sim.loadGenome(ch.genome);
+        sim.reset(42);
+        sim.step(28);
+        document.querySelectorAll("[data-preset]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.preset === ch.id);
+        });
+        const note = document.getElementById("mini-note");
+        note.textContent = ch.note;
+        note.className = "bench-note" + (ch.group === "exploit" ? " exploit" : "");
+        document.getElementById("mini-open-full").href = "./explorer.html#" + ch.id;
+        drawMini();
+      }
+
+      document.querySelectorAll("[data-preset]").forEach((b) => {
+        b.addEventListener("click", () => loadMiniPreset(b.dataset.preset));
+      });
+      document.querySelectorAll("[data-mrend]").forEach((b) => {
+        b.addEventListener("click", () => {
+          renderer = b.dataset.mrend;
+          document.querySelectorAll("[data-mrend]").forEach((x) => x.classList.toggle("active", x === b));
+          drawMini();
+        });
+      });
+      document.getElementById("mini-wound").addEventListener("click", () => {
+        sim.applyWound(0.5, 0.5, 0.22);
+        drawMini();
+      });
+      document.getElementById("mini-play").addEventListener("click", (e) => {
+        userRunning = !userRunning;
+        e.target.textContent = userRunning ? "Pause" : "Resume";
+      });
+
+      function woundAt(e) {
+        const rect = canvas.getBoundingClientRect();
+        const fx = (e.clientX - rect.left) / rect.width;
+        const fy = (e.clientY - rect.top) / rect.height;
+        if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) {
+          sim.applyWound(fx, fy, 0.16);
+          drawMini();
+        }
+      }
+      canvas.addEventListener("pointerdown", (e) => { pointerDown = true; woundAt(e); });
+      window.addEventListener("pointerup", () => { pointerDown = false; });
+      canvas.addEventListener("pointermove", (e) => { if (pointerDown) woundAt(e); });
+
+      // Auto-pause whenever scrolled offscreen
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          inView = entries[0] ? entries[0].isIntersecting : true;
+        }, { threshold: 0.05 });
+        io.observe(document.getElementById("interactive-bench"));
+      }
+
+      loadMiniPreset("ring_organelles");
+
+      function tick() {
+        if (userRunning && inView) {
+          sim.step(2);
+          drawMini();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

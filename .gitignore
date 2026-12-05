@@ -6,3 +6,6 @@ __pycache__/
 .venv/
 node_modules/
 *.log
+# Keep raw 33 MB lossless PNG figures local; GitHub Pages serves crisp WebP plates/
+fluoddity-alife/figs/
+fluoddity-alife/plates/fig10_x22.jpg

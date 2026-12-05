@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fluoddity Optical Bench — Live Vector-Trail Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/tally-favicon.svg" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --panel-2: #171d2b;
+      --border: #252f42;
+      --text: #eef1f6;
+      --muted: #93a0b5;
+      --ink-dim: #6c7991;
+      --cyan: #4dd0e1;
+      --amber: #f4b860;
+      --emerald: #4ade80;
+      --rose: #fb7185;
+      --violet: #b392f0;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 20px;
+      background: rgba(18, 23, 34, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(77, 208, 225, 0.35);
+      background: rgba(77, 208, 225, 0.08);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .back-link:hover {
+      background: rgba(77, 208, 225, 0.18);
+      border-color: rgba(77, 208, 225, 0.65);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    .bench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 20px;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .bench { grid-template-columns: 1fr; }
+    }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .specimen-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge.pareto { color: #d8b4fe; background: rgba(179, 146, 240, 0.16); border: 1px solid rgba(179, 146, 240, 0.4); }
+    .badge.anchor { color: #86efac; background: rgba(74, 222, 128, 0.14); border: 1px solid rgba(74, 222, 128, 0.38); }
+    .badge.exploit { color: #fda4af; background: rgba(251, 113, 133, 0.15); border: 1px solid rgba(251, 113, 133, 0.42); }
+    .badge.custom { color: #fde68a; background: rgba(244, 184, 96, 0.15); border: 1px solid rgba(244, 184, 96, 0.4); }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 720px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2b364d;
+      background: #090c12;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    canvas#sim-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: auto;
+    }
+    .canvas-overlay-hint {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 12, 18, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      font-size: 0.75rem;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .canvas-step-pill {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 12, 18, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text);
+      pointer-events: none;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 620px) {
+      .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .tele-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .tele-lbl {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .tele-val {
+      font-family: var(--mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .tele-val.warn { color: var(--rose); }
+    .tele-val.good { color: var(--emerald); }
+    .tele-val.cyan { color: var(--cyan); }
+    .tele-val.amber { color: var(--amber); }
+
+    .specimen-note {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(77, 208, 225, 0.06);
+      border-left: 3px solid var(--cyan);
+      color: #d6deea;
+      font-size: 0.86rem;
+      line-height: 1.48;
+    }
+    .specimen-note.exploit {
+      background: rgba(251, 113, 133, 0.08);
+      border-left-color: var(--rose);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ctrl-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+    .ctrl-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    button.btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    button.btn:hover {
+      background: #1f2739;
+      border-color: #3f4f70;
+    }
+    button.btn:active { transform: translateY(1px); }
+    button.btn.primary {
+      background: rgba(77, 208, 225, 0.16);
+      border-color: rgba(77, 208, 225, 0.55);
+      color: #cffafe;
+    }
+    button.btn.active {
+      background: rgba(179, 146, 240, 0.22);
+      border-color: rgba(179, 146, 240, 0.7);
+      color: #f3e8ff;
+    }
+    button.btn.danger.active {
+      background: rgba(251, 113, 133, 0.2);
+      border-color: rgba(251, 113, 133, 0.7);
+      color: #ffe4e6;
+    }
+    button.btn.amber.active {
+      background: rgba(244, 184, 96, 0.2);
+      border-color: rgba(244, 184, 96, 0.7);
+      color: #fef3c7;
+    }
+
+    .preset-group-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-dim);
+      margin: 10px 0 6px;
+    }
+    .preset-group-label:first-of-type { margin-top: 2px; }
+    .preset-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+    button.preset-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    button.preset-btn:hover {
+      background: #1d2536;
+      border-color: #3f4f70;
+    }
+    button.preset-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(77, 208, 225, 0.13);
+    }
+    button.preset-btn.exploit.selected {
+      border-color: var(--rose);
+      background: rgba(251, 113, 133, 0.14);
+    }
+    .preset-meta {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    .param-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .param-item span:first-child { color: var(--muted); }
+    .param-item span:last-child { color: var(--text); font-weight: 600; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="./index.html">&larr; 10-Plate Field Report</a>
+      <a class="back-link" href="../index.html">All Labs</a>
+      <div>
+        <div class="brand-title">Project Fluoddity — Live Vector-Trail Optical Bench</div>
+        <div class="brand-sub">Exact 149-param Fourier-brain port &middot; 12 A100/L4 evolved champions &middot; interactive wound ablation</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="btn-play">Pause</button>
+      <button class="btn" id="btn-step">Step +10</button>
+      <button class="btn" id="btn-reset">Reset Seed</button>
+    </div>
+  </header>
+
+  <main class="bench">
+    <section class="stage-card">
+      <div class="stage-head">
+        <div class="specimen-title">
+          <span id="specimen-name">Loading specimen...</span>
+          <span class="badge pareto" id="specimen-badge">Pareto α=0.70</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn active" data-renderer="hsv">HSV Flow</button>
+          <button class="btn" data-renderer="zscore_gray">Z-Score Gray</button>
+          <button class="btn" data-renderer="vorticity_mag">Vorticity (&rho;,|V|,|&omega;|)</button>
+          <button class="btn" data-renderer="quiver">HSV + Vectors</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="sim-canvas" width="512" height="512"></canvas>
+        <div class="canvas-step-pill" id="step-pill">t = 0 &middot; 0 fps</div>
+        <div class="canvas-overlay-hint" id="brush-hint">Click / drag to ablate circular wound (Test D Self-Repair)</div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="tele-box">
+          <div class="tele-lbl">Vector Cancel %</div>
+          <div class="tele-val cyan" id="stat-cancel">0.0%</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-lbl">Localization (CV)</div>
+          <div class="tele-val amber" id="stat-cv">0.00</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-lbl">Global Polar (gpol)</div>
+          <div class="tele-val" id="stat-gpol">0.000</div>
+        </div>
+        <div class="tele-box">
+          <div class="tele-lbl">Mean Curl |&omega;|</div>
+          <div class="tele-val good" id="stat-curl">0.000</div>
+        </div>
+      </div>
+
+      <p class="specimen-note" id="specimen-note"></p>
+    </section>
+
+    <aside class="controls-col">
+      <div class="ctrl-card">
+        <h3>Physics Medium &amp; Interactive Brush</h3>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn active" id="mode-vector">Destructive Vector (V<sub>x</sub>, V<sub>y</sub>)</button>
+          <button class="btn amber" id="mode-scalar">Constructive Scalar (S)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn danger active" id="brush-wound">Wound Ablation</button>
+          <button class="btn" id="brush-vortex">Inject Vortex</button>
+          <button class="btn" id="btn-center-wound">Test D Center Wound</button>
+        </div>
+        <div class="slider-row">
+          <span>Speed (steps/frame)</span>
+          <input type="range" id="steps-slider" min="1" max="4" value="2" />
+          <span id="steps-val" style="font-family:var(--mono);color:var(--text);">2&times;</span>
+        </div>
+        <div class="slider-row">
+          <span>Grid / Particles</span>
+          <div class="btn-row">
+            <button class="btn active" id="res-128">128&sup2; (12k)</button>
+            <button class="btn" id="res-160">160&sup2; (20k)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>
+          <span>Evolved Champion Library</span>
+          <span style="font-family:var(--mono);font-size:0.7rem;">149 params</span>
+        </h3>
+
+        <div class="preset-group-label">Pareto Sweet Spot (&alpha; = 0.70 &middot; 7 Living Phyla)</div>
+        <div class="preset-list" id="presets-pareto"></div>
+
+        <div class="preset-group-label">Baselines &amp; Edge Anchors</div>
+        <div class="preset-list" id="presets-anchor"></div>
+
+        <div class="preset-group-label">Live Goodhart Exploits (Watch Collapse)</div>
+        <div class="preset-list" id="presets-exploit"></div>
+
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn" id="btn-mutate">Mutate (&sigma;=0.12)</button>
+          <button class="btn" id="btn-random">Random Brain</button>
+          <button class="btn" id="btn-new-seed">Fresh IC Seed</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <h3>Decoded Genome Biophysical Knobs</h3>
+        <div class="param-grid" id="param-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="./champions.js"></script>
+  <script src="./fluoddity_sim.js"></script>
+  <script>
+    (function () {
+      const champions = window.FLUODDITY_CHAMPIONS || [];
+      const canvas = document.getElementById("sim-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Offscreen buffer matching sim resolution
+      let offCanvas = document.createElement("canvas");
+      let offCtx = offCanvas.getContext("2d");
+      let imgData = null;
+
+      let sim = null;
+      let running = true;
+      let renderer = "hsv";
+      let brushMode = "wound"; // 'wound' | 'vortex'
+      let stepsPerFrame = 2;
+      let currentPreset = null;
+      let pointerDown = false;
+      let lastFpsTime = performance.now();
+      let frameCount = 0;
+      let currentFps = 0;
+
+      function syncOffscreen() {
+        offCanvas.width = sim.W;
+        offCanvas.height = sim.H;
+        imgData = offCtx.createImageData(sim.W, sim.H);
+      }
+
+      function renderParamGrid() {
+        const g = document.getElementById("param-grid");
+        g.innerHTML = [
+          ["sensor_dist", sim.sensorDist.toFixed(2) + " px"],
+          ["sensor_ang", (sim.sensorAngle * 180 / Math.PI).toFixed(1) + "&deg;"],
+          ["trail_decay", sim.decay.toFixed(4)],
+          ["diff_rate", sim.diffRate.toFixed(3)],
+          ["turn_scale", sim.turnScale.toFixed(3) + " rad"],
+          ["zero_bias", "0.0000 (exact)"],
+        ].map(([k, v]) => `<div class="param-item"><span>${k}</span><span>${v}</span></div>`).join("");
+      }
+
+      function selectChampion(ch, keepSeed) {
+        currentPreset = ch;
+        sim.loadGenome(ch.genome);
+        sim.reset(keepSeed ? sim.seed : 42);
+        // Warm up 20 steps so structure starts blooming immediately
+        sim.step(20);
+
+        document.getElementById("specimen-name").textContent = ch.label;
+        const badge = document.getElementById("specimen-badge");
+        badge.className = "badge " + ch.group;
+        badge.textContent = ch.group === "pareto"
+          ? `Pareto α=0.70 · OOD ${ch.ood.toFixed(2)}`
+          : ch.group === "exploit"
+            ? `Goodhart Exploit · OOD ${ch.ood.toFixed(3)}`
+            : `${ch.arm || "Anchor"} · OOD ${ch.ood.toFixed(2)}`;
+
+        const note = document.getElementById("specimen-note");
+        note.textContent = ch.note;
+        note.className = "specimen-note" + (ch.group === "exploit" ? " exploit" : "");
+
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.id === ch.id);
+        });
+        renderParamGrid();
+        drawFrame();
+      }
+
+      function buildPresetButtons() {
+        const groups = {
+          pareto: document.getElementById("presets-pareto"),
+          anchor: document.getElementById("presets-anchor"),
+          exploit: document.getElementById("presets-exploit"),
+        };
+        champions.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.className = "preset-btn " + ch.group;
+          btn.dataset.id = ch.id;
+          const shortTitle = ch.label.replace(/^Pareto α=0\.70 · /, "");
+          btn.innerHTML = `<span>${shortTitle}</span><span class="preset-meta">OOD ${ch.ood.toFixed(2)} · CV ${ch.cv.toFixed(1)}</span>`;
+          btn.addEventListener("click", () => {
+            history.replaceState(null, "", "#" + ch.id);
+            selectChampion(ch, false);
+          });
+          (groups[ch.group] || groups.anchor).appendChild(btn);
+        });
+      }
+
+      function drawFrame() {
+        sim.renderToImageData(imgData, renderer);
+        offCtx.putImageData(imgData, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+        if (renderer === "quiver") {
+          sim.drawQuiverOverlay(ctx, canvas.width, canvas.height);
+        }
+
+        // Update telemetry
+        const s = sim.stats;
+        const cancelEl = document.getElementById("stat-cancel");
+        cancelEl.textContent = sim.mode === "vector_dir" ? s.cancelPct.toFixed(1) + "%" : "0.0% (scalar)";
+
+        const cvEl = document.getElementById("stat-cv");
+        cvEl.textContent = s.cv.toFixed(2);
+        cvEl.className = "tele-val " + (s.cv > 7.0 ? "warn" : "amber");
+
+        const gpolEl = document.getElementById("stat-gpol");
+        gpolEl.textContent = s.gpol.toFixed(3);
+        gpolEl.className = "tele-val " + (s.gpol > 0.35 ? "warn" : "");
+
+        document.getElementById("stat-curl").textContent = s.meanCurl.toFixed(3);
+        document.getElementById("step-pill").textContent = `t = ${sim.stepCount} · ${currentFps} fps`;
+      }
+
+      function loop(now) {
+        if (running) {
+          sim.step(stepsPerFrame);
+          drawFrame();
+          frameCount++;
+          if (now - lastFpsTime >= 500) {
+            currentFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+            frameCount = 0;
+            lastFpsTime = now;
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function applyBrushAtEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const fx = (e.clientX - rect.left) / rect.width;
+        const fy = (e.clientY - rect.top) / rect.height;
+        if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return;
+        if (brushMode === "wound") {
+          sim.applyWound(fx, fy, 0.14);
+        } else {
+          sim.injectVortex(fx, fy, 0.18, 1);
+        }
+        drawFrame();
+      }
+
+      // Initialize simulation
+      sim = new window.FluoddityLiveSim({ size: 128, particles: 12288, mode: "vector_dir", seed: 42 });
+      syncOffscreen();
+      buildPresetButtons();
+
+      // Wire controls
+      document.getElementById("btn-play").addEventListener("click", (e) => {
+        running = !running;
+        e.target.textContent = running ? "Pause" : "Resume";
+      });
+      document.getElementById("btn-step").addEventListener("click", () => {
+        sim.step(10);
+        drawFrame();
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        sim.reset(sim.seed);
+        sim.step(15);
+        drawFrame();
+      });
+      document.getElementById("btn-new-seed").addEventListener("click", () => {
+        sim.reset((Math.random() * 1e6) | 0);
+        sim.step(15);
+        drawFrame();
+      });
+      document.getElementById("btn-mutate").addEventListener("click", () => {
+        sim.mutateGenome(0.12);
+        sim.reset(sim.seed);
+        sim.step(20);
+        document.getElementById("specimen-badge").className = "badge custom";
+        document.getElementById("specimen-badge").textContent = "Mutated (±0.12)";
+        renderParamGrid();
+        drawFrame();
+      });
+      document.getElementById("btn-random").addEventListener("click", () => {
+        sim.randomGenome();
+        sim.reset((Math.random() * 1e6) | 0);
+        sim.step(20);
+        document.getElementById("specimen-name").textContent = "Unevolved Random Fourier Brain";
+        document.getElementById("specimen-badge").className = "badge custom";
+        document.getElementById("specimen-badge").textContent = "Random · Exp 1 Barrier";
+        document.getElementById("specimen-note").textContent =
+          "Unevolved random brain: in Vector-Dir mode, destructive interference cancels isotropic streams back toward V = 0 (only 25% spontaneously self-organize, vs. 61.5% in Constructive Scalar mode). Try toggling Scalar vs. Vector!";
+        document.getElementById("specimen-note").className = "specimen-note";
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("selected"));
+        renderParamGrid();
+        drawFrame();
+      });
+
+      document.querySelectorAll("[data-renderer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          renderer = btn.dataset.renderer;
+          document.querySelectorAll("[data-renderer]").forEach((b) => b.classList.toggle("active", b === btn));
+          drawFrame();
+        });
+      });
+
+      const modeVec = document.getElementById("mode-vector");
+      const modeSca = document.getElementById("mode-scalar");
+      modeVec.addEventListener("click", () => {
+        sim.setMode("vector_dir");
+        sim.step(15);
+        modeVec.classList.add("active");
+        modeSca.classList.remove("active");
+        drawFrame();
+      });
+      modeSca.addEventListener("click", () => {
+        sim.setMode("scalar_grad");
+        sim.step(15);
+        modeSca.classList.add("active");
+        modeVec.classList.remove("active");
+        drawFrame();
+      });
+
+      const bWound = document.getElementById("brush-wound");
+      const bVortex = document.getElementById("brush-vortex");
+      const hintEl = document.getElementById("brush-hint");
+      bWound.addEventListener("click", () => {
+        brushMode = "wound";
+        bWound.classList.add("active");
+        bVortex.classList.remove("active");
+        hintEl.textContent = "Click / drag to ablate circular wound (Test D Self-Repair)";
+      });
+      bVortex.addEventListener("click", () => {
+        brushMode = "vortex";
+        bVortex.classList.add("active");
+        bWound.classList.remove("active");
+        hintEl.textContent = "Click / drag to inject coherent chiral vortex swirl";
+      });
+      document.getElementById("btn-center-wound").addEventListener("click", () => {
+        sim.applyWound(0.5, 0.5, 0.22);
+        drawFrame();
+      });
+
+      const slider = document.getElementById("steps-slider");
+      slider.addEventListener("input", () => {
+        stepsPerFrame = parseInt(slider.value, 10);
+        document.getElementById("steps-val").textContent = stepsPerFrame + "×";
+      });
+
+      const r128 = document.getElementById("res-128");
+      const r160 = document.getElementById("res-160");
+      r128.addEventListener("click", () => {
+        sim.resize(128, 12288);
+        syncOffscreen();
+        sim.step(20);
+        r128.classList.add("active");
+        r160.classList.remove("active");
+        drawFrame();
+      });
+      r160.addEventListener("click", () => {
+        sim.resize(160, 20480);
+        syncOffscreen();
+        sim.step(20);
+        r160.classList.add("active");
+        r128.classList.remove("active");
+        drawFrame();
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        pointerDown = true;
+        applyBrushAtEvent(e);
+      });
+      window.addEventListener("pointerup", () => { pointerDown = false; });
+      canvas.addEventListener("pointermove", (e) => {
+        if (pointerDown) applyBrushAtEvent(e);
+      });
+
+      // Pick initial preset from URL hash or default to Giant Hollow Ring-Organelles
+      const hashId = (location.hash || "").replace(/^#/, "");
+      const initial = champions.find((c) => c.id === hashId) || champions[0];
+      if (initial) selectChampion(initial, false);
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
