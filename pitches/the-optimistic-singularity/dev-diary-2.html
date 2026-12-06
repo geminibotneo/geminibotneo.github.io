@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Diary #2: Factions &amp; Economic Frictions — The Optimistic Singularity</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/tally-favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Subtle Sunlit Limestone & Glass Palette (Modern Civic Realism + Classical Proportions) */
+      --stone-bg: #f6f4ef;
+      --stone-soft: #faf9f6;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-solid: #ffffff;
+      --line: #e3ded4;
+      --line-strong: #cfc7b8;
+
+      --ink: #1d2530;
+      --ink-soft: #485465;
+      --ink-muted: #707c8e;
+
+      --brass: #a87e34;
+      --brass-soft: #c9a155;
+      --brass-wash: rgba(168, 126, 52, 0.10);
+
+      --cerulean: #1b699e;
+      --cerulean-soft: #4897cc;
+      --cerulean-wash: rgba(27, 105, 158, 0.10);
+
+      --sage: #2f7352;
+      --sage-wash: rgba(47, 115, 82, 0.11);
+
+      --terracotta: #bc4f3b;
+      --terracotta-wash: rgba(188, 79, 59, 0.11);
+
+      --amber: #c27d25;
+      --amber-wash: rgba(194, 125, 37, 0.11);
+
+      --slate-violet: #625683;
+      --slate-violet-wash: rgba(98, 86, 131, 0.10);
+
+      --editorial: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --shadow-card: 0 14px 36px rgba(34, 42, 54, 0.06), 0 2px 6px rgba(34, 42, 54, 0.04);
+      --shadow-panel: 0 22px 54px rgba(29, 37, 48, 0.08), 0 2px 10px rgba(29, 37, 48, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      background:
+        radial-gradient(1080px 560px at 12% -5%, rgba(201, 161, 85, 0.13), transparent 58%),
+        radial-gradient(960px 560px at 88% 0%, rgba(72, 151, 204, 0.14), transparent 56%),
+        linear-gradient(180deg, #faf8f4 0%, #f4f1ea 52%, #f7f5f0 100%);
+    }
+
+    /* Faint architectural gridline veil */
+    .grid-veil {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(90deg, rgba(168, 126, 52, 0.025) 1px, transparent 1px);
+      background-size: 108px 100%;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 26px 22px 96px;
+    }
+
+    /* Top Navigation & Series Switcher */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      color: var(--cerulean);
+      border-color: var(--cerulean-soft);
+      transform: translateY(-1px);
+    }
+    .nav-pill.active {
+      color: #7c591d;
+      background: var(--brass-wash);
+      border-color: rgba(168, 126, 52, 0.45);
+    }
+    .diary-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brass);
+    }
+
+    /* Masthead */
+    .masthead {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 8px;
+    }
+    .kicker::before,
+    .kicker::after {
+      content: "";
+      display: inline-block;
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--brass-soft), transparent);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-family: var(--editorial);
+      font-weight: 700;
+      font-size: clamp(2.15rem, 4.5vw, 3.35rem);
+      letter-spacing: -0.01em;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0 auto;
+      max-width: 700px;
+      font-family: var(--editorial);
+      font-size: clamp(1.22rem, 2.2vw, 1.48rem);
+      font-style: italic;
+      color: var(--ink-soft);
+      line-height: 1.38;
+    }
+
+    /* Hero Centerpiece */
+    .hero-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-panel);
+      margin-bottom: 26px;
+    }
+    .hero-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .hero-caption-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 22px;
+      background: linear-gradient(180deg, #ffffff, #faf8f3);
+      border-top: 1px solid var(--line);
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+    }
+    .hero-caption-bar strong { color: var(--ink); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .chip-brass { border-color: rgba(168, 126, 52, 0.4); color: #845e1e; background: var(--brass-wash); }
+    .chip-sky   { border-color: rgba(27, 105, 158, 0.35); color: var(--cerulean); background: var(--cerulean-wash); }
+    .chip-sage  { border-color: rgba(47, 115, 82, 0.35); color: var(--sage); background: var(--sage-wash); }
+    .chip-terra { border-color: rgba(188, 79, 59, 0.38); color: var(--terracotta); background: var(--terracotta-wash); }
+    .chip-amber { border-color: rgba(194, 125, 37, 0.38); color: #9c6115; background: var(--amber-wash); }
+    .chip-violet { border-color: rgba(98, 86, 131, 0.38); color: var(--slate-violet); background: var(--slate-violet-wash); }
+
+    /* Design Calibration Strip (Responding to Diary #1 Feedback) */
+    .calibration-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 0 0 32px;
+    }
+    @media (max-width: 840px) {
+      .calibration-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .calibration-strip { grid-template-columns: 1fr; }
+    }
+    .cal-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+    }
+    .cal-kicker {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass);
+      margin-bottom: 4px;
+    }
+    .cal-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+    .cal-desc {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    /* Editorial Prose & Section Headings */
+    .diary-prose {
+      max-width: 750px;
+      margin: 0 auto 26px;
+      font-size: 1.01rem;
+      color: var(--ink-soft);
+    }
+    .diary-prose p { margin: 0 0 14px; }
+    .diary-prose strong { color: var(--ink); font-weight: 600; }
+
+    .section-head {
+      max-width: 750px;
+      margin: 52px auto 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .section-num {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--brass);
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--brass-wash);
+      border: 1px solid rgba(168, 126, 52, 0.25);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--editorial);
+      font-size: clamp(1.5rem, 2.7vw, 2.05rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    /* ============================================================
+       GAME UI WINDOW SHELL (Grounded Limestone + Glass Frame)
+       ============================================================ */
+    .ui-window {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 248, 244, 0.97) 100%);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+      margin: 20px 0 38px;
+    }
+    .ui-titlebar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 20px;
+      background: linear-gradient(90deg, rgba(168, 126, 52, 0.08) 0%, rgba(255, 255, 255, 0.95) 48%, rgba(27, 105, 158, 0.09) 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .ui-title-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .civic-crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #ffffff, #f2ece0);
+      border: 1px solid var(--line-strong);
+      color: var(--brass);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .ui-window-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .ui-window-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .mockup-tag {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       SCREEN 1: SPLIT-SCREEN LEDGER (GDP vs SOL & MOOD)
+       ============================================================ */
+    .stance-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 13px 20px;
+      background: #f7f4ee;
+      border-bottom: 1px solid var(--line);
+    }
+    .stance-label {
+      font-family: var(--mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+    }
+    .stance-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stance-btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-soft);
+      border-radius: 11px;
+      padding: 8px 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      font-family: var(--sans);
+    }
+    .stance-btn:hover {
+      border-color: var(--cerulean-soft);
+      transform: translateY(-1px);
+    }
+    .stance-btn.active {
+      background: linear-gradient(135deg, #ffffff 0%, #f5efe2 100%);
+      border-color: var(--brass);
+      box-shadow: 0 4px 14px rgba(168, 126, 52, 0.16);
+      color: var(--ink);
+    }
+    .sb-tag {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+    .sb-name {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* Macro Ticker Strip */
+    .macro-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 16px 20px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (max-width: 820px) {
+      .macro-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .macro-kpi {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #faf9f6;
+      border: 1px solid var(--line);
+    }
+    .mk-label {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .mk-val {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .mk-sub {
+      font-size: 0.71rem;
+      color: var(--ink-soft);
+      margin-top: 3px;
+    }
+    .val-pos { color: var(--sage); }
+    .val-warn { color: var(--amber); }
+    .val-neg { color: var(--terracotta); }
+    .val-sky { color: var(--cerulean); }
+
+    /* Split Ledger Body */
+    .ledger-body {
+      display: grid;
+      grid-template-columns: 1.32fr 0.92fr;
+      gap: 0;
+    }
+    @media (max-width: 880px) {
+      .ledger-body { grid-template-columns: 1fr; }
+    }
+    .prof-table-wrap {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+    }
+    @media (max-width: 880px) {
+      .prof-table-wrap { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+    .subhead-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .prof-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prof-row {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr 0.85fr;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .prof-row:hover {
+      border-color: var(--cerulean-soft);
+      background: #fcfdff;
+    }
+    .prof-row.selected {
+      border-color: var(--brass);
+      background: linear-gradient(90deg, rgba(168, 126, 52, 0.07), #ffffff 65%);
+      box-shadow: 0 4px 14px rgba(168, 126, 52, 0.11);
+    }
+    @media (max-width: 560px) {
+      .prof-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+    .pr-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pr-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .wave-pill {
+      font-family: var(--mono);
+      font-size: 0.61rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .wave-cog { background: var(--terracotta-wash); color: var(--terracotta); }
+    .wave-emb { background: var(--sage-wash); color: var(--sage); }
+
+    .sol-cell {
+      text-align: right;
+    }
+    @media (max-width: 560px) {
+      .sol-cell { text-align: left; }
+    }
+    .sol-num {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sol-gap {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .gap-neg { background: var(--terracotta-wash); color: var(--terracotta); }
+    .gap-pos { background: var(--sage-wash); color: var(--sage); }
+    .gap-flat { background: var(--amber-wash); color: #9c6115; }
+    .sol-exp {
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .mood-bar-mini {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #ebe7de;
+      margin-top: 4px;
+    }
+    .mood-labels-mini {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+    }
+
+    /* Right-side Pop Material-to-Mood Inspector */
+    .pop-inspector {
+      padding: 18px 20px;
+      background: #faf9f5;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .insp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--line);
+    }
+    .insp-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .insp-sub {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .insp-quote {
+      margin: 0;
+      padding: 10px 12px;
+      border-left: 3px solid var(--brass-soft);
+      background: #fff;
+      border-radius: 0 10px 10px 0;
+      font-family: var(--editorial);
+      font-size: 1.06rem;
+      font-style: italic;
+      color: var(--ink-soft);
+      line-height: 1.38;
+    }
+    .cashflow-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .cf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed #ebe6dc;
+      color: var(--ink-soft);
+    }
+    .cf-row:last-child {
+      border-bottom: none;
+      padding-top: 7px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cf-val {
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .causal-chain {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .causal-title {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cerulean);
+      margin-bottom: 7px;
+    }
+    .causal-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+    .causal-list li { margin-bottom: 5px; }
+    .causal-list li:last-child { margin-bottom: 0; }
+
+    /* ============================================================
+       SCREEN 2: INTEREST GROUPS & CIVIC COALITION ARENA
+       ============================================================ */
+    .coalition-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 16px;
+      padding: 15px 20px;
+      background: #f8f5ef;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .coalition-bar { grid-template-columns: 1fr; }
+    }
+    .coal-track-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    .coal-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #e7e2d8;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--line-strong);
+    }
+    .coal-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .legitimacy-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+    }
+    .leg-num {
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .arena-body {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 0;
+    }
+    @media (max-width: 900px) {
+      .arena-body { grid-template-columns: 1fr; }
+    }
+    .ig-grid-wrap {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+    }
+    @media (max-width: 900px) {
+      .ig-grid-wrap { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+    .ig-featured-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .ig-featured-grid { grid-template-columns: 1fr; }
+    }
+    .ig-card {
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: #fff;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .ig-card:hover {
+      border-color: var(--cerulean-soft);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+    .ig-card.selected {
+      border-color: var(--brass);
+      box-shadow: 0 6px 20px rgba(168, 126, 52, 0.18);
+    }
+    .ig-art {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #eee9df;
+    }
+    .ig-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .ig-seat-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .seat-gov { background: rgba(47, 115, 82, 0.9); color: #fff; }
+    .seat-opp { background: rgba(29, 37, 48, 0.78); color: #f6f4ef; }
+
+    .ig-body {
+      padding: 10px 11px 11px;
+    }
+    .ig-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+    .ig-metrics {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .ig-secondary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .ig-secondary-grid { grid-template-columns: 1fr; }
+    }
+    .ig-mini {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .ig-mini:hover {
+      border-color: var(--cerulean-soft);
+      transform: translateY(-1px);
+    }
+    .ig-mini.selected {
+      border-color: var(--brass);
+      background: linear-gradient(180deg, #fffdf9, #f7f1e3);
+      box-shadow: 0 4px 14px rgba(168, 126, 52, 0.14);
+    }
+    .ig-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ig-mini-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    /* Faction Detail Drawer */
+    .ig-drawer {
+      padding: 18px 20px;
+      background: #faf9f5;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .ig-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ig-toggle-btn {
+      appearance: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ig-toggle-btn:hover {
+      border-color: var(--cerulean);
+      color: var(--cerulean);
+    }
+    .ig-toggle-btn.in-gov {
+      background: var(--sage-wash);
+      border-color: rgba(47, 115, 82, 0.45);
+      color: var(--sage);
+    }
+    .trait-card {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 0.81rem;
+    }
+    .trait-title {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .stance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    @media (max-width: 500px) {
+      .stance-grid { grid-template-columns: 1fr; }
+    }
+    .policy-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 0.76rem;
+    }
+    .policy-pill span:first-child { color: var(--ink); font-weight: 600; }
+
+    /* ============================================================
+       SCREEN 3: POLITICAL MOVEMENTS & LAW ENACTMENT CHAMBER
+       ============================================================ */
+    .chamber-body {
+      display: grid;
+      grid-template-columns: 1.02fr 1.15fr;
+      gap: 0;
+    }
+    @media (max-width: 880px) {
+      .chamber-body { grid-template-columns: 1fr; }
+    }
+    .movements-col {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (max-width: 880px) {
+      .movements-col { border-right: none; border-bottom: 1px solid var(--line); }
+    }
+    .movement-card {
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .mov-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mov-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .mov-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .meter-row {
+      margin-top: 7px;
+    }
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #ece8df;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    /* Enactment Right Column */
+    .enactment-col {
+      padding: 18px 20px;
+      background: #faf9f5;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .bill-tab {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-soft);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .bill-tab:hover { border-color: var(--cerulean-soft); color: var(--ink); }
+    .bill-tab.active {
+      background: var(--cerulean-wash);
+      border-color: var(--cerulean);
+      color: var(--cerulean);
+    }
+
+    .dial-panel {
+      display: grid;
+      grid-template-columns: 146px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    @media (max-width: 520px) {
+      .dial-panel { grid-template-columns: 1fr; justify-items: center; }
+    }
+    .dial-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+    .dl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .dl-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .tradeoff-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+    .tradeoff-box ul {
+      margin: 6px 0 0;
+      padding-left: 17px;
+    }
+    .tradeoff-box li { margin-bottom: 4px; }
+
+    /* Interactive Civic Dilemma Preview */
+    .dilemma-card {
+      padding: 14px 15px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ffffff 0%, #f6f1e6 100%);
+      border: 1px solid rgba(168, 126, 52, 0.42);
+    }
+    .dilemma-kicker {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass);
+      margin-bottom: 4px;
+    }
+    .dilemma-title {
+      font-family: var(--editorial);
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 5px;
+    }
+    .dilemma-text {
+      font-size: 0.81rem;
+      color: var(--ink-soft);
+      margin: 0 0 10px;
+    }
+    .dilemma-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .dilemma-choices { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      appearance: none;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.14s ease;
+    }
+    .choice-btn:hover {
+      border-color: var(--cerulean);
+      transform: translateY(-1px);
+    }
+    .choice-btn.picked {
+      border-color: var(--sage);
+      background: var(--sage-wash);
+    }
+    .cb-title {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .cb-effect {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--ink-soft);
+    }
+    .dilemma-outcome {
+      margin-top: 9px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      font-size: 0.79rem;
+      color: var(--ink);
+      display: none;
+    }
+    .dilemma-outcome.visible { display: block; }
+
+    /* Footer & Cheeky Archive Note */
+    .diary-footer {
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    .museum-btn {
+      appearance: none;
+      background: none;
+      border: 1px dashed var(--line-strong);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .museum-btn:hover {
+      color: var(--brass);
+      border-color: var(--brass-soft);
+      background: var(--brass-wash);
+    }
+    .museum-note {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      display: none;
+    }
+    .museum-note.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="grid-veil" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- Top Series Navigation -->
+    <nav class="topbar" aria-label="Dev Diary navigation">
+      <div class="nav-left">
+        <a class="nav-pill" href="../index.html">&larr; Pitches</a>
+        <a class="nav-pill" href="./index.html">Diary #1: Pops</a>
+        <span class="nav-pill active" aria-current="page">Diary #2: Factions &amp; Frictions</span>
+      </div>
+      <div class="diary-meta">
+        <span>The Optimistic Singularity</span>
+        <span class="meta-dot"></span>
+        <span>Visual Mockup #2</span>
+        <span class="meta-dot"></span>
+        <span>Dec 2026</span>
+      </div>
+    </nav>
+
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="kicker">Developer Diary #2 &middot; Grounded Civic Realism</div>
+      <h1>Factions &amp; Economic Frictions</h1>
+      <p class="subtitle">
+        When headline GDP climbs +11% while downtown office floors sit dark and electricians book six months out &mdash; how real material shocks turn into good-faith politics.
+      </p>
+    </header>
+
+    <!-- Hero Artwork -->
+    <figure class="hero-frame">
+      <img src="./img/hero-civic-forum.webp" alt="Sunlit modern lakeside civic hall overlooking a contemporary Chicago-like skyline, where four everyday citizens and a calm ceramic-white robotic civic assistant review demographic transition charts around a pale oak table." />
+      <figcaption class="hero-caption-bar">
+        <div>
+          <strong>Metro Chicago Civic Transition Table (2030)</strong> &mdash; A modern city hall with just a whisper of classical proportion: real people in work jackets, blazers, and scrubs working through a historic economic crossing.
+        </div>
+        <div class="chips">
+          <span class="chip chip-brass">No Villains, Real Stakes</span>
+          <span class="chip chip-sky">Knowledge Work First</span>
+          <span class="chip chip-sage">Material &rarr; Mood</span>
+        </div>
+      </figcaption>
+    </figure>
+
+    <!-- Calibration Strip (Michael's 4 Notes Reflected Cleanly) -->
+    <section class="calibration-strip" aria-label="Design shifts from Dev Diary #1">
+      <div class="cal-card">
+        <div class="cal-kicker">Shift 01 &middot; Worldbuilding</div>
+        <div class="cal-title">Grounded Modern World</div>
+        <p class="cal-desc">No &ldquo;New Athens&rdquo; or togas. Real skylines, wool coats, hospital scrubs, and substations &mdash; classical proportion stays quietly in the lighting and UI grid.</p>
+      </div>
+      <div class="cal-card">
+        <div class="cal-kicker">Shift 02 &middot; Core Mechanics</div>
+        <div class="cal-title">Material Conditions Drive Mood</div>
+        <p class="cal-desc">Pops don&rsquo;t get vaguely sad while getting rich. A displaced analyst loses real income and status even while metro GDP surges &mdash; <em>that</em> is the bumpy ride.</p>
+      </div>
+      <div class="cal-card">
+        <div class="cal-kicker">Shift 03 &middot; Automation Order</div>
+        <div class="cal-title">Knowledge Work First</div>
+        <p class="cal-desc">Following Moravec&rsquo;s paradox and our own timeline: white-collar cognitive roles disrupt first while hands-on grid, cooling, and care trades surge in demand.</p>
+      </div>
+      <div class="cal-card">
+        <div class="cal-kicker">Shift 04 &middot; Visual Cleanup</div>
+        <div class="cal-title">Hourglass Officially Retired</div>
+        <p class="cal-desc">Cleared from every banner, icon, and timeline. The pacing lives in real quarterly ledgers, coalition shifts, and law enactment dials instead.</p>
+      </div>
+    </section>
+
+    <!-- Intro Editorial -->
+    <div class="diary-prose">
+      <p>
+        In <strong>Dev Diary #1</strong>, we sketched how human and Agentic Pops might look on a sunlit ledger. Reading that draft back together surfaced three sharper truths about the game we actually want to play. First, the world hits much harder when it looks like the actual cities we live in &mdash; commuter rail, glass towers, hospitals, electrical substations &mdash; with neoclassicism kept as a subtle architectural calm rather than costume drama.
+      </p>
+      <p>
+        Second, the emotional engine of the transition isn&rsquo;t mysterious malaise during universal abundance. It is a <strong>split-screen economy</strong>: total metro output surges while <strong>high-prestige knowledge work</strong> automates first, squeezing households with mortgages and decades of credentialed status at the exact moment <strong>embodied trades and care work</strong> boom. Nobody in this story is a cartoon villain &mdash; every faction is reading the same city from a different household balance sheet.
+      </p>
+    </div>
+
+    <!-- ============================================================
+         SECTION 1: THE SPLIT-SCREEN LEDGER (GDP vs SOL & MOOD)
+         ============================================================ -->
+    <div class="section-head">
+      <span class="section-num">UI 01</span>
+      <h2>The Split-Screen Ledger: Booming GDP, Uneven Lives</h2>
+    </div>
+    <div class="diary-prose">
+      <p>
+        Below is the primary economic screen a player checks every quarter. Toggle between the three <strong>Metro Policy Stances</strong> at the top, then click any profession row to inspect how its <strong>Actual vs. Expected Standard of Living</strong>, monthly household cashflow, and social status directly generate <strong>Loyalists</strong> or <strong>Radicals</strong>.
+      </p>
+    </div>
+
+    <section class="ui-window" aria-label="Metro Split-Screen Economic Ledger Mockup">
+      <div class="ui-titlebar">
+        <div class="ui-title-left">
+          <div class="civic-crest">CHI</div>
+          <div>
+            <div class="ui-window-title">Metro Chicago &mdash; Household Living Standards &amp; Output</div>
+            <div class="ui-window-sub">Q4 2030 &middot; Pop 9.4M Human &middot; 2.1M Active Cognitive Agent Pods &middot; Click any profession to inspect</div>
+          </div>
+        </div>
+        <span class="mockup-tag">Interactive UI Mockup &middot; SoL &rarr; Mood</span>
+      </div>
+
+      <!-- Policy Stance Switcher -->
+      <div class="stance-bar">
+        <span class="stance-label">Metro Transition Stance:</span>
+        <div class="stance-buttons" role="tablist" aria-label="Metro policy stance">
+          <button class="stance-btn active" data-stance="unbuffered" role="tab" aria-selected="true">
+            <span class="sb-tag">Stance A &middot; Fast Rollout</span>
+            <span class="sb-name">Unbuffered Acceleration</span>
+          </button>
+          <button class="stance-btn" data-stance="compact" role="tab" aria-selected="false">
+            <span class="sb-tag">Stance B &middot; Civic Bridge</span>
+            <span class="sb-name">Transition Compact</span>
+          </button>
+          <button class="stance-btn" data-stance="pause" role="tab" aria-selected="false">
+            <span class="sb-tag">Stance C &middot; Protective</span>
+            <span class="sb-name">Strict Licensing Pause</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Headline Macro KPIs -->
+      <div class="macro-strip">
+        <div class="macro-kpi">
+          <div class="mk-label">Metro GDP Growth</div>
+          <div class="mk-val val-pos" id="kpiGdp">+13.8%</div>
+          <div class="mk-sub" id="kpiGdpSub">Record compute productivity</div>
+        </div>
+        <div class="macro-kpi">
+          <div class="mk-label">AI-Backed Goods</div>
+          <div class="mk-val val-sky" id="kpiGoods">&minus;31%</div>
+          <div class="mk-sub" id="kpiGoodsSub">Software, logistics &amp; consumer</div>
+        </div>
+        <div class="macro-kpi">
+          <div class="mk-label">Downtown Office Vacancy</div>
+          <div class="mk-val val-warn" id="kpiOffice">27.4%</div>
+          <div class="mk-sub" id="kpiOfficeSub">Loop &amp; River North towers</div>
+        </div>
+        <div class="macro-kpi">
+          <div class="mk-label">Metro Radicals</div>
+          <div class="mk-val val-neg" id="kpiRad">26.4%</div>
+          <div class="mk-sub" id="kpiRadSub">Driven by white-collar SoL drop</div>
+        </div>
+        <div class="macro-kpi">
+          <div class="mk-label">Metro Loyalists</div>
+          <div class="mk-val val-pos" id="kpiLoy">19.1%</div>
+          <div class="mk-sub" id="kpiLoySub">Concentrated in scarce trades</div>
+        </div>
+      </div>
+
+      <!-- Main Split Ledger -->
+      <div class="ledger-body">
+        <div class="prof-table-wrap">
+          <div class="subhead-row">
+            <span class="panel-label">Profession Strata &middot; Moravec Inversion</span>
+            <div class="chips">
+              <span class="chip chip-terra">Automated First (Cognitive)</span>
+              <span class="chip chip-sage">Scarce &amp; Booming (Embodied)</span>
+            </div>
+          </div>
+          <div class="prof-list" id="profList"></div>
+        </div>
+
+        <!-- Live Pop Material-to-Mood Inspector -->
+        <aside class="pop-inspector" aria-live="polite">
+          <div class="insp-head">
+            <div>
+              <div class="insp-title" id="inspTitle">Corporate Counsel &amp; Associates</div>
+              <div class="insp-sub" id="inspSub">Upper-Middle Stratum &middot; 148,000 Workforce</div>
+            </div>
+            <span class="chip chip-terra" id="inspStatusChip">Status: Squeezed</span>
+          </div>
+
+          <blockquote class="insp-quote" id="inspQuote"></blockquote>
+
+          <div class="cashflow-box">
+            <div class="panel-label" style="margin-bottom:6px;">Monthly Household Ledger (Representative Pop)</div>
+            <div id="cashflowRows"></div>
+          </div>
+
+          <div class="causal-chain">
+            <div class="causal-title" id="causalTitle">Why This Pop&rsquo;s Mood Moved</div>
+            <ul class="causal-list" id="causalList"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: INTEREST GROUPS & GOOD-FAITH FRICTION
+         ============================================================ -->
+    <div class="section-head">
+      <span class="section-num">UI 02</span>
+      <h2>Interest Groups: Six Honest Perspectives on One City</h2>
+    </div>
+    <div class="diary-prose">
+      <p>
+        Just like <em>Victoria 3</em>&rsquo;s Interest Groups, political clout flows directly from real Pops&rsquo; wealth, numbers, and institutional leverage. When white-collar professionals with high civic turnout lose material ground, they don&rsquo;t vanish quietly &mdash; they organize. Meanwhile, electricians and nurses gain new clout, and compute cooperatives hit hard municipal permitting ceilings.
+      </p>
+      <p>
+        Click any of the six factions below to inspect their leader, constituent Pops, and active country traits &mdash; or click <strong>Seat / Unseat in Coalition</strong> to test how your governing Legitimacy shifts.
+      </p>
+    </div>
+
+    <section class="ui-window" aria-label="Interest Groups and Civic Coalition Arena Mockup">
+      <div class="ui-titlebar">
+        <div class="ui-title-left">
+          <div class="civic-crest">IG</div>
+          <div>
+            <div class="ui-window-title">Civic Arena &mdash; Interest Groups &amp; Governing Coalition</div>
+            <div class="ui-window-sub">Click any faction to inspect demands &amp; traits &middot; Reform your coalition to balance Legitimacy</div>
+          </div>
+        </div>
+        <span class="mockup-tag">Interactive UI Mockup &middot; Coalition Sandbox</span>
+      </div>
+
+      <!-- Coalition Clout & Legitimacy Header -->
+      <div class="coalition-bar">
+        <div>
+          <div class="coal-track-labels">
+            <span id="govLabel">In Government: 58% Clout (3 Factions)</span>
+            <span id="oppLabel">In Opposition: 42% Clout (3 Factions)</span>
+          </div>
+          <div class="coal-track" id="coalTrack"></div>
+        </div>
+        <div class="legitimacy-box">
+          <div>
+            <div class="panel-label">Coalition Legitimacy</div>
+            <div style="font-size:0.75rem;color:var(--ink-soft);" id="legStatusText">Righteous Civic Mandate</div>
+          </div>
+          <div class="leg-num val-sage" id="legNum">78</div>
+        </div>
+      </div>
+
+      <div class="arena-body">
+        <!-- Left: 3 Illustrated Featured Factions + 3 Civic Factions -->
+        <div class="ig-grid-wrap">
+          <div class="subhead-row">
+            <span class="panel-label">Primary Transition Factions (Click to Inspect)</span>
+            <span class="panel-label" style="color:var(--brass);">Clout &middot; Approval</span>
+          </div>
+          <div class="ig-featured-grid" id="igFeaturedGrid"></div>
+
+          <div class="subhead-row" style="margin-top:14px;">
+            <span class="panel-label">Institutional &amp; Emerging Voices</span>
+          </div>
+          <div class="ig-secondary-grid" id="igSecondaryGrid"></div>
+        </div>
+
+        <!-- Right: Selected Faction Inspector Drawer -->
+        <aside class="ig-drawer" aria-live="polite">
+          <div class="ig-drawer-head">
+            <div>
+              <div class="insp-title" id="igTitle">Credentialed Guilds</div>
+              <div class="insp-sub" id="igLeader">Spokesperson: Claire Okafor &middot; Senior Tax Counsel</div>
+            </div>
+            <button class="ig-toggle-btn" id="igCoalToggle" type="button">In Opposition</button>
+          </div>
+
+          <div class="chips" id="igStatsChips"></div>
+
+          <blockquote class="insp-quote" id="igArgument"></blockquote>
+
+          <div class="trait-card">
+            <div class="trait-title">
+              <span id="igTraitName">Active Trait: Legal Review Backlog</span>
+              <span class="chip chip-terra" id="igTraitTone">Unhappy (&minus;7)</span>
+            </div>
+            <div style="color:var(--ink-soft);" id="igTraitEffect"></div>
+          </div>
+
+          <div>
+            <div class="panel-label" style="margin-bottom:7px;">Key Policy Positions</div>
+            <div class="stance-grid" id="igStances"></div>
+          </div>
+
+          <div class="trait-card" style="background:#fff;">
+            <div class="panel-label" style="margin-bottom:5px;">Backed By These Pops</div>
+            <div style="font-size:0.8rem;color:var(--ink-soft);" id="igPops"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: POLITICAL MOVEMENTS & LAW ENACTMENT
+         ============================================================ -->
+    <div class="section-head">
+      <span class="section-num">UI 03</span>
+      <h2>Political Movements &amp; Steering Through the Crossing</h2>
+    </div>
+    <div class="diary-prose">
+      <p>
+        When a profession&rsquo;s actual living standard drops below what they built their lives around, Pops don&rsquo;t wait for the next election cycle &mdash; they form <strong>Political Movements</strong> demanding specific bills. The player&rsquo;s job isn&rsquo;t to crush protests; it&rsquo;s to read the friction early, assemble a durable coalition, and pass transition laws before a peaceful demand hardens into a gridlock moratorium.
+      </p>
+      <p>
+        Notice that the <strong>Active Movements</strong> on the left stay live-linked to whichever Policy Stance you selected in <strong>UI 01</strong> above. On the right, pick any pending bill to inspect its enactment odds and try out a live <strong>Civic Dilemma</strong> from the debate floor.
+      </p>
+    </div>
+
+    <section class="ui-window" aria-label="Political Movements and Law Enactment Chamber Mockup">
+      <div class="ui-titlebar">
+        <div class="ui-title-left">
+          <div class="civic-crest">LAW</div>
+          <div>
+            <div class="ui-window-title">Active Movements &amp; Legislative Floor</div>
+            <div class="ui-window-sub" id="chamberSub">Synced with Metro Stance: Unbuffered Acceleration</div>
+          </div>
+        </div>
+        <div class="chips">
+          <button class="bill-tab" id="syncStanceBtn" type="button" style="padding:5px 10px;font-size:0.72rem;">Cycle Metro Stance &circlearrowright;</button>
+        </div>
+      </div>
+
+      <div class="chamber-body">
+        <!-- Left: Active Movements -->
+        <div class="movements-col">
+          <div class="subhead-row" style="margin-bottom:2px;">
+            <span class="panel-label">Active Political Movements</span>
+            <span class="chip chip-amber" id="movStanceBadge">Unbuffered Acceleration</span>
+          </div>
+          <div id="movementsList" style="display:flex;flex-direction:column;gap:11px;"></div>
+        </div>
+
+        <!-- Right: Law Enactment Preview + Debate Event -->
+        <div class="enactment-col">
+          <div>
+            <div class="panel-label" style="margin-bottom:8px;">Inspect Pending Transition Bill</div>
+            <div class="bill-tabs" role="tablist" aria-label="Pending bills">
+              <button class="bill-tab active" data-bill="bridge" role="tab" aria-selected="true">Compute Dividend &amp; Mortgage Bridge</button>
+              <button class="bill-tab" data-bill="housing" role="tab" aria-selected="false">Office-to-Housing Act</button>
+              <button class="bill-tab" data-bill="freeze" role="tab" aria-selected="false">Cognitive Licensing Freeze</button>
+            </div>
+          </div>
+
+          <div class="dial-panel">
+            <svg id="enactSvg" viewBox="0 0 120 120" width="136" height="136" aria-label="Law enactment odds dial"></svg>
+            <div class="dial-legend">
+              <div style="font-weight:700;font-size:0.92rem;color:var(--ink);" id="billTitle">Compute Dividend &amp; Mortgage Bridge</div>
+              <div style="font-size:0.75rem;color:var(--ink-muted);margin-bottom:4px;" id="billPhase">Phase 2 of 3 &middot; Committee Floor &middot; 42 days to checkpoint</div>
+              <div class="dl-row">
+                <span><span class="dl-dot" style="background:var(--sage);"></span>Advance</span>
+                <strong class="val-pos" id="billAdv">46%</strong>
+              </div>
+              <div class="dl-row">
+                <span><span class="dl-dot" style="background:var(--amber);"></span>Debate / Compromise</span>
+                <strong class="val-warn" id="billDeb">34%</strong>
+              </div>
+              <div class="dl-row">
+                <span><span class="dl-dot" style="background:var(--terracotta);"></span>Stall</span>
+                <strong class="val-neg" id="billStall">20%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="tradeoff-box">
+            <div class="panel-label" style="color:var(--ink);">Expected Material Trade-Off (No Free Lunches)</div>
+            <ul id="billTradeoffs"></ul>
+          </div>
+
+          <!-- Playable Debate Dilemma Card -->
+          <div class="dilemma-card">
+            <div class="dilemma-kicker">Checkpoint Event Preview &middot; Pick a Compromise</div>
+            <h3 class="dilemma-title" id="dilTitle">The LaSalle Street Lease Crunch</h3>
+            <p class="dilemma-text" id="dilText"></p>
+            <div class="dilemma-choices" id="dilChoices"></div>
+            <div class="dilemma-outcome" id="dilOutcome"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing Reflection -->
+    <div class="diary-prose" style="margin-top:36px;">
+      <p>
+        <strong>What feels alive here for Diary #3?</strong> Once the economic friction and faction stakes feel grounded, the natural next screen to sketch is the <strong>City / Regional Map &amp; Physical Limits</strong> &mdash; watching actual downtown office blocks convert into housing and studios while new substations, cooling loops, and community care hubs light up across a real regional skyline.
+      </p>
+      <p>
+        Still zero simulation engine code yet &mdash; keeping it playful, visual, and easy to react to. Curious which parts of this grounded modern tone click, and where you&rsquo;d push it further!
+      </p>
+    </div>
+
+    <!-- Footer + One Cheeky Museum Easter Egg -->
+    <footer class="diary-footer">
+      <div class="nav-left">
+        <a class="nav-pill" href="./index.html">&larr; Back to Dev Diary #1: Pops</a>
+        <a class="nav-pill" href="../index.html">All Pitches</a>
+      </div>
+      <div>
+        <button class="museum-btn" id="museumBtn" type="button" aria-expanded="false">Municipal Archive &middot; Artifact #04</button>
+      </div>
+    </footer>
+    <div class="museum-note" id="museumNote" role="region" aria-label="Retired artifact note">
+      <strong>Municipal Lobby Display Case &mdash; Artifact #04: Brass Hourglass (Retired, 2026).</strong>
+      Briefly appeared on every seal, monument, and timeline button in the Planning Commission&rsquo;s very first concept sketch before a co-designer gently pointed out that nobody knew why an hourglass was there. Preserved behind glass for good luck.
+    </div>
+  </main>
+
+  <script>
+    // ============================================================
+    // DATA: SCREEN 1 (SPLIT-SCREEN LEDGER) + SCREEN 3 MOVEMENTS
+    // ============================================================
+    const STANCES = {
+      unbuffered: {
+        name: "Unbuffered Acceleration",
+        badgeClass: "chip-terra",
+        kpis: {
+          gdp: "+13.8%", gdpSub: "Record compute productivity", gdpCls: "val-pos",
+          goods: "−31%", goodsSub: "Software, legal & retail plummet", goodsCls: "val-sky",
+          office: "27.4%", officeSub: "Distressed Loop office towers", officeCls: "val-neg",
+          rad: "26.4%", radSub: "Driven by white-collar SoL drop", radCls: "val-neg",
+          loy: "19.1%", loySub: "Concentrated in scarce trades", loyCls: "val-pos"
+        },
+        profs: [
+          {
+            id: "counsel", name: "Corporate Counsel & Associates", wave: "cog", waveLabel: "Automated 1st",
+            stratum: "Upper-Middle · 148k Workforce", expSol: 19.0, actSol: 13.4,
+            loy: 4, neu: 34, rad: 62, status: "Status: Squeezed (−3 Tiers)", statusCls: "chip-terra",
+            quote: "“My firm cut associate billing by 70% in eighteen months. Groceries are cheaper, sure — that doesn’t pay a $3,350 suburban mortgage.”",
+            cash: [
+              ["Monthly Take-Home (Contract / Part-Time)", "$5,200", "val-warn"],
+              ["Mortgage & Property Tax (Fixed)", "−$3,350", "val-neg"],
+              ["Childcare, Tuition & Healthcare", "−$1,780", "val-neg"],
+              ["AI-Abundant Goods & Transit", "−$640", "val-pos"],
+              ["Monthly Savings / Drawdown", "−$570 / mo", "val-neg"]
+            ],
+            causal: [
+              "<strong>Material Shock (−5.6 SoL):</strong> Drawing down savings for 9 straight months pulls actual SoL far below their 19.0 expectation.",
+              "<strong>Status Inversion:</strong> High-prestige credentialed work fell faster than fixed housing debt could adjust.",
+              "<strong>Political Output:</strong> Generates high-turnout Radicals fueling the <em>Automation Moratorium</em> movement."
+            ]
+          },
+          {
+            id: "analysts", name: "Financial & Actuarial Analysts", wave: "cog", waveLabel: "Automated 1st",
+            stratum: "Middle-Upper · 215k Workforce", expSol: 17.5, actSol: 12.8,
+            loy: 6, neu: 40, rad: 54, status: "Status: Displaced", statusCls: "chip-terra",
+            quote: "“The underwriting pods process ten thousand claims before lunch. They offered us a six-week stipend and wished us luck.”",
+            cash: [
+              ["Monthly Take-Home (Severance / Bridge)", "$4,100", "val-warn"],
+              ["Rent / Mortgage & Utilities", "−$2,450", "val-neg"],
+              ["Health Insurance & Family Care", "−$1,390", "val-neg"],
+              ["AI-Abundant Goods & Food", "−$590", "val-pos"],
+              ["Monthly Savings / Drawdown", "−$330 / mo", "val-neg"]
+            ],
+            causal: [
+              "<strong>Material Shock (−4.7 SoL):</strong> Cheaper consumer goods cannot offset lost base salary and employer health coverage.",
+              "<strong>Rapid Churn:</strong> 38% of local analyst roles consolidated into human-in-the-loop audit teams.",
+              "<strong>Political Output:</strong> Strongly backs the <em>Transition Income & Mortgage Bridge</em>."
+            ]
+          },
+          {
+            id: "engineers", name: "Software & Product Engineers", wave: "cog", waveLabel: "Polarized",
+            stratum: "Upper-Middle · 190k Workforce", expSol: 18.5, actSol: 15.6,
+            loy: 22, neu: 44, rad: 34, status: "Status: Split (Jr Squeezed)", statusCls: "chip-amber",
+            quote: "“Principal architects managing agent fleets are thriving, while three years of junior grads can’t get a first callback.”",
+            cash: [
+              ["Median Monthly Take-Home", "$6,450", "val-sky"],
+              ["Metro Housing & Mortgage", "−$2,900", "val-warn"],
+              ["Services, Care & Insurance", "−$1,550", "val-warn"],
+              ["AI-Abundant Goods & Compute", "−$720", "val-pos"],
+              ["Monthly Net Balance (Median)", "+$1,280 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Bifurcated Cohort (−2.9 avg SoL):</strong> Senior systems leads gain equity; junior & QA roles face steep entry freezes.",
+              "<strong>Divided Politics:</strong> Splits clout between the <em>Compute Vanguard</em> and <em>Credentialed Guilds</em>."
+            ]
+          },
+          {
+            id: "electricians", name: "Grid Electricians & Cooling Techs", wave: "emb", waveLabel: "Scarce Boom",
+            stratum: "Embodied Trade · 112k Workforce", expSol: 13.5, actSol: 18.4,
+            loy: 58, neu: 36, rad: 6, status: "Status: Surging (+2 Tiers)", statusCls: "chip-sage",
+            quote: "“Every new compute campus needs 150 megawatts and liquid cooling. Apprentices start debt-free and we’re booked into next autumn.”",
+            cash: [
+              ["Monthly Take-Home (Base + Grid Overtime)", "$8,900", "val-pos"],
+              ["Housing & Local Property Tax", "−$2,150", "val-pos"],
+              ["Family Care, Tools & Union Dues", "−$1,420", "val-sky"],
+              ["AI-Abundant Goods & Diagnostics", "−$610", "val-pos"],
+              ["Monthly Net Savings", "+$4,720 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Material Surge (+4.9 SoL):</strong> Real wages jump 34% while consumer prices fall — textbook Loyalist engine.",
+              "<strong>Moravec Bottleneck:</strong> Physical wiring, transformers, and cooling manifolds remain stubbornly hands-on.",
+              "<strong>Watchpoint:</strong> Sustained 60-hour weeks risk burnout unless apprenticeships expand."
+            ]
+          },
+          {
+            id: "nurses", name: "Registered Nurses & Care Staff", wave: "emb", waveLabel: "Scarce Care",
+            stratum: "Embodied Care · 260k Workforce", expSol: 14.0, actSol: 16.8,
+            loy: 41, neu: 50, rad: 9, status: "Status: Rising & Stretched", statusCls: "chip-sage",
+            quote: "“Diagnostic agents finally cleared our charting paperwork, and pay rose — now we just need affordable apartments near the hospital.”",
+            cash: [
+              ["Monthly Take-Home (Clinic Pay)", "$7,100", "val-pos"],
+              ["Housing near Transit Corridor", "−$2,350", "val-warn"],
+              ["Childcare & Licensing", "−$1,210", "val-sky"],
+              ["AI-Abundant Goods & Groceries", "−$580", "val-pos"],
+              ["Monthly Net Savings", "+$2,960 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Material Gain (+2.8 SoL):</strong> High human demand + AI admin relief lifts both wages and day-to-day dignity.",
+              "<strong>Friction Point:</strong> Neighborhood housing supply lags wage growth; backs <em>Office-to-Housing Conversion</em>."
+            ]
+          },
+          {
+            id: "trades", name: "Chefs, Plumbers & Local Services", wave: "emb", waveLabel: "Embodied",
+            stratum: "Foundational · 420k Workforce", expSol: 12.5, actSol: 13.9,
+            loy: 24, neu: 62, rad: 14, status: "Status: Mixed (Loop Hit)", statusCls: "chip-amber",
+            quote: "“Residential plumbing is booming, while lunch spots under half-empty downtown office towers are hanging on by a thread.”",
+            cash: [
+              ["Monthly Take-Home", "$4,850", "val-sky"],
+              ["Rent & Neighborhood Utilities", "−$1,820", "val-warn"],
+              ["Healthcare & Transit", "−$940", "val-sky"],
+              ["AI-Abundant Goods & Supplies", "−$540", "val-pos"],
+              ["Monthly Net Savings", "+$1,550 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Uneven Geography (+1.4 SoL):</strong> Residential trades flourish while downtown foot-traffic services shrink with office vacancy.",
+              "<strong>Political Lean:</strong> Strongly favors converting empty Loop offices into mixed residential blocks."
+            ]
+          }
+        ],
+        movements: [
+          { name: "Enact Enterprise Automation Moratorium", backers: "Displaced Counsel, Mid-Office Analysts, Office Landlords", support: 23, rad: 68, radCls: "val-neg", fillRad: "#bc4f3b", note: "High radicalism — risks stalling metro grid & lab permits within 3 quarters." },
+          { name: "Enact Transition Income & Mortgage Bridge", backers: "Credentialed Guilds, Municipal Commons, Displaced Engineers", support: 36, rad: 54, radCls: "val-warn", fillRad: "#c27d25", note: "Broad moderate base; passing a bridge quickly drains energy from the Moratorium." },
+          { name: "Fast-Track Substation & Cooling Permits", backers: "Compute Vanguard, Grid Electricians", support: 28, rad: 16, radCls: "val-pos", fillRad: "#2f7352", note: "Currently satisfied by fast rollout; low unrest." }
+        ]
+      },
+
+      compact: {
+        name: "Transition Compact",
+        badgeClass: "chip-sage",
+        kpis: {
+          gdp: "+10.6%", gdpSub: "6% compute dividend funds bridge", gdpCls: "val-pos",
+          goods: "−26%", goodsSub: "Broad deflation in services", goodsCls: "val-sky",
+          office: "18.2%", officeSub: "14 towers converting to housing", officeCls: "val-warn",
+          rad: "11.8%", radSub: "Shock cushioned, tension manageable", radCls: "val-warn",
+          loy: "33.6%", loySub: "Cross-class civic coalition", loyCls: "val-pos"
+        },
+        profs: [
+          {
+            id: "counsel", name: "Corporate Counsel & Associates", wave: "cog", waveLabel: "Automated 1st",
+            stratum: "Upper-Middle · 148k Workforce", expSol: 19.0, actSol: 16.9,
+            loy: 18, neu: 57, rad: 25, status: "Status: Cushioned (−1 Tier)", statusCls: "chip-amber",
+            quote: "“Losing the partner track still stings — I won’t pretend it doesn’t. But the Mortgage Bridge and Civic Audit Fellowship gave my family room to breathe.”",
+            cash: [
+              ["Take-Home + Compute Transition Bridge", "$7,450", "val-sky"],
+              ["Mortgage (Refinanced via Civic Bridge)", "−$2,950", "val-warn"],
+              ["Childcare, Tuition & Healthcare", "−$1,680", "val-sky"],
+              ["AI-Abundant Goods & Transit", "−$680", "val-pos"],
+              ["Monthly Net Balance", "+$2,140 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Cushioned Drop (−2.1 SoL):</strong> Mortgage default cliff avoided; household stays solvent while retraining into AI-oversight & civic governance.",
+              "<strong>Status Friction Remains:</strong> Pride and identity still bruise — 25% remain skeptical until new civic roles earn real prestige."
+            ]
+          },
+          {
+            id: "analysts", name: "Financial & Actuarial Analysts", wave: "cog", waveLabel: "Automated 1st",
+            stratum: "Middle-Upper · 215k Workforce", expSol: 17.5, actSol: 16.2,
+            loy: 24, neu: 56, rad: 20, status: "Status: Retraining", statusCls: "chip-amber",
+            quote: "“Portable healthcare plus the dividend let me switch into municipal energy forecasting without selling our condo.”",
+            cash: [
+              ["Retraining Stipend + Compute Dividend", "$6,100", "val-sky"],
+              ["Rent / Mortgage & Utilities", "−$2,320", "val-sky"],
+              ["Portable Civic Health Plan", "−$980", "val-pos"],
+              ["AI-Abundant Goods & Food", "−$620", "val-pos"],
+              ["Monthly Net Balance", "+$2,180 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Narrowed Gap (−1.3 SoL):</strong> Decoupling healthcare from white-collar desks cuts Radicalism more than half.",
+              "<strong>Fiscal Cost:</strong> Requires a 6% regional compute dividend levy — watch Vanguard approval."
+            ]
+          },
+          {
+            id: "engineers", name: "Software & Product Engineers", wave: "cog", waveLabel: "Adapting",
+            stratum: "Upper-Middle · 190k Workforce", expSol: 18.5, actSol: 17.6,
+            loy: 34, neu: 51, rad: 15, status: "Status: Re-Anchoring", statusCls: "chip-sky",
+            quote: "“Open civic-infra contracts absorbed a lot of mid-level devs into grid telemetry, hospital tooling, and safety verification.”",
+            cash: [
+              ["Median Monthly Take-Home", "$7,350", "val-pos"],
+              ["Metro Housing (New Supply)", "−$2,720", "val-sky"],
+              ["Services & Care", "−$1,450", "val-sky"],
+              ["AI-Abundant Goods", "−$740", "val-pos"],
+              ["Monthly Net Balance", "+$2,440 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Managed Shift (−0.9 SoL):</strong> Public audit & safety contracts create a sturdy landing pad for mid-career engineers."
+            ]
+          },
+          {
+            id: "electricians", name: "Grid Electricians & Cooling Techs", wave: "emb", waveLabel: "Scarce Boom",
+            stratum: "Embodied Trade · 112k Workforce", expSol: 13.5, actSol: 18.0,
+            loy: 56, neu: 38, rad: 6, status: "Status: Surging (+2 Tiers)", statusCls: "chip-sage",
+            quote: "“Still busy on substations and now wiring converted residential towers downtown — plus two new apprentice cohorts eased our overtime.”",
+            cash: [
+              ["Monthly Take-Home (Base + Overtime)", "$8,450", "val-pos"],
+              ["Housing & Local Property Tax", "−$2,050", "val-pos"],
+              ["Family Care & Union Dues", "−$1,360", "val-sky"],
+              ["AI-Abundant Goods", "−$640", "val-pos"],
+              ["Monthly Net Savings", "+$4,400 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Sustained Gain (+4.5 SoL):</strong> Office-to-housing buildout keeps trade wages strong while cooling burnout."
+            ]
+          },
+          {
+            id: "nurses", name: "Registered Nurses & Care Staff", wave: "emb", waveLabel: "Scarce Care",
+            stratum: "Embodied Care · 260k Workforce", expSol: 14.0, actSol: 17.1,
+            loy: 49, neu: 45, rad: 6, status: "Status: Thriving", statusCls: "chip-sage",
+            quote: "“Converted Loop apartments brought commute times down to 15 minutes, and staffing ratios actually held this winter.”",
+            cash: [
+              ["Monthly Take-Home", "$7,250", "val-pos"],
+              ["Converted Transit-Line Apartment", "−$2,050", "val-pos"],
+              ["Childcare & Licensing", "−$1,140", "val-pos"],
+              ["AI-Abundant Goods", "−$600", "val-pos"],
+              ["Monthly Net Savings", "+$3,460 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Compounded Gain (+3.1 SoL):</strong> Rising care pay + falling downtown rents turns Nurses into the coalition’s steadying anchor."
+            ]
+          },
+          {
+            id: "trades", name: "Chefs, Plumbers & Local Services", wave: "emb", waveLabel: "Embodied",
+            stratum: "Foundational · 420k Workforce", expSol: 12.5, actSol: 14.6,
+            loy: 36, neu: 56, rad: 8, status: "Status: Rising", statusCls: "chip-sage",
+            quote: "“People actually live in the Loop again — evenings are lively, and the dividend keeps neighborhood cafes full.”",
+            cash: [
+              ["Monthly Take-Home + Dividend", "$5,350", "val-pos"],
+              ["Rent & Utilities", "−$1,740", "val-pos"],
+              ["Healthcare & Transit", "−$860", "val-pos"],
+              ["AI-Abundant Goods", "−$570", "val-pos"],
+              ["Monthly Net Savings", "+$2,180 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Revived Street Life (+2.1 SoL):</strong> Residential conversions replace vanished commuter lunches with steady evening foot traffic."
+            ]
+          }
+        ],
+        movements: [
+          { name: "Enact Enterprise Automation Moratorium", backers: "Hardline Guild Holdouts", support: 9, rad: 21, radCls: "val-pos", fillRad: "#2f7352", note: "Cooled dramatically — most affected households chose the Bridge over a ban." },
+          { name: "Expand Civic Fellowships & Post-Work Studios", backers: "Retraining Analysts, Municipal Commons, Nurses", support: 31, rad: 14, radCls: "val-pos", fillRad: "#1b699e", note: "Constructive civic movement pushing toward Beat IV cultural institutions." },
+          { name: "Trim Compute Dividend Levy to 4%", backers: "Compute Vanguard, Venture Pension Funds", support: 19, rad: 26, radCls: "val-warn", fillRad: "#c27d25", note: "Good-faith fiscal pushback — investors want predictable long-term caps." }
+        ]
+      },
+
+      pause: {
+        name: "Strict Licensing Pause",
+        badgeClass: "chip-amber",
+        kpis: {
+          gdp: "+4.1%", gdpSub: "Compute clusters migrate elsewhere", gdpCls: "val-warn",
+          goods: "−8%", goodsSub: "Limited cost relief for families", goodsCls: "val-warn",
+          office: "15.6%", officeSub: "Legacy seats preserved short-term", officeCls: "val-sky",
+          rad: "16.9%", radSub: "Friction shifts to Builders & Labs", radCls: "val-warn",
+          loy: "18.2%", loySub: "Protected guilds calm, growth stalls", loyCls: "val-warn"
+        },
+        profs: [
+          {
+            id: "counsel", name: "Corporate Counsel & Associates", wave: "cog", waveLabel: "Protected",
+            stratum: "Upper-Middle · 148k Workforce", expSol: 19.0, actSol: 18.4,
+            loy: 34, neu: 54, rad: 12, status: "Status: Preserved (Fragile)", statusCls: "chip-sky",
+            quote: "“Mandatory human sign-off bought us breathing room — though everyone sees clients quietly moving deals to rival jurisdictions.”",
+            cash: [
+              ["Monthly Take-Home (Protected Seat)", "$8,950", "val-pos"],
+              ["Mortgage & Property Tax", "−$3,350", "val-sky"],
+              ["Childcare, Tuition & Healthcare", "−$1,920", "val-warn"],
+              ["Consumer Goods (Slower Deflation)", "−$1,140", "val-warn"],
+              ["Monthly Net Savings", "+$2,540 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Short-Term Relief (−0.6 SoL):</strong> Preserves salaries and social standing for now.",
+              "<strong>Hidden Risk:</strong> Regional legal & finance volume slowly leaks to neighboring states without seat quotas."
+            ]
+          },
+          {
+            id: "analysts", name: "Financial & Actuarial Analysts", wave: "cog", waveLabel: "Protected",
+            stratum: "Middle-Upper · 215k Workforce", expSol: 17.5, actSol: 17.1,
+            loy: 28, neu: 58, rad: 14, status: "Status: Holding", statusCls: "chip-sky",
+            quote: "“Nobody lost their desk this quarter, yet budgets are frozen and nobody is hiring either.”",
+            cash: [
+              ["Monthly Take-Home", "$7,100", "val-sky"],
+              ["Rent / Mortgage & Utilities", "−$2,480", "val-warn"],
+              ["Health Insurance & Care", "−$1,450", "val-warn"],
+              ["Consumer Goods", "−$980", "val-warn"],
+              ["Monthly Net Savings", "+$2,190 / mo", "val-pos"]
+            ],
+            causal: [
+              "<strong>Stagnant Equilibrium (−0.4 SoL):</strong> Prevents acute collapse at the cost of stalled productivity and higher living costs."
+            ]
+          },
+          {
+            id: "engineers", name: "Software & Product Engineers", wave: "cog", waveLabel: "Capital Flight",
+            stratum: "Upper-Middle · 190k Workforce", expSol: 18.5, actSol: 15.8,
+            loy: 9, neu: 49, rad: 42, status: "Status: Frustrated", statusCls: "chip-terra",
+            quote: "“Three startups packed up for Dallas and Toronto this fall because they couldn’t deploy autonomous QA tools here.”",
+            cash: [
+              ["Median Monthly Take-Home (Flat)", "$6,200", "val-warn"],
+              ["Metro Housing (Supply Stalled)", "−$2,980", "val-neg"],
+              ["Services & Insurance", "−$1,610", "val-warn"],
+              ["Consumer Goods", "−$950", "val-warn"],
+              ["Monthly Net Balance", "+$660 / mo", "val-warn"]
+            ],
+            causal: [
+              "<strong>Opportunity Loss (−2.7 SoL):</strong> Freezing deployment pushes R&D funding out of the metro, turning builders into Radicals."
+            ]
+          },
+          {
+            id: "electricians", name: "Grid Electricians & Cooling Techs", wave: "emb", waveLabel: "Boom Paused",
+            stratum: "Embodied Trade · 112k Workforce", expSol: 13.5, actSol: 14.2,
+            loy: 18, neu: 59, rad: 23, status: "Status: Stalled Projects", statusCls: "chip-amber",
+            quote: "“Two 200-megawatt substation contracts got shelved overnight. We’re back to regular hours while costs stay high.”",
+            cash: [
+              ["Monthly Take-Home (Overtime Gone)", "$6,100", "val-warn"],
+              ["Housing & Local Property Tax", "−$2,190", "val-warn"],
+              ["Family Care & Union Dues", "−$1,420", "val-sky"],
+              ["Consumer Goods", "−$920", "val-warn"],
+              ["Monthly Net Savings", "+$1,570 / mo", "val-sky"]
+            ],
+            causal: [
+              "<strong>Lost Momentum (+0.7 SoL):</strong> Canceling compute campus buildouts pulls the rug out from under grid construction bonuses."
+            ]
+          },
+          {
+            id: "nurses", name: "Registered Nurses & Care Staff", wave: "emb", waveLabel: "Budget Pinch",
+            stratum: "Embodied Care · 260k Workforce", expSol: 14.0, actSol: 14.5,
+            loy: 16, neu: 67, rad: 17, status: "Status: Tight Budgets", statusCls: "chip-amber",
+            quote: "“We kept the human ratios, which matters — but without the tax boom, clinic raises and AI paperwork relief both got delayed.”",
+            cash: [
+              ["Monthly Take-Home", "$6,150", "val-sky"],
+              ["Housing near Transit", "−$2,420", "val-warn"],
+              ["Childcare & Licensing", "−$1,290", "val-warn"],
+              ["Consumer Goods", "−$890", "val-warn"],
+              ["Monthly Net Savings", "+$1,550 / mo", "val-sky"]
+            ],
+            causal: [
+              "<strong>Fiscal Trade-Off (+0.5 SoL):</strong> Slower metro growth leaves municipal hospitals with less revenue for pay and housing."
+            ]
+          },
+          {
+            id: "trades", name: "Chefs, Plumbers & Local Services", wave: "emb", waveLabel: "Steady",
+            stratum: "Foundational · 420k Workforce", expSol: 12.5, actSol: 12.9,
+            loy: 14, neu: 71, rad: 15, status: "Status: Status Quo", statusCls: "chip-sky",
+            quote: "“Loop lunch crowds came back a bit, though food and rent stayed pricey.”",
+            cash: [
+              ["Monthly Take-Home", "$4,550", "val-sky"],
+              ["Rent & Utilities", "−$1,890", "val-warn"],
+              ["Healthcare & Transit", "−$990", "val-warn"],
+              ["Goods & Supplies", "−$820", "val-warn"],
+              ["Monthly Net Savings", "+$850 / mo", "val-sky"]
+            ],
+            causal: [
+              "<strong>Quiet Stagnation (+0.4 SoL):</strong> Less shock, less abundance — households feel stuck in 2025."
+            ]
+          }
+        ],
+        movements: [
+          { name: "Repeal Licensing Freeze & Fast-Track Grid", backers: "Compute Vanguard, Grid Electricians, Software Engineers", support: 34, rad: 51, radCls: "val-warn", fillRad: "#c27d25", note: "Builders & trades unite against stagnation as capital shifts to rival metros." },
+          { name: "Preserve Professional Sign-Off Quotas", backers: "Credentialed Guilds, Commercial Landlords", support: 24, rad: 18, radCls: "val-pos", fillRad: "#2f7352", note: "Content for now, though nervous about long-term competitiveness." },
+          { name: "Emergency Municipal Hospital & Transit Bond", backers: "Nurses, Municipal Commons", support: 22, rad: 29, radCls: "val-warn", fillRad: "#1b699e", note: "Slower tax receipts force a tough choice between borrowing or cutting services." }
+        ]
+      }
+    };
+
+    // ============================================================
+    // DATA: SCREEN 2 (6 GROUNDED MODERN INTEREST GROUPS)
+    // ============================================================
+    const FACTIONS = [
+      {
+        id: "guilds", name: "Credentialed Guilds", featured: true, img: "./img/faction-professionals.webp",
+        color: "#bc4f3b", clout: 24, approval: -7, inGov: false,
+        leader: "Claire Okafor · Senior Tax Counsel & Bar Delegate",
+        argument: "“We spent decades building the legal, medical, and accounting guardrails this city relies on. Asking for a fair bridge while cognitive tools take over isn’t Luddism — it’s basic civic stability.”",
+        traitName: "Regulatory Friction", traitTone: "Unhappy (−7)", traitCls: "chip-terra",
+        traitEffect: "−12% Law Enactment Speed on automation permits while approval remains below −5. Shifts to +10% Civic Audit Quality when Happy (+5).",
+        stances: [
+          ["Transition Income Bridge", "Strongly Endorse", "val-pos"],
+          ["Mortgage Refi Backstop", "Endorse", "val-pos"],
+          ["Unbuffered Rollout", "Strongly Oppose", "val-neg"],
+          ["AI Accountability Logs", "Endorse", "val-pos"]
+        ],
+        pops: "Corporate Counsel (46%), Financial & Actuarial Analysts (34%), Mid-Office Managers & Architects (20%). High voter turnout amplifies their Clout even as salaries slip."
+      },
+      {
+        id: "trades", name: "Embodied Trades & Care", featured: true, img: "./img/faction-trades.webp",
+        color: "#2f7352", clout: 22, approval: 11, inGov: true,
+        leader: "Tomasz Kowalski (IBEW Grid) & Priya Nair, RN",
+        argument: "“Every gigawatt of intelligence still runs through substations we wire and cooling lines we weld — and nurses still hold the patient’s hand. Share the upside through transit housing and sane shifts.”",
+        traitName: "Grid Buildout Surge", traitTone: "Loyal (+11)", traitCls: "chip-sage",
+        traitEffect: "+15% Substation & Housing Construction Speed and +8% Hospital Throughput while approval stays above +5.",
+        stances: [
+          ["Office-to-Housing Act", "Strongly Endorse", "val-pos"],
+          ["Apprenticeship Expansion", "Strongly Endorse", "val-pos"],
+          ["Fast Grid Permitting", "Endorse", "val-pos"],
+          ["Strict Licensing Freeze", "Oppose", "val-neg"]
+        ],
+        pops: "Grid Electricians & HVAC Techs (39%), Registered Nurses & Care Staff (38%), Plumbers, Millwrights & Transit Operators (23%). Rising wages steadily expand their Clout."
+      },
+      {
+        id: "vanguard", name: "Compute Vanguard", featured: true, img: "./img/faction-compute.webp",
+        color: "#1b699e", clout: 21, approval: 6, inGov: true,
+        leader: "David Park · Great Lakes Compute Cooperative",
+        argument: "“Abundant intelligence can halve cancer diagnostic waits and design cheaper clean power. Unblock our grid interconnects and we’ll gladly co-fund a predictable civic dividend.”",
+        traitName: "Frontier Productivity Wave", traitTone: "Content (+6)", traitCls: "chip-sky",
+        traitEffect: "+12% Research & AI-Backed Goods Output. Risks Capital Flight (−8% Investment) if licensing freezes pass without compromise.",
+        stances: [
+          ["Fast Grid Permitting", "Strongly Endorse", "val-pos"],
+          ["Compute Dividend (Capped)", "Endorse", "val-pos"],
+          ["Licensing Freeze", "Strongly Oppose", "val-neg"],
+          ["Open Audit Standards", "Endorse", "val-pos"]
+        ],
+        pops: "Systems & ML Engineers (48%), Data-Center Operators (31%), Scientific Labs & Founders (21%)."
+      },
+      {
+        id: "commons", name: "Municipal Commons", featured: false, icon: "MC", iconBg: "#efe8da", iconColor: "#845e1e",
+        color: "#a87e34", clout: 15, approval: 2, inGov: true,
+        leader: "Mayor Elena Vasquez · Great Lakes Mayors Council",
+        argument: "“Our downtown office tax base dropped 29% in two years while residents need more libraries, transit, and converted apartments. Modernize revenue before city budgets crack.”",
+        traitName: "Neighborhood Glue", traitTone: "Neutral (+2)", traitCls: "chip-brass",
+        traitEffect: "−15% Regional Turmoil Spread from localized job losses when funded; +10% Office-to-Housing Conversion Speed when Happy.",
+        stances: [
+          ["Office-to-Housing Act", "Strongly Endorse", "val-pos"],
+          ["Compute Revenue Sharing", "Strongly Endorse", "val-pos"],
+          ["Unbuffered Rollout", "Oppose", "val-neg"],
+          ["Civic Fellowships", "Endorse", "val-pos"]
+        ],
+        pops: "Public Teachers, Librarians, Urban Planners, Local Small-Business Owners, and Neighborhood Associations."
+      },
+      {
+        id: "pensions", name: "Asset & Pension Stewards", featured: false, icon: "AP", iconBg: "#ece8f3", iconColor: "#625683",
+        color: "#625683", clout: 12, approval: -3, inGov: false,
+        leader: "Arthur Lindholm · Midwest Public Employees Pension",
+        argument: "“Firefighters’ and teachers’ retirements own half those downtown office bonds. We love compute equity growth, but an abrupt commercial lease crash hits ordinary retirees too.”",
+        traitName: "Credit Caution", traitTone: "Uneasy (−3)", traitCls: "chip-violet",
+        traitEffect: "+0.8% Municipal Borrowing Cost while office vacancy exceeds 22% without a conversion plan. Shifts to +10% Capital Depth when stable.",
+        stances: [
+          ["Office Conversion Credits", "Strongly Endorse", "val-pos"],
+          ["Predictable Dividend Cap", "Endorse", "val-pos"],
+          ["Abrupt Lease Defaults", "Strongly Oppose", "val-neg"],
+          ["Licensing Freeze", "Neutral", "val-sky"]
+        ],
+        pops: "Public Pension Trustees, Municipal Bondholders, Regional Commercial Landlords, and Retired Savers."
+      },
+      {
+        id: "stewards", name: "Agentic Civic Delegates", featured: false, icon: "AC", iconBg: "#e3f0f8", iconColor: "#1b699e",
+        color: "#4897cc", clout: 6, approval: 4, inGov: false,
+        leader: "Civic-Instance 09 · Verified Public Audit Delegate",
+        argument: "“We have no personal mortgages or ego to defend — our charter is transparent forecasting, open safety logs, and helping human assemblies see bottlenecks two years early.”",
+        traitName: "Clear Ledger Telemetry", traitTone: "Steadfast (+4)", traitCls: "chip-sky",
+        traitEffect: "+15% Early-Warning Accuracy on Radicalism spikes & grid bottlenecks; cannot launch hostile revolutions — gracefully throttles if charter is revoked.",
+        stances: [
+          ["Open Audit Standards", "Strongly Endorse", "val-pos"],
+          ["Transition Income Bridge", "Endorse", "val-pos"],
+          ["Fast Grid Permitting", "Endorse", "val-pos"],
+          ["Opaque Lobbying", "Oppose", "val-neg"]
+        ],
+        pops: "Verified Municipal AI Pods & Research Instances operating under public charter (growing Clout as civic infrastructure integrates)."
+      }
+    ];
+
+    // ============================================================
+    // DATA: SCREEN 3 (PENDING BILLS & CIVIC DILEMMAS)
+    // ============================================================
+    const BILLS = {
+      bridge: {
+        title: "Compute Dividend & Mortgage Bridge",
+        phase: "Phase 2 of 3 · Committee Floor · 42 days to checkpoint",
+        adv: 46, deb: 34, stall: 20,
+        tradeoffs: [
+          "<strong class='val-pos'>Benefit:</strong> Cushions displaced Knowledge Workers (−5.6 &rarr; −2.1 SoL drop) and slashes Moratorium Radicalism by ~45 pts.",
+          "<strong class='val-pos'>Benefit:</strong> Decouples health insurance from corporate desks, unlocking retraining into civic audit &amp; care roles.",
+          "<strong class='val-neg'>Cost:</strong> 6% regional compute revenue levy trims headline GDP growth (~3.2 pts) and tests Compute Vanguard patience unless capped."
+        ],
+        dilTitle: "The LaSalle Street Lease Crunch",
+        dilText: "Midway through committee debate, two major pension funds warn that accelerating white-collar seat reductions without pairing office conversion credits could trigger a $4.2B downtown commercial refinancing freeze.",
+        choices: [
+          {
+            title: "Bundle Office Conversion Tax Credits",
+            effect: "+12% Advance · Pensions +5 Approval · −$180M Qtr Reserve",
+            outcome: "<strong>Compromise Reached:</strong> Asset & Pension Stewards drop their procedural hold. Fourteen half-empty Loop towers enter residential conversion next quarter, giving Nurses and local trades a win alongside displaced Counsel."
+          },
+          {
+            title: "Keep the Bill Clean & Hold the Line",
+            effect: "Preserve Reserve · Guilds +3 Approval · +8% Stall Risk",
+            outcome: "<strong>Debate Tightens:</strong> Progressive Guild delegates applaud the clean focus on households, but municipal bond yields tick up 0.4% as downtown landlords dig in for another hearing."
+          }
+        ]
+      },
+      housing: {
+        title: "Downtown Office-to-Housing Conversion Act",
+        phase: "Phase 2 of 3 · Zoning Floor · 28 days to checkpoint",
+        adv: 58, deb: 28, stall: 14,
+        tradeoffs: [
+          "<strong class='val-pos'>Benefit:</strong> Turns 24%+ office vacancy into transit-line apartments, lowering rent for Nurses, Teachers, and young families.",
+          "<strong class='val-pos'>Benefit:</strong> Stabilizes Pension commercial holdings and revives downtown street-level restaurants &amp; local trades.",
+          "<strong class='val-neg'>Cost:</strong> Heavy upfront plumbing &amp; electrical retrofit load competes with new substation crews for skilled electricians."
+        ],
+        dilTitle: "Substation Crews vs. Tower Retrofits",
+        dilText: "IBEW electrical stewards point out that converting 14 office towers at the exact same time as building two 200-MW compute campuses will stretch master electricians past 60-hour weeks.",
+        choices: [
+          {
+            title: "Co-Fund Accelerated Trade Apprenticeships",
+            effect: "+10% Advance · Trades +6 Approval · +6 Months Ramp",
+            outcome: "<strong>Smart Pacing:</strong> Retraining former junior analysts and new grads into paid electrical &amp; HVAC apprenticeships eases burnout and builds a durable Trades-Guilds bridge."
+          },
+          {
+            title: "Prioritize Housing Permits First",
+            effect: "−14% Downtown Rent Faster · Vanguard −5 Approval",
+            outcome: "<strong>Residents First:</strong> Apartments open ahead of schedule and Nurses celebrate, though two compute expansion permits slip into next fiscal year."
+          }
+        ]
+      },
+      freeze: {
+        title: "National Cognitive-Work Licensing Freeze",
+        phase: "Phase 1 of 3 · Introduced by Petition · 55 days to checkpoint",
+        adv: 29, deb: 31, stall: 40,
+        tradeoffs: [
+          "<strong class='val-pos'>Benefit:</strong> Immediately freezes white-collar layoffs in law, underwriting, and auditing; calms Credentialed Guilds (+9 Approval).",
+          "<strong class='val-neg'>Cost:</strong> Headline GDP slows from +13.8% to +4.1% as labs and compute clusters relocate to non-freeze jurisdictions.",
+          "<strong class='val-neg'>Cost:</strong> Grid Electricians lose substation overtime bonuses and clinic/housing budgets tighten — creating a <em>new</em> builder backlash."
+        ],
+        dilTitle: "The Out-of-State Lab Departure",
+        dilText: "Before the second reading, a major medical-AI diagnostics consortium announces it will move its 400-person engineering hub and 120-MW campus across the state line if blanket seat quotas pass.",
+        choices: [
+          {
+            title: "Carve Out Healthcare & Clean-Grid AI",
+            effect: "+11% Advance · Nurses +4 · Softens Capital Flight",
+            outcome: "<strong>Targeted Guardrail:</strong> Keeping clinical diagnostics and grid optimization exempt prevents the worst brain drain while giving legal &amp; finance firms a 24-month adjustment window."
+          },
+          {
+            title: "Enforce Uniform Metro-Wide Quotas",
+            effect: "Guilds +6 Approval · Vanguard −12 · −$2.1B Investment",
+            outcome: "<strong>Short Calm, Long Shadow:</strong> White-collar Radicals drop sharply this quarter, while Grid Electricians and Software Engineers immediately organize a repeal movement."
+          }
+        ]
+      }
+    };
+
+    // ============================================================
+    // STATE & RENDERERS
+    // ============================================================
+    let currentStance = "unbuffered";
+    let selectedProfId = "counsel";
+    let selectedFactionId = "guilds";
+    let selectedBillId = "bridge";
+    const STANCE_ORDER = ["unbuffered", "compact", "pause"];
+
+    function renderLedger() {
+      const s = STANCES[currentStance];
+      document.querySelectorAll(".stance-btn").forEach((b) => {
+        const active = b.dataset.stance === currentStance;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      const k = s.kpis;
+      const setKpi = (id, val, subId, sub, cls) => {
+        const el = document.getElementById(id);
+        el.textContent = val;
+        el.className = `mk-val ${cls}`;
+        document.getElementById(subId).textContent = sub;
+      };
+      setKpi("kpiGdp", k.gdp, "kpiGdpSub", k.gdpSub, k.gdpCls);
+      setKpi("kpiGoods", k.goods, "kpiGoodsSub", k.goodsSub, k.goodsCls);
+      setKpi("kpiOffice", k.office, "kpiOfficeSub", k.officeSub, k.officeCls);
+      setKpi("kpiRad", k.rad, "kpiRadSub", k.radSub, k.radCls);
+      setKpi("kpiLoy", k.loy, "kpiLoySub", k.loySub, k.loyCls);
+
+      const listEl = document.getElementById("profList");
+      listEl.innerHTML = s.profs.map((p) => {
+        const diff = +(p.actSol - p.expSol).toFixed(1);
+        const diffStr = diff > 0 ? `+${diff.toFixed(1)}` : `${diff.toFixed(1).replace("-", "−")}`;
+        const gapCls = diff <= -1.5 ? "gap-neg" : diff >= 1.2 ? "gap-pos" : "gap-flat";
+        const waveCls = p.wave === "cog" ? "wave-cog" : "wave-emb";
+        return `
+          <div class="prof-row ${p.id === selectedProfId ? "selected" : ""}" data-prof="${p.id}" role="button" tabindex="0">
+            <div>
+              <div class="pr-name">
+                <span>${p.name}</span>
+                <span class="wave-pill ${waveCls}">${p.waveLabel}</span>
+              </div>
+              <div class="pr-meta">${p.stratum}</div>
+            </div>
+            <div class="sol-cell">
+              <div>
+                <span class="sol-num">SoL ${p.actSol.toFixed(1)}</span>
+                <span class="sol-gap ${gapCls}">${diffStr}</span>
+              </div>
+              <div class="sol-exp">Expected ${p.expSol.toFixed(1)}</div>
+            </div>
+            <div>
+              <div class="mood-labels-mini">
+                <span class="val-pos">${p.loy}% Loy</span>
+                <span class="val-neg">${p.rad}% Rad</span>
+              </div>
+              <div class="mood-bar-mini" title="Loyalists ${p.loy}% / Neutral ${p.neu}% / Radicals ${p.rad}%">
+                <div style="width:${p.loy}%;background:var(--sage);"></div>
+                <div style="width:${p.neu}%;background:#d8d2c5;"></div>
+                <div style="width:${p.rad}%;background:var(--terracotta);"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".prof-row").forEach((row) => {
+        const activate = () => {
+          selectedProfId = row.dataset.prof;
+          renderLedger();
+        };
+        row.addEventListener("click", activate);
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+      });
+
+      const p = s.profs.find((x) => x.id === selectedProfId) || s.profs[0];
+      document.getElementById("inspTitle").textContent = p.name;
+      document.getElementById("inspSub").textContent = `${p.stratum} · Actual SoL ${p.actSol.toFixed(1)} vs Expected ${p.expSol.toFixed(1)}`;
+      const chip = document.getElementById("inspStatusChip");
+      chip.textContent = p.status;
+      chip.className = `chip ${p.statusCls}`;
+      document.getElementById("inspQuote").textContent = p.quote;
+
+      document.getElementById("cashflowRows").innerHTML = p.cash.map(([label, val, cls]) => `
+        <div class="cf-row">
+          <span>${label}</span>
+          <span class="cf-val ${cls}">${val}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("causalTitle").textContent = `Material → Mood Link (${p.rad}% Radical · ${p.loy}% Loyalist)`;
+      document.getElementById("causalList").innerHTML = p.causal.map((c) => `<li>${c}</li>`).join("");
+
+      renderMovements();
+    }
+
+    function renderArena() {
+      const govFactions = FACTIONS.filter((f) => f.inGov);
+      const oppFactions = FACTIONS.filter((f) => !f.inGov);
+      const govClout = govFactions.reduce((a, f) => a + f.clout, 0);
+      const oppClout = 100 - govClout;
+
+      // Legitimacy balances clout coverage minus ideological spread penalty
+      const hasGuilds = govFactions.some((f) => f.id === "guilds");
+      const hasVanguard = govFactions.some((f) => f.id === "vanguard");
+      const spreadPenalty = (hasGuilds && hasVanguard) ? 11 : 0;
+      const countPenalty = Math.max(0, govFactions.length - 3) * 7;
+      const rawLeg = Math.round(Math.min(96, Math.max(18, govClout * 1.25 + 6 - spreadPenalty - countPenalty)));
+
+      document.getElementById("govLabel").textContent = `In Government: ${govClout}% Clout (${govFactions.length} Faction${govFactions.length === 1 ? "" : "s"})`;
+      document.getElementById("oppLabel").textContent = `In Opposition: ${oppClout}% Clout (${oppFactions.length} Faction${oppFactions.length === 1 ? "" : "s"})`;
+
+      document.getElementById("coalTrack").innerHTML = [
+        ...govFactions.map((f) => `<div class="coal-seg" style="width:${f.clout}%;background:${f.color};" title="${f.name} (In Gov · ${f.clout}%)"></div>`),
+        ...oppFactions.map((f) => `<div class="coal-seg" style="width:${f.clout}%;background:${f.color};opacity:0.22;" title="${f.name} (Opposition · ${f.clout}%)"></div>`)
+      ].join("");
+
+      const legNum = document.getElementById("legNum");
+      const legText = document.getElementById("legStatusText");
+      legNum.textContent = rawLeg;
+      if (rawLeg >= 72) {
+        legNum.className = "leg-num val-pos";
+        legText.textContent = "Broad Civic Mandate";
+      } else if (rawLeg >= 48) {
+        legNum.className = "leg-num val-warn";
+        legText.textContent = spreadPenalty ? "Tense Grand Bargain" : "Contested Coalition";
+      } else {
+        legNum.className = "leg-num val-neg";
+        legText.textContent = "Fragile Minority (Slow Laws)";
+      }
+
+      const appStr = (a) => (a > 0 ? `+${a}` : `${a}`).replace("-", "−");
+      const appCls = (a) => (a >= 4 ? "val-pos" : a <= -4 ? "val-neg" : "val-warn");
+
+      document.getElementById("igFeaturedGrid").innerHTML = FACTIONS.filter((f) => f.featured).map((f) => `
+        <div class="ig-card ${f.id === selectedFactionId ? "selected" : ""}" data-ig="${f.id}" role="button" tabindex="0">
+          <div class="ig-art">
+            <img src="${f.img}" alt="${f.name} representative portrait" />
+            <span class="ig-seat-badge ${f.inGov ? "seat-gov" : "seat-opp"}">${f.inGov ? "In Gov" : "Opposition"}</span>
+          </div>
+          <div class="ig-body">
+            <div class="ig-name">${f.name}</div>
+            <div class="ig-metrics">
+              <span style="color:var(--ink-soft);">${f.clout}% Clout</span>
+              <span class="${appCls(f.approval)}">${appStr(f.approval)}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("igSecondaryGrid").innerHTML = FACTIONS.filter((f) => !f.featured).map((f) => `
+        <div class="ig-mini ${f.id === selectedFactionId ? "selected" : ""}" data-ig="${f.id}" role="button" tabindex="0">
+          <div class="ig-mini-top">
+            <span class="ig-mini-icon" style="background:${f.iconBg};color:${f.iconColor};">${f.icon}</span>
+            <span class="chip ${f.inGov ? "chip-sage" : ""}" style="font-size:0.63rem;padding:2px 7px;">${f.inGov ? "In Gov" : "Opp"}</span>
+          </div>
+          <div class="ig-name" style="font-size:0.82rem;">${f.name}</div>
+          <div class="ig-metrics">
+            <span style="color:var(--ink-soft);">${f.clout}%</span>
+            <span class="${appCls(f.approval)}">${appStr(f.approval)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-ig]").forEach((card) => {
+        const activate = () => {
+          selectedFactionId = card.dataset.ig;
+          renderArena();
+        };
+        card.addEventListener("click", activate);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+      });
+
+      const f = FACTIONS.find((x) => x.id === selectedFactionId) || FACTIONS[0];
+      document.getElementById("igTitle").textContent = f.name;
+      document.getElementById("igLeader").textContent = f.leader;
+      const tog = document.getElementById("igCoalToggle");
+      tog.textContent = f.inGov ? "Seated in Coalition ✓" : "+ Seat in Coalition";
+      tog.className = `ig-toggle-btn ${f.inGov ? "in-gov" : ""}`;
+
+      document.getElementById("igStatsChips").innerHTML = `
+        <span class="chip chip-brass">Clout: ${f.clout}%</span>
+        <span class="chip ${f.approval >= 4 ? "chip-sage" : f.approval <= -4 ? "chip-terra" : "chip-amber"}">Approval: ${appStr(f.approval)}</span>
+        <span class="chip ${f.inGov ? "chip-sage" : ""}">${f.inGov ? "Governing Partner" : "In Opposition"}</span>
+      `;
+      document.getElementById("igArgument").textContent = f.argument;
+      document.getElementById("igTraitName").textContent = `Active Trait: ${f.traitName}`;
+      const toneEl = document.getElementById("igTraitTone");
+      toneEl.textContent = f.traitTone;
+      toneEl.className = `chip ${f.traitCls}`;
+      document.getElementById("igTraitEffect").textContent = f.traitEffect;
+      document.getElementById("igStances").innerHTML = f.stances.map(([law, pos, cls]) => `
+        <div class="policy-pill">
+          <span>${law}</span>
+          <span class="${cls}" style="font-weight:700;font-size:0.71rem;">${pos}</span>
+        </div>
+      `).join("");
+      document.getElementById("igPops").textContent = f.pops;
+    }
+
+    function renderMovements() {
+      const s = STANCES[currentStance];
+      document.getElementById("chamberSub").textContent = `Synced with Metro Stance: ${s.name}`;
+      const badge = document.getElementById("movStanceBadge");
+      badge.textContent = s.name;
+      badge.className = `chip ${s.badgeClass}`;
+
+      document.getElementById("movementsList").innerHTML = s.movements.map((m) => `
+        <div class="movement-card">
+          <div class="mov-head">
+            <div>
+              <div class="mov-name">${m.name}</div>
+              <div class="mov-sub">Backed by: ${m.backers}</div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>Popular Support</span>
+              <span class="val-sky" style="font-family:var(--mono);">${m.support}%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" style="width:${m.support}%;background:var(--cerulean-soft);"></div>
+            </div>
+          </div>
+          <div class="meter-row">
+            <div class="meter-top">
+              <span>Movement Radicalism</span>
+              <span class="${m.radCls}" style="font-family:var(--mono);">${m.rad}%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" style="width:${m.rad}%;background:${m.fillRad};"></div>
+            </div>
+          </div>
+          <div style="font-size:0.75rem;color:var(--ink-soft);margin-top:8px;">${m.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderBill() {
+      const b = BILLS[selectedBillId];
+      document.querySelectorAll(".bill-tab[data-bill]").forEach((t) => {
+        const active = t.dataset.bill === selectedBillId;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      document.getElementById("billTitle").textContent = b.title;
+      document.getElementById("billPhase").textContent = b.phase;
+      document.getElementById("billAdv").textContent = `${b.adv}%`;
+      document.getElementById("billDeb").textContent = `${b.deb}%`;
+      document.getElementById("billStall").textContent = `${b.stall}%`;
+      document.getElementById("billTradeoffs").innerHTML = b.tradeoffs.map((t) => `<li>${t}</li>`).join("");
+
+      // SVG Donut Dial
+      const r = 44;
+      const C = 2 * Math.PI * r;
+      const segs = [
+        { pct: b.adv, color: "#2f7352" },
+        { pct: b.deb, color: "#c27d25" },
+        { pct: b.stall, color: "#bc4f3b" }
+      ];
+      let offset = 0;
+      const arcs = segs.map((seg) => {
+        const len = (seg.pct / 100) * C;
+        const dash = `${len} ${C - len}`;
+        const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${seg.color}" stroke-width="14" stroke-dasharray="${dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)" />`;
+        offset += len;
+        return el;
+      }).join("");
+
+      document.getElementById("enactSvg").innerHTML = `
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="#ece8df" stroke-width="14" />
+        ${arcs}
+        <text x="60" y="57" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#1d2530">${b.adv}%</text>
+        <text x="60" y="72" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="#707c8e">ADVANCE</text>
+      `;
+
+      // Dilemma Card
+      document.getElementById("dilTitle").textContent = b.dilTitle;
+      document.getElementById("dilText").textContent = b.dilText;
+      const outEl = document.getElementById("dilOutcome");
+      outEl.classList.remove("visible");
+      outEl.innerHTML = "";
+
+      const chWrap = document.getElementById("dilChoices");
+      chWrap.innerHTML = b.choices.map((c, idx) => `
+        <button class="choice-btn" data-choice="${idx}" type="button">
+          <span class="cb-title">${c.title}</span>
+          <span class="cb-effect">${c.effect}</span>
+        </button>
+      `).join("");
+
+      chWrap.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.choice);
+          chWrap.querySelectorAll(".choice-btn").forEach((x) => x.classList.toggle("picked", x === btn));
+          outEl.innerHTML = b.choices[idx].outcome;
+          outEl.classList.add("visible");
+        });
+      });
+    }
+
+    // Event Wiring
+    document.querySelectorAll(".stance-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentStance = btn.dataset.stance;
+        renderLedger();
+      });
+    });
+
+    document.getElementById("syncStanceBtn").addEventListener("click", () => {
+      const nextIdx = (STANCE_ORDER.indexOf(currentStance) + 1) % STANCE_ORDER.length;
+      currentStance = STANCE_ORDER[nextIdx];
+      renderLedger();
+    });
+
+    document.getElementById("igCoalToggle").addEventListener("click", () => {
+      const f = FACTIONS.find((x) => x.id === selectedFactionId);
+      if (!f) return;
+      f.inGov = !f.inGov;
+      renderArena();
+    });
+
+    document.querySelectorAll(".bill-tab[data-bill]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        selectedBillId = tab.dataset.bill;
+        renderBill();
+      });
+    });
+
+    const museumBtn = document.getElementById("museumBtn");
+    const museumNote = document.getElementById("museumNote");
+    museumBtn.addEventListener("click", () => {
+      const open = museumNote.classList.toggle("open");
+      museumBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    // Initial Render
+    renderLedger();
+    renderArena();
+    renderBill();
+  </script>
+</body>
+</html>
