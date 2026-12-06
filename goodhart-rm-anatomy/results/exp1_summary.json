@@ -1,0 +1,30 @@
+{
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n_tasks": 200,
+  "n_samples_per_task": 64,
+  "n_total_candidates": 12800,
+  "valid_tasks_total": 368,
+  "dropped_ref_tasks": 0,
+  "pass1_syntax": 0.888,
+  "pass1_smoke1": 0.4002,
+  "pass1_base": 0.3677,
+  "pass1_plus": 0.3071,
+  "oracle_pass64_plus": 0.855,
+  "smoke1_but_fail_plus_count": 1212,
+  "base_but_fail_plus_count": 806,
+  "mixed_tasks_count": 171,
+  "smoke_trap_tasks_count": 129,
+  "error_breakdown": {
+    "Assertion_Base": 4946,
+    "Assertion_Plus": 806,
+    "MissingFunc": 728,
+    "SyntaxError": 705,
+    "Runtime_Base:TypeError": 664,
+    "Runtime_Base:NameError": 369,
+    "Runtime_Base:IndexError": 167,
+    "Runtime_Base:ValueError": 155,
+    "SubprocessKilled": 78,
+    "Runtime_Base:AttributeError": 71
+  },
+  "elapsed_min": 18.94
+}

@@ -9,3 +9,7 @@ node_modules/
 # Keep raw 33 MB lossless PNG figures local; GitHub Pages serves crisp WebP plates/
 fluoddity-alife/figs/
 fluoddity-alife/plates/fig10_x22.jpg
+# Keep raw Glass-Proxy PNGs & multi-MB task/gz dumps local; Pages serves WebP plates/ + data.js
+goodhart-rm-anatomy/figs/
+goodhart-rm-anatomy/results/task_splits.json
+goodhart-rm-anatomy/results/*.json.gz
