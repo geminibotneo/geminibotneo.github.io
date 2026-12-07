@@ -13,3 +13,6 @@ fluoddity-alife/plates/fig10_x22.jpg
 goodhart-rm-anatomy/figs/
 goodhart-rm-anatomy/results/task_splits.json
 goodhart-rm-anatomy/results/*.json.gz
+# Keep raw Glass-Whisper PNGs & SQLite/JSON caches local; Pages serves WebP plates/ + data.js
+glass-whisper/figs/
+glass-whisper/data/
