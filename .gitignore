@@ -16,3 +16,6 @@ goodhart-rm-anatomy/results/*.json.gz
 # Keep raw Glass-Whisper PNGs & SQLite/JSON caches local; Pages serves WebP plates/ + data.js
 glass-whisper/figs/
 glass-whisper/data/
+# Keep Colab tarballs & bulky raw frame dumps local for Project Chronomirror
+chronomirror/*.tar.gz
+chronomirror/results/exp3_frames_128.json
